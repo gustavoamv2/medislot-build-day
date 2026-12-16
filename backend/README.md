@@ -60,4 +60,6 @@ docker compose -p medislot-demo -f backend/compose.yml up --build -d
 
 No usar estos flags en la instancia normal. Frontend: MEDISLOT_API_URL=http://127.0.0.1:5083 (modo demo reiniciable). Para instancia normal sin reset, puerto 5080. No usar los dos procesos de demo con el mismo puerto a la vez. El script BE-04 detiene su proyecto de prueba al finalizar; no borra sus volúmenes.
 
-**Estado BE-04:** implementación pendiente de compilación y ejecución por Gustavo (daemon no accesible desde Codex). Contrato no cambió.
+**Evidencia BE-04 ejecutada por Gustavo:** PASS compilación y arranque, Dashboard inicial, escenarios, recordatorio PAC-052, idempotencia, preparación CA3, cancelación tardía, restauración de escenario, KPI de recuperación (1/1, 100%, 0,5h, 2 ofertas), y reinicio de conjunto demo. Contrato no cambió.
+
+Usar `.\backend\start-demo.ps1` desde el worktree backend para arrancar la instancia aislada de integración frontend en puerto 5083. Consultar `backend/HANDOFF-FRONTEND.md` con la evidencia de pruebas y comportamiento de endpoints. Los E2E de navegador siguen pendientes.
