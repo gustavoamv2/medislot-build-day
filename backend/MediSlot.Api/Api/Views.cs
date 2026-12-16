@@ -58,10 +58,10 @@ public sealed class Views(MediSlotDbContext db,DemoClock clock)
         var a=await db.Appointments.AsNoTracking().SingleAsync(x=>x.Id==s.OriginAppointmentId,ct);
         var spec=await db.Specialties.AsNoTracking().SingleAsync(x=>x.Code==a.SpecialtyCode,ct);
         var pending=await db.Offers.AsNoTracking().SingleOrDefaultAsync(x=>x.SlotId==s.Id&&x.Response==null,ct);
-        // Expiration is a view projection; BE-03 will atomically close pending offers on expiration.
+        // Expired offers retain the original response (null if never answered); no response is fabricated.
         var state=(s.State=="libre"||s.State=="ofrecido")&&a.StartUtc<=now ? "perdido":s.State;
         return new(s.Id,a.Id,DemoClock.Local(a.StartUtc),DemoClock.Local(a.EndUtc),a.CenterId,Specialty(spec),
-            a.ProfessionalId,a.BoxId,state,DemoClock.Local(s.ReleasedAtUtc),pending is null?null:Offer(pending),s.RecoveredAppointmentId);
+            a.ProfessionalId,a.BoxId,state,DemoClock.Local(s.ReleasedAtUtc),pending is null||state=="perdido"?null:Offer(pending),s.RecoveredAppointmentId);
     }
     public async Task<CandidatosDto> Candidates(Slot slot,DateTime now,CancellationToken ct)
     {

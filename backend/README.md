@@ -25,4 +25,14 @@ Verificación de BE-02 (crea dos proyectos Compose aislados, usa puerto 5081, co
 .\backend\verify-be02.ps1
 ```
 
-No toca la base de datos normal de demo. Prueba CA1, CA3, CA4, CA5, 60 minutos exactos, centros, conflictos y reintento. CA2 pendiente BE-03. Luego actualizar API normal con `docker compose -f backend/compose.yml up --build -d`. En la sesión de Codex continúa la restricción de acceso al daemon, por lo que la ejecución del nuevo script está pendiente por parte de Gustavo.
+No toca la base de datos normal de demo. **Evidencia BE-02 ejecutada por Gustavo:** PASS reloj, CA5, CA4, 60 minutos exactos, idempotencia, CA1, exclusión por centro y Dermatología, CA3. Ambos contenedores de prueba se iniciaron y detuvieron correctamente.
+
+# BE-03: ofertas y recuperación transaccional
+
+Implementados inicio de oferta, respuesta (acepto, rechazo, no_contesto), siguiente candidato pendiente automático, historial global y aceptación transaccional. Bloqueos transaccionales por cupo y paciente, recibos idempotentes en PostgreSQL y restricciones de exclusión/únicas. Un intento de aceptación concurrente con otra clave recibe 409 si el cupo ya se recuperó. El historial de ofertas conserva eventos de creación/respuesta; la fila Oferta es la proyección. Cupo vencido se proyecta perdido y se persiste al intentar modificarlo; no se inventa una respuesta del paciente. El recordatorio y el dashboard se completarán en BE-04.
+
+```powershell
+.\backend\verify-be03.ps1
+```
+
+La verificación crea un proyecto aislado en puerto 5082, deja su volumen intacto y detiene contenedores al terminar. Comprueba CA2, historial, reintentos, dos solicitudes HTTP concurrentes (dos actor IDs y dos claves), cita de reemplazo y efecto persistido. Compilación y ejecución pendientes desde PowerShell de Gustavo; la sesión de Codex continúa sin acceso al daemon. Después de pasar, actualizar API normal sin borrar su volumen mediante `docker compose -f backend/compose.yml up --build -d`. Informar a Claude Code URL http://localhost:5080; inicie con MEDISLOT_API_URL y modo API real.

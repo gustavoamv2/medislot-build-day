@@ -21,6 +21,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 app.MapGet("/health", async (MediSlotDbContext db, CancellationToken ct) =>
     await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "ok" }) : Results.StatusCode(503));
 app.MapAgenda();
+app.MapOffers();
 app.Run();
 
 public partial class Program { }
