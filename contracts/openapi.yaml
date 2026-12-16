@@ -1,0 +1,2389 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MediSlot API",
+    "version": "1.0.0",
+    "description": "Contrato v1 aprobado para desarrollo paralelo. Datos ficticios. Los instantes son ISO 8601 con offset; zona America/Santiago. Las reglas viven en el backend. Las escrituras requieren actor demo e idempotencia; no sustituye autenticación. Claves de idempotencia deben asociarse a operación, actor y payload; clave repetida con payload diferente es conflicto. Rutas demo deshabilitadas fuera de entorno aislado."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/secretarias": {
+      "get": {
+        "operationId": "listarUsuariosDemo",
+        "description": "Incluye secretaria y jefa ficticias.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Usuario"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalogos": {
+      "get": {
+        "operationId": "listarCatalogos",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogos"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sistema/reloj": {
+      "get": {
+        "operationId": "obtenerReloj",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reloj"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agenda": {
+      "get": {
+        "operationId": "obtenerAgenda",
+        "description": "",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "centroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profesionalId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "boxId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "especialidadCodigo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/EstadoCita"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agenda"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}/transiciones": {
+      "post": {
+        "operationId": "transicionarCita",
+        "description": "Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Usuario-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Actor simulado, no autenticación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransicionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransicionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cupos": {
+      "get": {
+        "operationId": "listarCupos",
+        "description": "",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "centroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Cupo"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cupos/{id}/candidatos": {
+      "get": {
+        "operationId": "listarCandidatos",
+        "description": "Orden decidido por servidor; excluir centro distinto, conflicto horario o ya ofertado.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Candidatos"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cupos/{id}/ofertas": {
+      "post": {
+        "operationId": "iniciarOferta",
+        "description": "Servidor valida que paciente sea el primero elegible y no haya pendiente.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Usuario-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Actor simulado, no autenticación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Oferta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IniciarOferta"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "historialCupo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Oferta"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ofertas/{id}/respuesta": {
+      "post": {
+        "operationId": "responderOferta",
+        "description": "Aceptación atómica: cita nueva agendada, mismo intervalo, profesional, box y centro; original cancelada intacta; cerrar oferta/cupo y entrada de espera. Rechazo/no_contesto crea automáticamente siguiente pendiente si existe.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Usuario-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Actor simulado, no autenticación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOfertaResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponderOferta"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ofertas": {
+      "get": {
+        "operationId": "historialGlobal",
+        "description": "",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "centroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Oferta"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/cupos": {
+      "get": {
+        "operationId": "reportesCupos",
+        "description": "Tasa 0–100; null con denominador cero. Horas reasignadas, no atención clínica efectivamente realizada. No contar cancelaciones importadas como liberadas.",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "centroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "especialidadCodigo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reportes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recordatorios": {
+      "get": {
+        "operationId": "listarRecordatorios",
+        "description": "",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "centroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recordatorio"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recordatorios/{citaId}": {
+      "post": {
+        "operationId": "registrarRecordatorio",
+        "description": "",
+        "parameters": [
+          {
+            "name": "citaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Usuario-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Actor simulado, no autenticación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recordatorio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordatorioRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/escenarios": {
+      "get": {
+        "operationId": "listarEscenarios",
+        "description": "Solo instancia demo.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Escenario"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-demo-only": true
+      }
+    },
+    "/api/demo/escenarios/{id}": {
+      "post": {
+        "operationId": "prepararEscenario",
+        "description": "Prepara fixture aislado y reloj; no concede resultados ni ejecuta las reglas por adelantado. CA3: 2026-12-17T09:30:00-03:00.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Usuario-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Actor simulado, no autenticación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscenarioResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-demo-only": true
+      }
+    },
+    "/api/demo/reiniciar": {
+      "post": {
+        "operationId": "reiniciarDemo",
+        "description": "Solo conjunto aislado demo; no borrar datos compartidos ni auditoría fuera de demo.",
+        "parameters": [
+          {
+            "name": "X-Usuario-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Actor simulado, no autenticación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscenarioResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-demo-only": true
+      }
+    },
+    "/api/demo/reloj": {
+      "post": {
+        "operationId": "ajustarRelojDemo",
+        "description": "Avance controlado del reloj en la instancia demo. Reinicio de escenario para retroceder.",
+        "parameters": [
+          {
+            "name": "X-Usuario-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Actor simulado, no autenticación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reloj"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelojRequest"
+              }
+            }
+          }
+        },
+        "x-demo-only": true
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de negocio, estado, versión o idempotencia",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EstadoCita": {
+        "type": "string",
+        "enum": [
+          "agendada",
+          "confirmada",
+          "llego",
+          "atendida",
+          "cancelada",
+          "no_asistio"
+        ]
+      },
+      "EstadoCupo": {
+        "type": "string",
+        "enum": [
+          "libre",
+          "ofrecido",
+          "recuperado",
+          "perdido"
+        ]
+      },
+      "RespuestaOferta": {
+        "type": "string",
+        "enum": [
+          "acepto",
+          "rechazo",
+          "no_contesto"
+        ]
+      },
+      "Especialidad": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "valor",
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "secretaria",
+              "jefa"
+            ]
+          },
+          "centroId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "rol",
+          "centroId"
+        ],
+        "additionalProperties": false
+      },
+      "Centro": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "codigoDeis": {
+            "type": "string"
+          },
+          "regionCodigo": {
+            "type": "string"
+          },
+          "comunaCodigo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "codigoDeis",
+          "regionCodigo",
+          "comunaCodigo"
+        ],
+        "additionalProperties": false
+      },
+      "Profesional": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "centroId": {
+            "type": "string"
+          },
+          "especialidadCodigo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "centroId",
+          "especialidadCodigo"
+        ],
+        "additionalProperties": false
+      },
+      "Box": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "centroId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "centroId"
+        ],
+        "additionalProperties": false
+      },
+      "Riesgo": {
+        "type": "object",
+        "properties": {
+          "riesgo": {
+            "type": "boolean"
+          },
+          "conteo": {
+            "type": "integer"
+          },
+          "fechas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "required": [
+          "riesgo",
+          "conteo",
+          "fechas"
+        ],
+        "additionalProperties": false
+      },
+      "Cita": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pacienteId": {
+            "type": "string"
+          },
+          "profesionalId": {
+            "type": "string"
+          },
+          "boxId": {
+            "type": "string"
+          },
+          "centroId": {
+            "type": "string"
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
+          },
+          "tipoConsultaCodigo": {
+            "type": "string"
+          },
+          "tipoIdentificador": {
+            "type": "string"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoCita"
+          },
+          "riesgoInasistencia": {
+            "$ref": "#/components/schemas/Riesgo"
+          },
+          "accionesPermitidas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstadoCita"
+            }
+          },
+          "version": {
+            "type": "integer"
+          },
+          "cupoId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "inicio",
+          "fin",
+          "pacienteId",
+          "profesionalId",
+          "boxId",
+          "centroId",
+          "especialidad",
+          "tipoConsultaCodigo",
+          "tipoIdentificador",
+          "estado",
+          "riesgoInasistencia",
+          "accionesPermitidas",
+          "version",
+          "cupoId"
+        ],
+        "additionalProperties": false
+      },
+      "Oferta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "cupoId": {
+            "type": "string"
+          },
+          "pacienteId": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "respuesta": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RespuestaOferta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "respondidaEn": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actorRespuestaId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "cupoId",
+          "pacienteId",
+          "actorId",
+          "creadaEn",
+          "respuesta",
+          "respondidaEn",
+          "actorRespuestaId"
+        ],
+        "additionalProperties": false
+      },
+      "Cupo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "citaOrigenId": {
+            "type": "string"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "centroId": {
+            "type": "string"
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
+          },
+          "profesionalId": {
+            "type": "string"
+          },
+          "boxId": {
+            "type": "string"
+          },
+          "estadoGestion": {
+            "$ref": "#/components/schemas/EstadoCupo"
+          },
+          "liberadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ofertaPendiente": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Oferta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "citaRecuperadaId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "citaOrigenId",
+          "inicio",
+          "fin",
+          "centroId",
+          "especialidad",
+          "profesionalId",
+          "boxId",
+          "estadoGestion",
+          "liberadoEn",
+          "ofertaPendiente",
+          "citaRecuperadaId"
+        ],
+        "additionalProperties": false
+      },
+      "Candidato": {
+        "type": "object",
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          },
+          "prioridad": {
+            "type": "string",
+            "enum": [
+              "Alta",
+              "Media",
+              "Baja"
+            ]
+          },
+          "fechaIngreso": {
+            "type": "string",
+            "format": "date"
+          },
+          "centroId": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pacienteId",
+          "prioridad",
+          "fechaIngreso",
+          "centroId",
+          "motivo"
+        ],
+        "additionalProperties": false
+      },
+      "Excluido": {
+        "type": "object",
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          },
+          "codigoExclusion": {
+            "type": "string",
+            "enum": [
+              "CENTRO_DISTINTO",
+              "CONFLICTO_HORARIO",
+              "ESPECIALIDAD_DISTINTA",
+              "YA_OFERTADO",
+              "LISTA_ESPERA_INACTIVA"
+            ]
+          },
+          "detalle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pacienteId",
+          "codigoExclusion",
+          "detalle"
+        ],
+        "additionalProperties": false
+      },
+      "Candidatos": {
+        "type": "object",
+        "properties": {
+          "recomendado": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Candidato"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "siguientes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidato"
+            }
+          },
+          "excluidos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Excluido"
+            }
+          }
+        },
+        "required": [
+          "recomendado",
+          "siguientes",
+          "excluidos"
+        ],
+        "additionalProperties": false
+      },
+      "Reloj": {
+        "type": "object",
+        "properties": {
+          "ahora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zona": {
+            "type": "string"
+          },
+          "modoDemo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ahora",
+          "zona",
+          "modoDemo"
+        ],
+        "additionalProperties": false
+      },
+      "Agenda": {
+        "type": "object",
+        "properties": {
+          "ahora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "citas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cita"
+            }
+          },
+          "totales": {
+            "type": "object",
+            "properties": {
+              "agendada": {
+                "type": "integer"
+              },
+              "confirmada": {
+                "type": "integer"
+              },
+              "llego": {
+                "type": "integer"
+              },
+              "atendida": {
+                "type": "integer"
+              },
+              "cancelada": {
+                "type": "integer"
+              },
+              "no_asistio": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "agendada",
+              "confirmada",
+              "llego",
+              "atendida",
+              "cancelada",
+              "no_asistio"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ahora",
+          "citas",
+          "totales"
+        ],
+        "additionalProperties": false
+      },
+      "Catalogos": {
+        "type": "object",
+        "properties": {
+          "centros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Centro"
+            }
+          },
+          "profesionales": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Profesional"
+            }
+          },
+          "boxes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Box"
+            }
+          },
+          "especialidades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Especialidad"
+            }
+          },
+          "estados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstadoCita"
+            }
+          },
+          "tiposConsulta": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "codigo": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "codigo",
+                "valor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tiposIdentificador": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "codigo": {
+                  "type": "string"
+                },
+                "valor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "codigo",
+                "valor"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "centros",
+          "profesionales",
+          "boxes",
+          "especialidades",
+          "estados",
+          "tiposConsulta",
+          "tiposIdentificador"
+        ],
+        "additionalProperties": false
+      },
+      "TransicionRequest": {
+        "type": "object",
+        "properties": {
+          "destino": {
+            "$ref": "#/components/schemas/EstadoCita"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "destino",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "TransicionResponse": {
+        "type": "object",
+        "properties": {
+          "cita": {
+            "$ref": "#/components/schemas/Cita"
+          },
+          "cupoLiberado": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cupo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motivoNoLiberacion": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cita",
+          "cupoLiberado",
+          "motivoNoLiberacion"
+        ],
+        "additionalProperties": false
+      },
+      "IniciarOferta": {
+        "type": "object",
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pacienteId"
+        ],
+        "additionalProperties": false
+      },
+      "ResponderOferta": {
+        "type": "object",
+        "properties": {
+          "respuesta": {
+            "$ref": "#/components/schemas/RespuestaOferta"
+          }
+        },
+        "required": [
+          "respuesta"
+        ],
+        "additionalProperties": false
+      },
+      "RespuestaOfertaResult": {
+        "type": "object",
+        "properties": {
+          "oferta": {
+            "$ref": "#/components/schemas/Oferta"
+          },
+          "cupo": {
+            "$ref": "#/components/schemas/Cupo"
+          },
+          "siguienteOferta": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Oferta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "citaCreada": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cita"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "oferta",
+          "cupo",
+          "siguienteOferta",
+          "citaCreada"
+        ],
+        "additionalProperties": false
+      },
+      "KpiPorEspecialidad": {
+        "type": "object",
+        "properties": {
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
+          },
+          "liberados": {
+            "type": "integer"
+          },
+          "recuperados": {
+            "type": "integer"
+          },
+          "tasaRecuperacion": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "especialidad",
+          "liberados",
+          "recuperados",
+          "tasaRecuperacion"
+        ],
+        "additionalProperties": false
+      },
+      "Reportes": {
+        "type": "object",
+        "properties": {
+          "liberados": {
+            "type": "integer"
+          },
+          "recuperados": {
+            "type": "integer"
+          },
+          "tasaRecuperacion": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "horasRecuperadas": {
+            "type": "number"
+          },
+          "tiempoPromedioRecuperacionMin": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ofertasPromedioPorRecuperacion": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelacionesTardias": {
+            "type": "integer"
+          },
+          "inasistencias": {
+            "type": "integer"
+          },
+          "cuposVencidos": {
+            "type": "integer"
+          },
+          "recuperacionPorEspecialidad": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KpiPorEspecialidad"
+            }
+          }
+        },
+        "required": [
+          "liberados",
+          "recuperados",
+          "tasaRecuperacion",
+          "horasRecuperadas",
+          "tiempoPromedioRecuperacionMin",
+          "ofertasPromedioPorRecuperacion",
+          "cancelacionesTardias",
+          "inasistencias",
+          "cuposVencidos",
+          "recuperacionPorEspecialidad"
+        ],
+        "additionalProperties": false
+      },
+      "Recordatorio": {
+        "type": "object",
+        "properties": {
+          "citaId": {
+            "type": "string"
+          },
+          "pacienteId": {
+            "type": "string"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "riesgoInasistencia": {
+            "$ref": "#/components/schemas/Riesgo"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "realizado"
+            ]
+          },
+          "resultado": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "contesto",
+                  "no_contesto"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registradoEn": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "citaId",
+          "pacienteId",
+          "inicio",
+          "riesgoInasistencia",
+          "estado",
+          "resultado",
+          "registradoEn"
+        ],
+        "additionalProperties": false
+      },
+      "RecordatorioRequest": {
+        "type": "object",
+        "properties": {
+          "resultado": {
+            "type": "string",
+            "enum": [
+              "contesto",
+              "no_contesto"
+            ]
+          }
+        },
+        "required": [
+          "resultado"
+        ],
+        "additionalProperties": false
+      },
+      "Escenario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "reloj": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "descripcion",
+          "reloj"
+        ],
+        "additionalProperties": false
+      },
+      "EscenarioResult": {
+        "type": "object",
+        "properties": {
+          "reloj": {
+            "$ref": "#/components/schemas/Reloj"
+          },
+          "rutaSugerida": {
+            "type": "string"
+          },
+          "casoId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reloj",
+          "rutaSugerida",
+          "casoId"
+        ],
+        "additionalProperties": false
+      },
+      "RelojRequest": {
+        "type": "object",
+        "properties": {
+          "ahora": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ahora"
+        ],
+        "additionalProperties": false
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "codigo",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
