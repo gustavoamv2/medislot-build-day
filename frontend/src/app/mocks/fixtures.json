@@ -340,8 +340,10 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [],
    "version": 1,
@@ -415,8 +417,10 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [],
    "version": 1,
@@ -517,8 +521,10 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [],
    "version": 1,
@@ -717,11 +723,12 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": true,
-    "conteo": 3,
+    "conteo": 4,
     "fechas": [
      "2026-10-10",
      "2026-10-17",
-     "2026-10-20"
+     "2026-10-20",
+     "2026-12-16"
     ]
    },
    "accionesPermitidas": [],
@@ -847,10 +854,11 @@
    "tipoIdentificador": "7",
    "estado": "no_asistio",
    "riesgoInasistencia": {
-    "riesgo": false,
-    "conteo": 1,
+    "riesgo": true,
+    "conteo": 2,
     "fechas": [
-     "2026-12-06"
+     "2026-12-06",
+     "2026-12-16"
     ]
    },
    "accionesPermitidas": [],
@@ -954,10 +962,11 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": true,
-    "conteo": 2,
+    "conteo": 3,
     "fechas": [
      "2026-11-03",
-     "2026-11-12"
+     "2026-11-12",
+     "2026-12-16"
     ]
    },
    "accionesPermitidas": [],
@@ -1187,8 +1196,10 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [],
    "version": 1,
@@ -1339,8 +1350,10 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [],
    "version": 1,
@@ -1417,8 +1430,10 @@
    "estado": "no_asistio",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [],
    "version": 1,
@@ -2175,8 +2190,10 @@
    "estado": "agendada",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [
     "confirmada",
@@ -3072,8 +3089,10 @@
    "estado": "confirmada",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [
     "llego",
@@ -3311,8 +3330,10 @@
    "estado": "confirmada",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [
     "llego",
@@ -3608,8 +3629,10 @@
    "estado": "confirmada",
    "riesgoInasistencia": {
     "riesgo": false,
-    "conteo": 0,
-    "fechas": []
+    "conteo": 1,
+    "fechas": [
+     "2026-12-16"
+    ]
    },
    "accionesPermitidas": [
     "llego",

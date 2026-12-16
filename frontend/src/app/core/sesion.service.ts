@@ -28,6 +28,10 @@ export class SesionService {
     return reloj && fechaEnZona(reloj.ahora, reloj.zona);
   });
 
+  private readonly fechaElegida = signal<string | null>(null);
+  /** Día en pantalla, compartido entre secciones. Sin elección, sigue al servidor. */
+  readonly fecha = computed(() => this.fechaElegida() ?? this.fechaHoy());
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.suscripcion.unsubscribe());
   }
@@ -45,7 +49,8 @@ export class SesionService {
         this.usuarios.set(usuarios);
         this.catalogos.set(catalogos);
         this.recibirReloj(reloj);
-        if (usuarios.length > 0) this.elegirUsuario(usuarios[0].id);
+        const inicial = usuarios.find((u) => u.rol === 'secretaria') ?? usuarios[0];
+        if (inicial) this.elegirUsuario(inicial.id);
         this.fase.set('lista');
         this.seguirReloj();
       },
@@ -67,7 +72,11 @@ export class SesionService {
     this.centroId.set(id);
   }
 
-  private recibirReloj(reloj: Reloj): void {
+  elegirFecha(fecha: string | null): void {
+    this.fechaElegida.set(fecha);
+  }
+
+  recibirReloj(reloj: Reloj): void {
     this.reloj.set(reloj);
     this.relojDesactualizado.set(false);
   }

@@ -10,7 +10,7 @@ npm start
 | Comando | Uso |
 |---|---|
 | `npm start` | Desarrollo con mocks, en http://localhost:4200 |
-| `npm run start:api` | Desarrollo contra el API real, sin mocks. Reenvía `/api` y `/health` a `MEDISLOT_API_URL` (por defecto `http://localhost:5000`) |
+| `npm run start:api` | Desarrollo contra el API real, sin mocks. Reenvía `/api` y `/health` a `MEDISLOT_API_URL` (por defecto `http://localhost:5000`). Ejemplo: `$env:MEDISLOT_API_URL="http://127.0.0.1:5083"` |
 | `npm run build` | Compilación de producción, sin mocks |
 | `npm run test:ci` | Pruebas unitarias en Chrome sin ventana |
 | `npm run typecheck` | Revisión de tipos |

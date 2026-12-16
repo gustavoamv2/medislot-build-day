@@ -1,12 +1,16 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import {
+  Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { EMPTY, catchError, switchMap, tap } from 'rxjs';
 import { ApiService } from '../../api/api.service';
 import { describirError, type ErrorVisible } from '../../api/errores';
 import type { Cita, FiltrosAgenda } from '../../api/modelos';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { ESTADOS_CITA, etiquetaEstado } from '../../core/estados';
-import { fechaLarga, sumarDias } from '../../core/fechas';
+import { fechaLarga } from '../../core/fechas';
+import { SelectorDiaComponent } from '../../core/selector-dia.component';
 import { SesionService } from '../../core/sesion.service';
 import { armarGrilla } from './grilla';
 import { PanelCitaComponent } from './panel-cita.component';
@@ -15,7 +19,7 @@ type Filtros = Pick<FiltrosAgenda, 'especialidadCodigo' | 'profesionalId' | 'box
 
 @Component({
   selector: 'app-agenda',
-  imports: [AvisoErrorComponent, PanelCitaComponent],
+  imports: [AvisoErrorComponent, PanelCitaComponent, SelectorDiaComponent],
   templateUrl: './agenda.component.html',
   styleUrl: './agenda.component.css',
 })
@@ -25,10 +29,15 @@ export class AgendaComponent {
   private readonly raiz = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+
+  /** Enlace a una cita: ?fecha=&centro=&cita=. Se aplica una vez y se quita de la dirección. */
+  readonly fecha = input<string>();
+  readonly centro = input<string>();
+  readonly cita = input<string>();
+  private citaPorAbrir: string | undefined;
 
   private readonly recarga = signal(0);
-  /** null sigue al día del servidor. */
-  private readonly fechaElegida = signal<string | null>(null);
   private readonly filtrosDe = signal<{ centroId: string | null; valores: Filtros }>({
     centroId: null,
     valores: {},
@@ -39,10 +48,8 @@ export class AgendaComponent {
   protected readonly cargando = signal(true);
   protected readonly seleccion = signal<Cita | null>(null);
 
-  protected readonly fecha = computed(() => this.fechaElegida() ?? this.sesion.fechaHoy());
-  protected readonly esHoy = computed(() => this.fecha() === this.sesion.fechaHoy());
   protected readonly fechaTexto = computed(() => {
-    const fecha = this.fecha();
+    const fecha = this.sesion.fecha();
     return fecha && fechaLarga(fecha);
   });
 
@@ -53,14 +60,19 @@ export class AgendaComponent {
   });
   protected readonly hayFiltros = computed(() => Object.values(this.filtros()).some(Boolean));
 
-  protected readonly especialidades = computed(() => this.sesion.catalogos()?.especialidades ?? []);
+  private readonly catalogo = computed(() => this.sesion.catalogos()?.especialidades ?? []);
   protected readonly profesionales = computed(() =>
     (this.sesion.catalogos()?.profesionales ?? [])
       .filter((p) => p.centroId === this.sesion.centroId())
       .map((p) => ({
         id: p.id,
-        especialidad: this.especialidades().find((e) => e.codigo === p.especialidadCodigo)?.valor ?? '',
+        especialidadCodigo: p.especialidadCodigo,
+        especialidad: this.catalogo().find((e) => e.codigo === p.especialidadCodigo)?.valor ?? '',
       })),
+  );
+  /** El catálogo N231 trae 76; solo sirven las que se atienden en el centro. */
+  protected readonly especialidades = computed(() =>
+    this.catalogo().filter((e) => this.profesionales().some((p) => p.especialidadCodigo === e.codigo)),
   );
   protected readonly boxes = computed(() =>
     (this.sesion.catalogos()?.boxes ?? []).filter((b) => b.centroId === this.sesion.centroId()),
@@ -81,7 +93,7 @@ export class AgendaComponent {
 
   // El reloj se renueva cada 30 s; al ser texto, no se recarga si la consulta es la misma.
   private readonly consulta = computed(() => {
-    const fecha = this.fecha();
+    const fecha = this.sesion.fecha();
     const centroId = this.sesion.centroId();
     return fecha && centroId
       ? JSON.stringify({ dia: { fecha, centroId }, filtros: this.filtros(), recarga: this.recarga() })
@@ -89,6 +101,11 @@ export class AgendaComponent {
   });
 
   constructor() {
+    effect(() => {
+      const [fecha, centro, cita] = [this.fecha(), this.centro(), this.cita()];
+      if (fecha || centro || cita) untracked(() => this.abrirEnlace(fecha, centro, cita));
+    });
+
     let diaAnterior = '';
     toObservable(this.consulta)
       .pipe(
@@ -113,6 +130,9 @@ export class AgendaComponent {
               // Si la cita quedó fuera del filtro, el panel conserva su última versión.
               this.seleccion.update((s) => s && (citas.find((c) => c.id === s.id) ?? s));
               this.cargando.set(false);
+              const enlazada = citas.find((c) => c.id === this.citaPorAbrir);
+              this.citaPorAbrir = undefined;
+              if (enlazada) this.elegir(enlazada);
             }),
             catchError((e: unknown) => {
               this.citas.set(null);
@@ -129,15 +149,6 @@ export class AgendaComponent {
 
   protected valor(evento: Event): string {
     return (evento.target as HTMLInputElement | HTMLSelectElement).value;
-  }
-
-  protected irA(fecha: string | null): void {
-    if (fecha !== '') this.fechaElegida.set(fecha);
-  }
-
-  protected mover(dias: number): void {
-    const fecha = this.fecha();
-    if (fecha) this.fechaElegida.set(sumarDias(fecha, dias));
   }
 
   protected filtrar(campo: keyof Filtros, valor: string): void {
@@ -169,6 +180,17 @@ export class AgendaComponent {
     const id = this.seleccion()?.id;
     this.seleccion.set(null);
     if (id) this.botonDe(id)?.focus();
+  }
+
+  private abrirEnlace(fecha?: string, centro?: string, cita?: string): void {
+    if (fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha)) this.sesion.elegirFecha(fecha);
+    if (centro && this.sesion.centros().some((c) => c.id === centro)) this.sesion.elegirCentro(centro);
+    if (cita) {
+      this.limpiar();
+      this.citaPorAbrir = cita;
+      this.recargar();
+    }
+    void this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
 
   /** El panel angosta la grilla: se desplaza solo en horizontal para no mover la página. */

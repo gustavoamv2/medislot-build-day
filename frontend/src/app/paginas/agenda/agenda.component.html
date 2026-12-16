@@ -3,13 +3,7 @@
     <h1>Agenda</h1>
     <p class="fecha">{{ fechaTexto() }}</p>
   </div>
-  <div class="dias">
-    <button type="button" (click)="mover(-1)">Día anterior</button>
-    <button type="button" [disabled]="esHoy()" (click)="irA(null)">Hoy</button>
-    <button type="button" (click)="mover(1)">Día siguiente</button>
-    <label class="solo-lectores" for="fecha">Ir a una fecha</label>
-    <input id="fecha" type="date" [value]="fecha() ?? ''" (change)="irA(valor($event))">
-  </div>
+  <app-selector-dia />
 </div>
 
 <div class="filtros" role="group" aria-label="Filtros de la agenda">

@@ -73,6 +73,14 @@ for (const h of leerCsv('historial_asistencia.csv')) {
   }
 }
 
+// El API también cuenta las ausencias ya registradas en la agenda.
+for (const c of agenda) {
+  const fecha = c.fecha_hora.slice(0, 10);
+  if (c.estado === 'no_asistio' && fecha <= HOY) {
+    ausencias.set(c.paciente_id, [...(ausencias.get(c.paciente_id) ?? []), fecha].sort());
+  }
+}
+
 const ACCIONES = {
   agendada: ['confirmada', 'cancelada', 'no_asistio'],
   confirmada: ['llego', 'cancelada', 'no_asistio'],

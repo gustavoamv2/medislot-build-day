@@ -1,7 +1,9 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, flush, tick } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
 import { SesionService } from '../../core/sesion.service';
 import { mockApiInterceptor, reiniciarMocks } from '../../mocks/mock-api.interceptor';
 import { AgendaComponent } from './agenda.component';
@@ -102,6 +104,37 @@ describe('Agenda con datos de prueba', () => {
     expect(derecha(cita('CIT-0008')!)).toBeLessThanOrEqual(derecha(raiz.querySelector('.desplazable')!));
     discardPeriodicTasks();
   }));
+
+  it('ofrece filtrar solo por las especialidades que se atienden en el centro', fakeAsync(() => {
+    montar();
+    const opciones = Array.from(raiz.querySelectorAll('#filtro-especialidad option')).map((o) => o.textContent);
+    expect(opciones.length).toBe(7);
+    TestBed.inject(SesionService).elegirCentro('CEN-02');
+    estabilizar();
+    expect(raiz.querySelectorAll('#filtro-especialidad option').length).toBe(1);
+    discardPeriodicTasks();
+  }));
+
+  it('abre la cita de la ruta que sugieren los escenarios demo', async () => {
+    reiniciarMocks();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        provideHttpClient(withInterceptors([mockApiInterceptor])),
+      ],
+    });
+    const sesion = TestBed.inject(SesionService);
+    sesion.iniciar();
+    await new Promise((r) => setTimeout(r, 300));
+    const arnes = await RouterTestingHarness.create('/operaciones?fecha=2026-12-17&centro=CEN-01&cita=CIT-0068');
+    raiz = arnes.routeNativeElement!;
+    arnes.detectChanges();
+    await new Promise((r) => setTimeout(r, 300));
+    arnes.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/agenda');
+    expect(sesion.fecha()).toBe('2026-12-17');
+    expect(raiz.querySelector('aside')?.textContent).toContain('CIT-0068');
+  });
 
   it('al cerrar el panel devuelve el foco a la cita, y al cambiar de día lo cierra', fakeAsync(() => {
     montar();

@@ -4,6 +4,7 @@ import { TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/te
 import { INTERVALO_RELOJ_MS, SesionService } from './sesion.service';
 
 const usuarios = [
+  { id: 'U0', nombre: 'Otra jefatura', rol: 'jefa', centroId: 'CEN-02' },
   { id: 'U1', nombre: 'Secretaria demo', rol: 'secretaria', centroId: 'CEN-01' },
   { id: 'U2', nombre: 'Jefatura demo', rol: 'jefa', centroId: 'CEN-02' },
 ];
@@ -30,7 +31,7 @@ describe('SesionService', () => {
     servidor.expectOne('/api/sistema/reloj').flush(reloj('2026-12-16T12:00:00-03:00'));
   };
 
-  it('parte con el primer usuario, su centro y la fecha del servidor', fakeAsync(() => {
+  it('parte con una secretaria aunque el API liste antes a la jefatura, con su centro y la fecha del servidor', fakeAsync(() => {
     cargar();
     expect(sesion.fase()).toBe('lista');
     expect(sesion.usuario()?.id).toBe('U1');
@@ -52,6 +53,15 @@ describe('SesionService', () => {
     sesion.elegirCentro('CEN-02');
     expect(sesion.centroId()).toBe('CEN-02');
     expect(sesion.usuario()?.id).toBe('U1');
+    discardPeriodicTasks();
+  }));
+
+  it('comparte el día elegido y vuelve a seguir al servidor', fakeAsync(() => {
+    cargar();
+    sesion.elegirFecha('2026-12-18');
+    expect(sesion.fecha()).toBe('2026-12-18');
+    sesion.elegirFecha(null);
+    expect(sesion.fecha()).toBe('2026-12-16');
     discardPeriodicTasks();
   }));
 

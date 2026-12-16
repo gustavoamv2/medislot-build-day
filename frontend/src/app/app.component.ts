@@ -39,6 +39,7 @@ export class AppComponent {
   constructor() {
     const anunciador = inject(LiveAnnouncer);
     const router = inject(Router);
+    let anterior: string | undefined;
     router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -47,7 +48,8 @@ export class AppComponent {
       )
       .subscribe(() => {
         const titulo = router.routerState.snapshot.root.firstChild?.title;
-        if (titulo) void anunciador.announce(titulo);
+        if (titulo && titulo !== anterior) void anunciador.announce(titulo);
+        anterior = titulo;
       });
     this.sesion.iniciar();
   }
