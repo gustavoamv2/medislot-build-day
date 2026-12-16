@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MediSlot API",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Contrato v1 aprobado para desarrollo paralelo. Datos ficticios. Los instantes son ISO 8601 con offset; zona America/Santiago. Las reglas viven en el backend. Las escrituras requieren actor demo e idempotencia; no sustituye autenticación. Claves de idempotencia deben asociarse a operación, actor y payload; clave repetida con payload diferente es conflicto. Rutas demo deshabilitadas fuera de entorno aislado."
   },
   "servers": [
@@ -2196,6 +2196,20 @@
             "items": {
               "$ref": "#/components/schemas/KpiPorEspecialidad"
             }
+          },
+          "citasPorEstado": {
+            "type": "object",
+            "description": "Conteo de citas de la cohorte solicitada, por estado. Incluye los seis estados aunque tengan cero.",
+            "properties": {
+              "agendada": {"type": "integer", "minimum": 0},
+              "confirmada": {"type": "integer", "minimum": 0},
+              "llego": {"type": "integer", "minimum": 0},
+              "atendida": {"type": "integer", "minimum": 0},
+              "cancelada": {"type": "integer", "minimum": 0},
+              "no_asistio": {"type": "integer", "minimum": 0}
+            },
+            "required": ["agendada","confirmada","llego","atendida","cancelada","no_asistio"],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -2208,7 +2222,8 @@
           "cancelacionesTardias",
           "inasistencias",
           "cuposVencidos",
-          "recuperacionPorEspecialidad"
+          "recuperacionPorEspecialidad",
+          "citasPorEstado"
         ],
         "additionalProperties": false
       },
