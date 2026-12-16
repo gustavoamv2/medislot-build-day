@@ -1,0 +1,28 @@
+<h1>Agenda</h1>
+<p class="fecha">{{ fecha() }}</p>
+
+@let c = carga();
+@switch (c.tipo) {
+  @case ('cargando') {
+    <p role="status">Cargando las citas del día…</p>
+  }
+  @case ('error') {
+    <app-aviso-error [error]="c.error" (reintentar)="reintentar()" />
+  }
+  @case ('lista') {
+    @if (c.agenda.citas.length === 0) {
+      <p role="status">No hay citas en este centro para esta fecha.</p>
+    } @else {
+      <h2>{{ c.agenda.citas.length }} citas en el día</h2>
+      <dl class="totales">
+        @for (estado of estados; track estado.codigo) {
+          <div [attr.data-estado]="estado.codigo">
+            <dt>{{ estado.etiqueta }}</dt>
+            <dd>{{ c.agenda.totales[estado.codigo] }}</dd>
+          </div>
+        }
+      </dl>
+      <p class="suave">El detalle por profesional y box todavía no está disponible.</p>
+    }
+  }
+}

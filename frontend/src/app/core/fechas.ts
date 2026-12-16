@@ -1,0 +1,22 @@
+// Solo presentación. Las reglas que dependen del tiempo viven en el backend.
+
+/** Fecha AAAA-MM-DD de un instante en la zona del centro. */
+export function fechaEnZona(instante: string, zona: string): string {
+  // El locale en-CA entrega AAAA-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date(instante));
+}
+
+export function horaEnZona(instante: string, zona: string): string {
+  return new Intl.DateTimeFormat('es-CL', {
+    timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(instante));
+}
+
+/** "miércoles 16 de diciembre de 2026" a partir de AAAA-MM-DD. */
+export function fechaLarga(fecha: string): string {
+  return new Intl.DateTimeFormat('es-CL', {
+    timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  }).format(new Date(`${fecha}T00:00:00Z`)).replace(',', '');
+}

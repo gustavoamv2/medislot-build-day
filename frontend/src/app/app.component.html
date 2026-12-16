@@ -1,0 +1,65 @@
+<button type="button" class="saltar" (click)="contenido.focus()">Saltar al contenido</button>
+
+<div class="marco">
+  <header class="lateral">
+    <p class="marca">MediSlot</p>
+    <nav aria-label="Secciones">
+      @for (enlace of enlaces(); track enlace.ruta) {
+        <a [routerLink]="enlace.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">{{ enlace.texto }}</a>
+      }
+    </nav>
+    <p class="nota">Prototipo con datos ficticios. No usar con pacientes reales.</p>
+  </header>
+
+  <div class="franja">
+    @if (hora()) {
+      <div class="reloj" data-testid="reloj">
+        <span class="hora">{{ hora() }}</span>
+        <span class="detalle">
+          <span class="dia">{{ fecha() }}</span>
+          <span class="suave">
+            @if (modoDemo()) { Hora simulada } @else { Hora del servidor }
+            @if (sesion.relojDesactualizado()) { <strong>· sin actualizar</strong> }
+          </span>
+        </span>
+      </div>
+    }
+    @if (conMocks) {
+      <p class="mocks">Datos de prueba: sin servidor</p>
+    }
+    @if (sesion.fase() === 'lista') {
+      <div class="contexto">
+        <div>
+          <label for="centro">Centro</label>
+          <select id="centro" (change)="sesion.elegirCentro(valor($event))">
+            @for (centro of sesion.centros(); track centro.id) {
+              <option [value]="centro.id" [selected]="centro.id === sesion.centroId()">{{ centro.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="usuario">Usuario demo</label>
+          <select id="usuario" (change)="sesion.elegirUsuario(valor($event))">
+            @for (usuario of sesion.usuarios(); track usuario.id) {
+              <option [value]="usuario.id" [selected]="usuario.id === sesion.usuario()?.id">{{ usuario.nombre }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+  </div>
+
+  <main #contenido tabindex="-1">
+    @switch (sesion.fase()) {
+      @case ('cargando') {
+        <p role="status">Cargando MediSlot…</p>
+      }
+      @case ('error') {
+        <app-aviso-error [error]="sesion.error()!" (reintentar)="sesion.iniciar()" />
+      }
+      @case ('lista') {
+        <router-outlet />
+      }
+    }
+  </main>
+</div>

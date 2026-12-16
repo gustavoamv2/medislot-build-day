@@ -1,0 +1,14 @@
+.fecha { margin: 0 0 1.75rem; color: var(--texto-suave); }
+.fecha::first-letter { text-transform: uppercase; }
+
+.totales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  margin: 0 0 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+.totales > div { padding: .875rem 1rem; }
+dt { font-size: .875rem; color: var(--texto-suave); }
+dd { margin: .125rem 0 0; font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }

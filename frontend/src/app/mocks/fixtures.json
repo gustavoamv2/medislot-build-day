@@ -1,0 +1,4512 @@
+{
+ "reloj": {
+  "ahora": "2026-12-16T12:00:00-03:00",
+  "zona": "America/Santiago",
+  "modoDemo": true
+ },
+ "usuarios": [
+  {
+   "id": "USR-SEC-01",
+   "nombre": "Secretaria demo",
+   "rol": "secretaria",
+   "centroId": "CEN-01"
+  },
+  {
+   "id": "USR-JEF-01",
+   "nombre": "Jefatura demo",
+   "rol": "jefa",
+   "centroId": "CEN-01"
+  }
+ ],
+ "catalogos": {
+  "centros": [
+   {
+    "id": "CEN-01",
+    "nombre": "Centro Médico Aurora Providencia (ficticio)",
+    "codigoDeis": "999001",
+    "regionCodigo": "13",
+    "comunaCodigo": "13123"
+   },
+   {
+    "id": "CEN-02",
+    "nombre": "Centro Médico Aurora Ñuñoa (ficticio)",
+    "codigoDeis": "999002",
+    "regionCodigo": "13",
+    "comunaCodigo": "13120"
+   }
+  ],
+  "profesionales": [
+   {
+    "id": "PROF-01",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "3"
+   },
+   {
+    "id": "PROF-02",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "3"
+   },
+   {
+    "id": "PROF-03",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "53"
+   },
+   {
+    "id": "PROF-04",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "53"
+   },
+   {
+    "id": "PROF-05",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "12"
+   },
+   {
+    "id": "PROF-06",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "18"
+   },
+   {
+    "id": "PROF-07",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "30"
+   },
+   {
+    "id": "PROF-08",
+    "centroId": "CEN-01",
+    "especialidadCodigo": "48"
+   }
+  ],
+  "boxes": [
+   {
+    "id": "B1",
+    "centroId": "CEN-01"
+   },
+   {
+    "id": "B2",
+    "centroId": "CEN-01"
+   },
+   {
+    "id": "B3",
+    "centroId": "CEN-01"
+   },
+   {
+    "id": "B4",
+    "centroId": "CEN-01"
+   },
+   {
+    "id": "B5",
+    "centroId": "CEN-01"
+   },
+   {
+    "id": "B6",
+    "centroId": "CEN-01"
+   },
+   {
+    "id": "B7",
+    "centroId": "CEN-01"
+   },
+   {
+    "id": "B8",
+    "centroId": "CEN-01"
+   }
+  ],
+  "especialidades": [
+   {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  ],
+  "estados": [
+   "agendada",
+   "confirmada",
+   "llego",
+   "atendida",
+   "cancelada",
+   "no_asistio"
+  ],
+  "tiposConsulta": [
+   {
+    "codigo": "1",
+    "valor": "Primera consulta"
+   },
+   {
+    "codigo": "2",
+    "valor": "Consulta de seguimiento"
+   }
+  ],
+  "tiposIdentificador": [
+   {
+    "codigo": "1",
+    "valor": "RUN"
+   },
+   {
+    "codigo": "2",
+    "valor": "RUN Materno / Progenitor (a)"
+   },
+   {
+    "codigo": "4",
+    "valor": "Número de Pasaporte"
+   },
+   {
+    "codigo": "5",
+    "valor": "Número de Documento Identificador de País de Origen"
+   },
+   {
+    "codigo": "6",
+    "valor": "Número de Identificador Provisorio (NIP)"
+   },
+   {
+    "codigo": "7",
+    "valor": "Número de Historia Clínica"
+   },
+   {
+    "codigo": "8",
+    "valor": "Identificación Provisoria del Estudiante (IPE)"
+   }
+  ]
+ },
+ "citas": [
+  {
+   "id": "CIT-0001",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-191",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-05"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0002",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-206",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-11-21"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0003",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-144",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0004",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-136",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0005",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-138",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0006",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-203",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0007",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-156",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0008",
+   "inicio": "2026-12-16T09:00:00-03:00",
+   "fin": "2026-12-16T09:30:00-03:00",
+   "pacienteId": "PAC-202",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0009",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-168",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0010",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-235",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0011",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-155",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0012",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-178",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-24"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0013",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-115",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0014",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-194",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0015",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-210",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0016",
+   "inicio": "2026-12-16T09:30:00-03:00",
+   "fin": "2026-12-16T10:00:00-03:00",
+   "pacienteId": "PAC-152",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0017",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-122",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0018",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-172",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0019",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-138",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0020",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-217",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0021",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-184",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 3,
+    "fechas": [
+     "2026-10-10",
+     "2026-10-17",
+     "2026-10-20"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0022",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-220",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-12-11"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0023",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-134",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0024",
+   "inicio": "2026-12-16T10:00:00-03:00",
+   "fin": "2026-12-16T10:30:00-03:00",
+   "pacienteId": "PAC-222",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0025",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-193",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0026",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-239",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-12-06"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0027",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-178",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-24"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0028",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-220",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-12-11"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0029",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-188",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0030",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-181",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-11-03",
+     "2026-11-12"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0031",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-231",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-08"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0032",
+   "inicio": "2026-12-16T10:30:00-03:00",
+   "fin": "2026-12-16T11:00:00-03:00",
+   "pacienteId": "PAC-153",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0033",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-175",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0034",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-212",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-09",
+     "2026-10-28"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0035",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-101",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0036",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-100",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0037",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-222",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0038",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-195",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0039",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-114",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0040",
+   "inicio": "2026-12-16T11:00:00-03:00",
+   "fin": "2026-12-16T11:30:00-03:00",
+   "pacienteId": "PAC-211",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-09-25"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0041",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-188",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0042",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-236",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0043",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-103",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0044",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-229",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0045",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-190",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0046",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-127",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0047",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-240",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "atendida",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-02",
+     "2026-11-20"
+    ]
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0048",
+   "inicio": "2026-12-16T11:30:00-03:00",
+   "fin": "2026-12-16T12:00:00-03:00",
+   "pacienteId": "PAC-228",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "no_asistio",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0049",
+   "inicio": "2026-12-16T14:00:00-03:00",
+   "fin": "2026-12-16T14:30:00-03:00",
+   "pacienteId": "PAC-052",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-05",
+     "2026-11-20"
+    ]
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0050",
+   "inicio": "2026-12-16T14:30:00-03:00",
+   "fin": "2026-12-16T15:00:00-03:00",
+   "pacienteId": "PAC-124",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-20"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0051",
+   "inicio": "2026-12-16T15:00:00-03:00",
+   "fin": "2026-12-16T15:30:00-03:00",
+   "pacienteId": "PAC-206",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-11-21"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0052",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-126",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "cancelada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0053",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-111",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0054",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-209",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-21",
+     "2026-12-07"
+    ]
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0055",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-213",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0056",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-104",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0057",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-176",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0058",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-148",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0059",
+   "inicio": "2026-12-17T09:00:00-03:00",
+   "fin": "2026-12-17T09:30:00-03:00",
+   "pacienteId": "PAC-208",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0060",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-193",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0061",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-221",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0062",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-144",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0063",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-199",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0064",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-100",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0065",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-141",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0066",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-158",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0067",
+   "inicio": "2026-12-17T09:30:00-03:00",
+   "fin": "2026-12-17T10:00:00-03:00",
+   "pacienteId": "PAC-220",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-12-11"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0068",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-200",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0069",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-166",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0070",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-161",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0071",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-139",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0072",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-128",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0073",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-145",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0074",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-203",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0075",
+   "inicio": "2026-12-17T10:00:00-03:00",
+   "fin": "2026-12-17T10:30:00-03:00",
+   "pacienteId": "PAC-199",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0076",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-144",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0077",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-108",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0078",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-213",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0079",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-158",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0080",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-210",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0081",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-202",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0082",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-194",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0083",
+   "inicio": "2026-12-17T10:30:00-03:00",
+   "fin": "2026-12-17T11:00:00-03:00",
+   "pacienteId": "PAC-125",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0084",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-199",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0085",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-112",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0086",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-060",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0087",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-212",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-09",
+     "2026-10-28"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0088",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-201",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0089",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-110",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0090",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-113",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0091",
+   "inicio": "2026-12-17T11:00:00-03:00",
+   "fin": "2026-12-17T11:30:00-03:00",
+   "pacienteId": "PAC-153",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0092",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-160",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "cancelada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0093",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-170",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0094",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-219",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0095",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-131",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0096",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-139",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0097",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-140",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "cancelada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0098",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-161",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0099",
+   "inicio": "2026-12-17T11:30:00-03:00",
+   "fin": "2026-12-17T12:00:00-03:00",
+   "pacienteId": "PAC-125",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0100",
+   "inicio": "2026-12-17T14:00:00-03:00",
+   "fin": "2026-12-17T14:30:00-03:00",
+   "pacienteId": "PAC-105",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-11-26",
+     "2026-12-01"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0101",
+   "inicio": "2026-12-17T14:30:00-03:00",
+   "fin": "2026-12-17T15:00:00-03:00",
+   "pacienteId": "PAC-207",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0102",
+   "inicio": "2026-12-17T15:00:00-03:00",
+   "fin": "2026-12-17T15:30:00-03:00",
+   "pacienteId": "PAC-122",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0103",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-213",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0104",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-219",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0105",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-228",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0106",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-124",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-20"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0107",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-173",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-09-19"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0108",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-130",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0109",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-240",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-02",
+     "2026-11-20"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0110",
+   "inicio": "2026-12-18T09:00:00-03:00",
+   "fin": "2026-12-18T09:30:00-03:00",
+   "pacienteId": "PAC-216",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0111",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-101",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0112",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-125",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0113",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-114",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0114",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-180",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0115",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-161",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0116",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-230",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-11"
+    ]
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0117",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-194",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0118",
+   "inicio": "2026-12-18T09:30:00-03:00",
+   "fin": "2026-12-18T10:00:00-03:00",
+   "pacienteId": "PAC-105",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-11-26",
+     "2026-12-01"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0119",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-130",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0120",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-194",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0121",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-202",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0122",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-206",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-11-21"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0123",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-203",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0124",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-124",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-20"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0125",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-142",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-01",
+     "2026-12-08"
+    ]
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0126",
+   "inicio": "2026-12-18T10:00:00-03:00",
+   "fin": "2026-12-18T10:30:00-03:00",
+   "pacienteId": "PAC-238",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0127",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-208",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0128",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-105",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-11-26",
+     "2026-12-01"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0129",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-150",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0130",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-196",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0131",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-236",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0132",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-173",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-09-19"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0133",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-218",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0134",
+   "inicio": "2026-12-18T10:30:00-03:00",
+   "fin": "2026-12-18T11:00:00-03:00",
+   "pacienteId": "PAC-194",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0135",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-173",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-09-19"
+    ]
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0136",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-150",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0137",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-139",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0138",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-148",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0139",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-166",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0140",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-145",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0141",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-164",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-11-06",
+     "2026-12-05"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0142",
+   "inicio": "2026-12-18T11:00:00-03:00",
+   "fin": "2026-12-18T11:30:00-03:00",
+   "pacienteId": "PAC-230",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-11"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0143",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-202",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0144",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-119",
+   "profesionalId": "PROF-02",
+   "boxId": "B2",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0145",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-105",
+   "profesionalId": "PROF-03",
+   "boxId": "B3",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-11-26",
+     "2026-12-01"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0146",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-100",
+   "profesionalId": "PROF-04",
+   "boxId": "B4",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "cancelada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0147",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-231",
+   "profesionalId": "PROF-05",
+   "boxId": "B5",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-10-08"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0148",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-226",
+   "profesionalId": "PROF-06",
+   "boxId": "B6",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   },
+   "tipoConsultaCodigo": "1",
+   "tipoIdentificador": "7",
+   "estado": "cancelada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0149",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-106",
+   "profesionalId": "PROF-07",
+   "boxId": "B7",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0150",
+   "inicio": "2026-12-18T11:30:00-03:00",
+   "fin": "2026-12-18T12:00:00-03:00",
+   "pacienteId": "PAC-142",
+   "profesionalId": "PROF-08",
+   "boxId": "B8",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "confirmada",
+   "riesgoInasistencia": {
+    "riesgo": true,
+    "conteo": 2,
+    "fechas": [
+     "2026-10-01",
+     "2026-12-08"
+    ]
+   },
+   "accionesPermitidas": [
+    "llego",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0151",
+   "inicio": "2026-12-18T14:00:00-03:00",
+   "fin": "2026-12-18T14:30:00-03:00",
+   "pacienteId": "PAC-198",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 1,
+    "fechas": [
+     "2026-11-17"
+    ]
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0152",
+   "inicio": "2026-12-18T14:30:00-03:00",
+   "fin": "2026-12-18T15:00:00-03:00",
+   "pacienteId": "PAC-188",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  },
+  {
+   "id": "CIT-0153",
+   "inicio": "2026-12-18T15:00:00-03:00",
+   "fin": "2026-12-18T15:30:00-03:00",
+   "pacienteId": "PAC-151",
+   "profesionalId": "PROF-01",
+   "boxId": "B1",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   },
+   "tipoConsultaCodigo": "2",
+   "tipoIdentificador": "7",
+   "estado": "agendada",
+   "riesgoInasistencia": {
+    "riesgo": false,
+    "conteo": 0,
+    "fechas": []
+   },
+   "accionesPermitidas": [
+    "confirmada",
+    "cancelada",
+    "no_asistio"
+   ],
+   "version": 1,
+   "cupoId": null
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
+import { INTERVALO_RELOJ_MS, SesionService } from './sesion.service';
+
+const usuarios = [
+  { id: 'U1', nombre: 'Secretaria demo', rol: 'secretaria', centroId: 'CEN-01' },
+  { id: 'U2', nombre: 'Jefatura demo', rol: 'jefa', centroId: 'CEN-02' },
+];
+const catalogos = {
+  centros: [{ id: 'CEN-01', nombre: 'Uno' }, { id: 'CEN-02', nombre: 'Dos' }],
+  profesionales: [], boxes: [], especialidades: [], estados: [], tiposConsulta: [], tiposIdentificador: [],
+};
+const reloj = (ahora: string) => ({ ahora, zona: 'America/Santiago', modoDemo: true });
+
+describe('SesionService', () => {
+  let sesion: SesionService;
+  let servidor: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    sesion = TestBed.inject(SesionService);
+    servidor = TestBed.inject(HttpTestingController);
+  });
+
+  const cargar = () => {
+    sesion.iniciar();
+    servidor.expectOne('/api/secretarias').flush(usuarios);
+    servidor.expectOne('/api/catalogos').flush(catalogos);
+    servidor.expectOne('/api/sistema/reloj').flush(reloj('2026-12-16T12:00:00-03:00'));
+  };
+
+  it('parte con el primer usuario, su centro y la fecha del servidor', fakeAsync(() => {
+    cargar();
+    expect(sesion.fase()).toBe('lista');
+    expect(sesion.usuario()?.id).toBe('U1');
+    expect(sesion.centroId()).toBe('CEN-01');
+    expect(sesion.fechaHoy()).toBe('2026-12-16');
+    discardPeriodicTasks();
+  }));
+
+  it('al cambiar de usuario pasa al centro de ese usuario', fakeAsync(() => {
+    cargar();
+    sesion.elegirUsuario('U2');
+    expect(sesion.usuario()?.id).toBe('U2');
+    expect(sesion.centroId()).toBe('CEN-02');
+    discardPeriodicTasks();
+  }));
+
+  it('permite ver otro centro sin cambiar de usuario', fakeAsync(() => {
+    cargar();
+    sesion.elegirCentro('CEN-02');
+    expect(sesion.centroId()).toBe('CEN-02');
+    expect(sesion.usuario()?.id).toBe('U1');
+    discardPeriodicTasks();
+  }));
+
+  it('vuelve a pedir la hora al servidor en vez de avanzarla localmente', fakeAsync(() => {
+    cargar();
+    tick(INTERVALO_RELOJ_MS);
+    servidor.expectOne('/api/sistema/reloj').flush(reloj('2026-12-17T09:30:00-03:00'));
+    expect(sesion.reloj()?.ahora).toBe('2026-12-17T09:30:00-03:00');
+    expect(sesion.fechaHoy()).toBe('2026-12-17');
+    discardPeriodicTasks();
+  }));
+
+  it('conserva la última hora y avisa si el reloj deja de responder, hasta que se recupera', fakeAsync(() => {
+    cargar();
+    tick(INTERVALO_RELOJ_MS);
+    servidor.expectOne('/api/sistema/reloj').error(new ProgressEvent('error'));
+    expect(sesion.reloj()?.ahora).toBe('2026-12-16T12:00:00-03:00');
+    expect(sesion.relojDesactualizado()).toBeTrue();
+    tick(INTERVALO_RELOJ_MS);
+    servidor.expectOne('/api/sistema/reloj').flush(reloj('2026-12-16T12:01:00-03:00'));
+    expect(sesion.relojDesactualizado()).toBeFalse();
+    discardPeriodicTasks();
+  }));
+
+  it('informa el error inicial y permite reintentar', fakeAsync(() => {
+    sesion.iniciar();
+    servidor.expectOne('/api/secretarias').error(new ProgressEvent('error'));
+    expect(sesion.fase()).toBe('error');
+    expect(sesion.error()?.titulo).toBe('Sin conexión con el servidor');
+    servidor.match(() => true);
+    cargar();
+    expect(sesion.fase()).toBe('lista');
+    expect(sesion.error()).toBeNull();
+    discardPeriodicTasks();
+  }));
+});

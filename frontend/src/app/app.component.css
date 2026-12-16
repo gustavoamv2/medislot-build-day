@@ -1,0 +1,58 @@
+.marco {
+  display: grid;
+  grid-template: "lateral franja" auto "lateral contenido" 1fr / 14rem minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.lateral {
+  grid-area: lateral;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem .75rem;
+  background: var(--tinta);
+  color: var(--sobre-tinta);
+}
+.marca { margin: 0 .75rem 1.5rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+nav { display: flex; flex-direction: column; gap: .125rem; }
+nav a { padding: .625rem .75rem; border-radius: var(--radio); color: inherit; text-decoration: none; }
+nav a:hover { background: var(--tinta-clara); }
+nav a.activo { background: var(--superficie); color: var(--tinta); font-weight: 600; }
+.lateral :focus-visible { outline-color: #fff; }
+.nota { margin: auto .75rem 0; font-size: .8125rem; }
+
+.franja {
+  grid-area: franja;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.5rem;
+  padding: .75rem 2rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linea);
+}
+.reloj { display: flex; align-items: center; gap: .75rem; }
+.hora { font-size: 2rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.detalle { display: grid; font-size: .875rem; line-height: 1.35; }
+.dia::first-letter { text-transform: uppercase; }
+.dia { display: inline-block; }
+.detalle strong { color: var(--peligro); }
+.mocks { margin: 0; padding: .25rem .625rem; font-size: .8125rem; font-weight: 600; background: var(--prueba-fondo); color: var(--prueba); border-radius: var(--radio); }
+.contexto { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-left: auto; }
+.contexto, .contexto > div { min-width: 0; max-width: 100%; }
+label { display: block; font-size: .8125rem; color: var(--texto-suave); }
+select { max-width: 100%; }
+
+main { grid-area: contenido; padding: 2rem; outline: none; }
+
+.saltar { position: absolute; left: -999rem; z-index: 1; }
+.saltar:focus { left: 1rem; top: 1rem; }
+
+@media (max-width: 52rem) {
+  .marco { grid-template: "lateral" auto "franja" auto "contenido" 1fr / minmax(0, 1fr); }
+  .lateral { padding: .75rem; }
+  .marca { margin-bottom: .5rem; }
+  nav { flex-flow: row wrap; }
+  .nota { margin: .5rem .75rem 0; }
+  .franja, main { padding-inline: 1rem; }
+  .contexto { margin-left: 0; }
+}
