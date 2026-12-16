@@ -1,4 +1,4 @@
-import { fechaEnZona, fechaLarga, horaEnZona, sumarDias } from './fechas';
+import { duracion, fechaEnZona, fechaHora, fechaLarga, horaEnZona, sumarDias } from './fechas';
 
 describe('fechas', () => {
   const zona = 'America/Santiago';
@@ -14,6 +14,17 @@ describe('fechas', () => {
 
   it('escribe la fecha larga sin correr el día', () => {
     expect(fechaLarga('2026-12-16')).toBe('miércoles 16 de diciembre de 2026');
+  });
+
+  it('escribe duraciones cortas', () => {
+    expect(duracion(45)).toBe('45 min');
+    expect(duracion(60)).toBe('1 h');
+    expect(duracion(125)).toBe('2 h 5 min');
+    expect(duracion(26 * 60)).toBe('1 d 2 h');
+  });
+
+  it('escribe día y hora del centro', () => {
+    expect(fechaHora('2026-12-17T09:05:00-03:00', zona)).toBe('17-12-2026 09:05');
   });
 
   it('suma y resta días cruzando el fin de año', () => {

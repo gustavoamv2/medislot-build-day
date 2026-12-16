@@ -1,0 +1,22 @@
+:host { min-width: 0; }
+.detalle { padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+h2 { margin: 0; outline: none; }
+h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+.origen { margin: 0 0 1rem; }
+app-aviso-error { display: block; margin-bottom: 1rem; }
+
+.pendiente { padding: 1rem; background: var(--aviso-fondo); border-radius: var(--radio); }
+.pendiente h3 { margin: 0; }
+.pendiente p { margin: .25rem 0 .75rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.recomendado p { margin: 0; }
+.recomendado .paciente { font-size: 1.25rem; font-weight: 650; }
+dl { margin: .75rem 0; }
+dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .5rem; padding: .15rem 0; }
+dt { color: var(--texto-suave); }
+dd { margin: 0; }
+
+ol, ul { margin: 0; padding-left: 1.5rem; }
+li { padding: .2rem 0; max-width: 65ch; }
+summary { margin-top: 1.25rem; font-weight: 600; cursor: pointer; }

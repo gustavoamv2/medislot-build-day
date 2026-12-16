@@ -1,0 +1,50 @@
+<div class="encabezado">
+  <div>
+    <h1>Cupos liberados</h1>
+    <p class="fecha">{{ fechaTexto() }}</p>
+  </div>
+  <div class="controles">
+    <app-selector-dia />
+    <button type="button" [disabled]="cupos.isLoading()" (click)="cupos.reload()">Actualizar</button>
+  </div>
+</div>
+
+@if (error(); as e) {
+  <app-aviso-error [error]="e" (reintentar)="cupos.reload()" />
+} @else if (cupos.value()) {
+  @if (cupo(); as actual) {
+    <div class="espacio">
+      <ul class="bandeja" aria-label="Cupos del día">
+        @for (c of cupos.value(); track c.id) {
+          <li>
+            <button
+              type="button" class="cupo" [attr.data-cupo]="c.id"
+              [attr.aria-pressed]="c.id === actual.id" (click)="elegir(c)"
+            >
+              <span class="hora">{{ hora(c.inicio) }}</span>
+              <span class="datos">
+                <strong>{{ c.especialidad.valor }}</strong>
+                <span class="suave">{{ c.profesionalId }} · Box {{ c.boxId }}</span>
+              </span>
+              <span class="gestion">
+                <span class="estado" [class]="'cupo-' + c.estadoGestion">{{ etiquetaCupo(c.estadoGestion) }}</span>
+                @if (c.estadoGestion === 'libre' || c.estadoGestion === 'ofrecido') {
+                  <span>{{ restante(c) }}</span>
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+      <!-- Un detalle por cupo: los resultados y errores de uno no pasan a otro. -->
+      @for (c of [actual]; track c.id) {
+        <app-detalle-cupo [cupo]="c" [actualizando]="cupos.isLoading()" (cambio)="cupos.reload()" />
+      }
+    </div>
+  } @else {
+    <p>No hay cupos liberados para este día en el centro elegido.</p>
+    <p class="suave">Aparecen aquí cuando se cancela una cita con 60 minutos o más de antelación.</p>
+  }
+} @else {
+  <p role="status">Cargando cupos…</p>
+}

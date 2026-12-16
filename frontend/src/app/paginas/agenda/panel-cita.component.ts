@@ -8,7 +8,8 @@ import { ApiService } from '../../api/api.service';
 import { describirError, type ErrorVisible } from '../../api/errores';
 import type { Cita, EstadoCita, TransicionResponse } from '../../api/modelos';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
-import { ConfirmarComponent, type DatosConfirmar } from '../../core/confirmar.component';
+import { ClaveIntencion } from '../../core/clave-intencion';
+import { abrirConfirmacion } from '../../core/confirmar.component';
 import { ACCIONES_CITA, type AccionCita, etiquetaEstado } from '../../core/estados';
 import { fechaCorta, horaEnZona } from '../../core/fechas';
 import { SesionService } from '../../core/sesion.service';
@@ -44,7 +45,7 @@ export class PanelCitaComponent {
 
   private readonly citaId = computed(() => this.cita().id);
   private readonly ultima = signal<Operacion | null>(null);
-  private intencion = { huella: '', clave: '' };
+  private readonly intencion = new ClaveIntencion();
 
   /** Solo la operación de la cita visible; una respuesta tardía de otra no se mezcla. */
   protected readonly operacion = computed(() => {
@@ -83,23 +84,13 @@ export class PanelCitaComponent {
       return;
     }
     const { id, pacienteId } = this.cita();
-    const datos: DatosConfirmar = {
+    abrirConfirmacion(this.dialogo, {
       titulo: `¿${accion.texto}?`,
       texto: `${id}, paciente ${pacienteId}, ${this.horario()}. ${accion.confirmacion}`,
       accion: accion.texto,
-    };
-    this.dialogo
-      .open<boolean>(ConfirmarComponent, {
-        data: datos,
-        role: 'alertdialog',
-        ariaLabelledBy: 'confirmar-titulo',
-        autoFocus: '.volver',
-        width: '28rem',
-        maxWidth: 'calc(100vw - 2rem)',
-      })
-      .closed.subscribe((confirmado) => {
-        if (confirmado && !this.destruido) this.enviar(accion.destino);
-      });
+    }).subscribe((confirmado) => {
+      if (confirmado && !this.destruido) this.enviar(accion.destino);
+    });
   }
 
   protected enviar(destino: EstadoCita): void {
@@ -110,7 +101,7 @@ export class PanelCitaComponent {
     this.ultima.set(operacion);
 
     this.api
-      .transicionar(id, { destino, version }, usuario.id, this.clave(id, destino, version, usuario.id))
+      .transicionar(id, { destino, version }, usuario.id, this.intencion.para(id, destino, version, usuario.id))
       .subscribe({
         next: (respuesta) => {
           this.terminar(operacion, { fase: 'lista', respuesta });
@@ -128,13 +119,6 @@ export class PanelCitaComponent {
     if (this.destruido || this.ultima() !== operacion) return;
     this.ultima.set({ ...operacion, ...cambios });
     if (this.operacion()) this.enfocarTitulo(); // El botón usado pudo desaparecer.
-  }
-
-  /** Misma intención, misma clave: reintentar no puede ejecutar la operación dos veces. */
-  private clave(...partes: (string | number)[]): string {
-    const huella = partes.join('|');
-    if (this.intencion.huella !== huella) this.intencion = { huella, clave: crypto.randomUUID() };
-    return this.intencion.clave;
   }
 
   private enfocarTitulo(): void {

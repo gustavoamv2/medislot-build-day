@@ -1,7 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import type { Agenda, Catalogos, FiltrosAgenda, Reloj, TransicionRequest, TransicionResponse, Usuario } from './modelos';
+import type {
+  Agenda, Candidatos, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, Oferta, Recordatorio, Reloj,
+  Reportes, RespuestaOferta, RespuestaOfertaResult, ResultadoRecordatorio, TransicionRequest, TransicionResponse,
+  Usuario,
+} from './modelos';
+
+export interface Periodo {
+  desde: string;
+  hasta: string;
+  centroId: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -30,10 +40,68 @@ export class ApiService {
   transicionar(
     citaId: string, cuerpo: TransicionRequest, actorId: string, clave: string,
   ): Observable<TransicionResponse> {
-    return this.http.post<TransicionResponse>(
-      `/api/citas/${encodeURIComponent(citaId)}/transiciones`,
-      cuerpo,
-      { headers: { 'X-Usuario-Id': actorId, 'Idempotency-Key': clave } },
-    );
+    return this.enviar(`/api/citas/${encodeURIComponent(citaId)}/transiciones`, cuerpo, actorId, clave);
+  }
+
+  cupos(fecha: string, centroId: string): Observable<Cupo[]> {
+    return this.http.get<Cupo[]>('/api/cupos', { params: { fecha, centroId } });
+  }
+
+  candidatos(cupoId: string): Observable<Candidatos> {
+    return this.http.get<Candidatos>(`/api/cupos/${encodeURIComponent(cupoId)}/candidatos`);
+  }
+
+  ofertasDe(cupoId: string): Observable<Oferta[]> {
+    return this.http.get<Oferta[]>(`/api/cupos/${encodeURIComponent(cupoId)}/ofertas`);
+  }
+
+  ofrecer(cupoId: string, pacienteId: string, actorId: string, clave: string): Observable<Oferta> {
+    return this.enviar(`/api/cupos/${encodeURIComponent(cupoId)}/ofertas`, { pacienteId }, actorId, clave);
+  }
+
+  responderOferta(
+    ofertaId: string, respuesta: RespuestaOferta, actorId: string, clave: string,
+  ): Observable<RespuestaOfertaResult> {
+    return this.enviar(`/api/ofertas/${encodeURIComponent(ofertaId)}/respuesta`, { respuesta }, actorId, clave);
+  }
+
+  historialOfertas(periodo: Periodo): Observable<Oferta[]> {
+    return this.http.get<Oferta[]>('/api/ofertas', { params: { ...periodo } });
+  }
+
+  reporte(periodo: Periodo): Observable<Reportes> {
+    return this.http.get<Reportes>('/api/reportes/cupos', { params: { ...periodo } });
+  }
+
+  recordatorios(fecha: string, centroId: string): Observable<Recordatorio[]> {
+    return this.http.get<Recordatorio[]>('/api/recordatorios', { params: { fecha, centroId } });
+  }
+
+  registrarRecordatorio(
+    citaId: string, resultado: ResultadoRecordatorio, actorId: string, clave: string,
+  ): Observable<Recordatorio> {
+    return this.enviar(`/api/recordatorios/${encodeURIComponent(citaId)}`, { resultado }, actorId, clave);
+  }
+
+  escenarios(): Observable<Escenario[]> {
+    return this.http.get<Escenario[]>('/api/demo/escenarios');
+  }
+
+  prepararEscenario(id: string, actorId: string, clave: string): Observable<EscenarioResult> {
+    return this.enviar(`/api/demo/escenarios/${encodeURIComponent(id)}`, null, actorId, clave);
+  }
+
+  reiniciarDemo(actorId: string, clave: string): Observable<EscenarioResult> {
+    return this.enviar('/api/demo/reiniciar', null, actorId, clave);
+  }
+
+  moverReloj(ahora: string, actorId: string, clave: string): Observable<Reloj> {
+    return this.enviar('/api/demo/reloj', { ahora }, actorId, clave);
+  }
+
+  private enviar<T>(url: string, cuerpo: unknown, actorId: string, clave: string): Observable<T> {
+    return this.http.post<T>(url, cuerpo, {
+      headers: { 'X-Usuario-Id': actorId, 'Idempotency-Key': clave },
+    });
   }
 }

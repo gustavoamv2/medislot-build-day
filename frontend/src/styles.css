@@ -48,6 +48,14 @@ input { min-height: 2.5rem; padding: .375rem .75rem; font: inherit; color: var(-
 button:disabled { cursor: default; color: var(--texto-suave); background: var(--fondo); border-color: var(--linea); }
 button.peligro:not(:disabled) { color: var(--peligro); border-color: var(--peligro); }
 
+button.principal:not(:disabled) { color: #fff; background: var(--acento); border-color: var(--acento); }
+
+/* Encabezado de cada sección y resultado de una operación. */
+.encabezado { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.fecha { margin: 0; color: var(--texto-suave); }
+.fecha::first-letter { text-transform: uppercase; }
+.resultado { margin: 0 0 1rem; padding: .75rem; background: var(--aviso-fondo); border-radius: var(--radio); }
+
 /* Estados de cita: el color acompaña al texto, nunca lo reemplaza. */
 .estado { display: inline-block; padding: .125rem .5rem; font-weight: 600; border: 1px solid; border-radius: var(--radio); }
 .estado-agendada { color: #18262b; background: #fff; border-color: #74868c; }
@@ -56,5 +64,10 @@ button.peligro:not(:disabled) { color: var(--peligro); border-color: var(--pelig
 .estado-atendida { color: #46575d; background: #e9eef0; border-color: #e9eef0; }
 .estado-cancelada { color: #51636a; background: #fff; border-color: #a3b1b6; border-style: dashed; }
 .estado-no_asistio { color: #8b2019; background: #fbeae8; border-color: #e3aca7; }
+
+.cupo-libre { color: var(--prueba); background: var(--prueba-fondo); border-color: #d9b961; }
+.cupo-ofrecido { color: #0a4f5f; background: #dceff3; border-color: #7fb4c0; }
+.cupo-recuperado { color: #fff; background: #0b6478; border-color: #0b6478; }
+.cupo-perdido { color: #51636a; background: #fff; border-color: #a3b1b6; border-style: dashed; }
 
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

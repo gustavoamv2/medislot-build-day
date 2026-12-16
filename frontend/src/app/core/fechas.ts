@@ -28,6 +28,18 @@ export function sumarDias(fecha: string, dias: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** 125 → "2 h 5 min". Desde un día completo omite los minutos. */
+export function duracion(minutos: number): string {
+  const [d, h, m] = [Math.floor(minutos / 1440), Math.floor(minutos / 60) % 24, minutos % 60];
+  const partes = d ? [`${d} d`, h && `${h} h`] : [h && `${h} h`, (m || !h) && `${m} min`];
+  return partes.filter(Boolean).join(' ');
+}
+
+/** "17-12-2026 09:05" en la zona del centro. */
+export function fechaHora(instante: string, zona: string): string {
+  return `${fechaCorta(fechaEnZona(instante, zona))} ${horaEnZona(instante, zona)}`;
+}
+
 /** AAAA-MM-DD a DD-MM-AAAA. */
 export function fechaCorta(fecha: string): string {
   return fecha.split('-').reverse().join('-');

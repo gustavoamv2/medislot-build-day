@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { AgendaComponent } from './paginas/agenda/agenda.component';
+import { CuposComponent } from './paginas/cupos/cupos.component';
 import { EnPreparacionComponent } from './paginas/en-preparacion.component';
 import { NoEncontradaComponent } from './paginas/no-encontrada.component';
 
@@ -15,11 +16,7 @@ export const routes: Routes = [
   {
     path: 'cupos',
     title: 'Cupos liberados · MediSlot',
-    component: EnPreparacionComponent,
-    data: {
-      titulo: 'Cupos liberados',
-      descripcion: 'Aquí se ofrecerán los cupos cancelados a tiempo a pacientes de la lista de espera.',
-    },
+    component: CuposComponent,
   },
   {
     path: 'panel',

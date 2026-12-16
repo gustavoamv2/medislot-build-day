@@ -1,5 +1,6 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, type Dialog, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
+import { type Observable, map } from 'rxjs';
 
 export interface DatosConfirmar {
   titulo: string;
@@ -27,4 +28,17 @@ export interface DatosConfirmar {
 export class ConfirmarComponent {
   protected readonly datos = inject<DatosConfirmar>(DIALOG_DATA);
   protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
+}
+
+export function abrirConfirmacion(dialogo: Dialog, data: DatosConfirmar): Observable<boolean> {
+  return dialogo
+    .open<boolean>(ConfirmarComponent, {
+      data,
+      role: 'alertdialog',
+      ariaLabelledBy: 'confirmar-titulo',
+      autoFocus: '.volver',
+      width: '28rem',
+      maxWidth: 'calc(100vw - 2rem)',
+    })
+    .closed.pipe(map(Boolean));
 }
