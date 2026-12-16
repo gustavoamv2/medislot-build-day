@@ -37,10 +37,15 @@ try {
     $rejectKey=[guid]::NewGuid().ToString('N')
     $response=Post-Api "/api/ofertas/$($o.id)/respuesta" @{respuesta='rechazo'} $rejectKey
     Check ($response.oferta.respuesta-eq 'rechazo' -and $response.siguienteOferta.pacienteId-eq 'PAC-014' -and $null-eq $response.citaCreada) 'CA2: rechazo avanza PAC-014'
-    $hist=@(Get-Api "/api/cupos/$slotId/ofertas")
-    Check ($hist.Count-eq 2 -and @($hist|Where-Object {$_.pacienteId-eq 'PAC-022' -and $_.respuesta-eq 'rechazo'}).Count-eq 1) 'CA2: dos ofertas y respuesta registrada'
+    # Windows PowerShell 5 may emit a JSON array as one pipeline object.
+    # Assign first, then normalize the actual response array (not the pipeline envelope).
+    $histResponse=Get-Api "/api/cupos/$slotId/ofertas"
+    $hist=@($histResponse)
+    Write-Host "Historial CA2: $($hist | ConvertTo-Json -Compress -Depth 5)"
+    Check ($hist.Count-eq 2 -and @($hist|Where-Object {$_.pacienteId-eq 'PAC-022' -and $_.respuesta-eq 'rechazo'}).Count-eq 1 -and @($hist|Where-Object {$_.pacienteId-eq 'PAC-014' -and $null-eq $_.respuesta}).Count-eq 1) 'CA2: dos ofertas y respuesta registrada'
     $retry=Post-Api "/api/ofertas/$($o.id)/respuesta" @{respuesta='rechazo'} $rejectKey
-    Check ($retry.siguienteOferta.id-eq $response.siguienteOferta.id -and @(Get-Api "/api/cupos/$slotId/ofertas").Count-eq 2) 'Reintento de rechazo no crea otra oferta'
+    $retryHistory=Get-Api "/api/cupos/$slotId/ofertas"
+    Check ($retry.siguienteOferta.id-eq $response.siguienteOferta.id -and @($retryHistory).Count-eq 2) 'Reintento de rechazo no crea otra oferta'
 
     # Two independent HTTP clients/actors race for the same pending offer.
     Add-Type -AssemblyName System.Net.Http
@@ -67,7 +72,8 @@ try {
     } finally {$c1.Dispose();$c2.Dispose()}
     $new=Read-Cita 'CIT-R-CIT-0068';$old=Read-Cita 'CIT-0068'
     Check ($new.pacienteId-eq 'PAC-014' -and $new.boxId-eq $old.boxId -and $new.inicio-eq $old.inicio -and $old.estado-eq 'cancelada') 'Cita original y reemplazo mantienen trazabilidad'
-    $h=@(Get-Api "/api/cupos/$slotId/ofertas")
+    $acceptHistory=Get-Api "/api/cupos/$slotId/ofertas"
+    $h=@($acceptHistory)
     Check ($h.Count-eq 2 -and @($h|Where-Object respuesta -eq 'acepto').Count-eq 1) 'Historial conserva una aceptación'
     # Query persisted effects, not just HTTP responses.
     $sql=@'
