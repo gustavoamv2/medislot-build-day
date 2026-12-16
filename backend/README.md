@@ -35,4 +35,29 @@ Implementados inicio de oferta, respuesta (acepto, rechazo, no_contesto), siguie
 .\backend\verify-be03.ps1
 ```
 
-La verificación crea un proyecto aislado en puerto 5082, deja su volumen intacto y detiene contenedores al terminar. Comprueba CA2, historial, reintentos, dos solicitudes HTTP concurrentes (dos actor IDs y dos claves), cita de reemplazo y efecto persistido. Compilación y ejecución pendientes desde PowerShell de Gustavo; la sesión de Codex continúa sin acceso al daemon. Después de pasar, actualizar API normal sin borrar su volumen mediante `docker compose -f backend/compose.yml up --build -d`. Informar a Claude Code URL http://localhost:5080; inicie con MEDISLOT_API_URL y modo API real.
+La verificación crea un proyecto aislado en puerto 5082, deja su volumen intacto y detiene contenedores al terminar. **Evidencia BE-03 ejecutada por Gustavo:** PASS CA2 (2 ofertas incluyendo rechazo de PAC-022 y pendiente PAC-014), reintentos, concurrencia exactamente HTTP 200/409, una cita, un evento y una espera cerrada. El script de PowerShell se corrigió para normalizar arreglos JSON. Los cinco CA obligatorios pasaron en el backend.
+
+# BE-04: métricas, prevención y demo
+
+La cohorte del reporte se filtra por la fecha de inicio programada de la cita, centro y especialidad. Tasa % con denominador cero = null; la duración recuperada es capacidad reasignada. Cancelaciones tardías se calculan exclusivamente de eventos de cita con timestamp; las importadas no se califican. Cupos vencidos se determinan según reloj de servidor. Recordatorios son registros simulados, sin mensajería real.
+
+Prueba BE-04 (proyecto aislado, puerto 5083, base medislot_demo):
+
+```powershell
+.\backend\verify-be04.ps1
+```
+
+Modo demo reiniciable requiere una base de datos llamada **medislot_demo**, ambiente Development, DemoMode y AllowDemoReset habilitados explícitamente. El reset verifica el hash del paquete y repuebla el conjunto de demo en una sola transacción; no existe en la base normal. La API de demo usa barrera exclusiva para reinicios, mantiene solicitudes normales concurrentes y guarda los reintentos de reset en memoria mientras vive el proceso. La carga de escenario NO ejecuta el resultado esperado; prepara fecha y datos, el usuario debe utilizar las acciones reales.
+
+Para iniciar instancia aislada de demostración asociada al frontend:
+
+```powershell
+$env:MEDISLOT_DB_NAME='medislot_demo'
+$env:MEDISLOT_ALLOW_DEMO_RESET='true'
+$env:MEDISLOT_API_PORT='5083'
+docker compose -p medislot-demo -f backend/compose.yml up --build -d
+```
+
+No usar estos flags en la instancia normal. Frontend: MEDISLOT_API_URL=http://127.0.0.1:5083 (modo demo reiniciable). Para instancia normal sin reset, puerto 5080. No usar los dos procesos de demo con el mismo puerto a la vez. El script BE-04 detiene su proyecto de prueba al finalizar; no borra sus volúmenes.
+
+**Estado BE-04:** implementación pendiente de compilación y ejecución por Gustavo (daemon no accesible desde Codex). Contrato no cambió.

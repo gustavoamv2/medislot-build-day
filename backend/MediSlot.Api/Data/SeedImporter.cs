@@ -12,7 +12,7 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
     private const string SeedId = "P1-initial-v1";
     private static readonly TimeZoneInfo Santiago = TimeZoneInfo.FindSystemTimeZoneById("America/Santiago");
 
-    public async Task ImportAsync(string root, CancellationToken ct = default)
+    public async Task ImportAsync(string root, CancellationToken ct = default,bool reset=false)
     {
         var required = new[]
         {
@@ -36,10 +36,21 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
         if (receipt is not null)
         {
             if (receipt.Digest != digest) throw new InvalidOperationException("Los archivos de origen cambiaron. No se sobrescribirán datos existentes.");
-            await tx.CommitAsync(ct);
-            logger.LogInformation("Seed ya aplicado; sin cambios.");
-            return;
+            if(!reset)
+            {
+                await tx.CommitAsync(ct);
+                logger.LogInformation("Seed ya aplicado; sin cambios.");
+                return;
+            }
+            // Reset is callable only from an explicitly enabled isolated demo. No CASCADE or wildcard.
+            await db.Database.ExecuteSqlRawAsync("""
+                TRUNCATE TABLE "Reminders", "OperationReceipts", "AppointmentEvents", "OfferEvents", "Offers", "Slots",
+                  "SeedReceipts", "Actors", "AttendanceHistory", "WaitEntries", "Appointments", "Boxes", "Professionals",
+                  "Patients", "Centers", "Communes", "Regions", "IdentifierTypes", "ConsultationTypes", "Specialties";
+                """,ct);
+            db.ChangeTracker.Clear();
         }
+        else if(reset) throw new InvalidOperationException("No se reinicia una base sin recibo de datos ficticios verificado.");
 
         var agenda = Read(root,"agenda.csv",",","cita_id","fecha_hora","duracion_min","profesional_id","box","especialidad","especialidad_codigo","tipo_consulta_codigo","paciente_id","tipo_identificador","estado");
         var waiting = Read(root,"lista_espera.csv",",","paciente_id","tipo_identificador","especialidad","especialidad_codigo","prioridad","fecha_ingreso","centro_id");

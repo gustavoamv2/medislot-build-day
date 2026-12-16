@@ -34,4 +34,8 @@ public sealed class DemoClock(IConfiguration config)
         lock(gate) { if (!Enabled || utc < nowUtc) return false; nowUtc=utc; return true; }
     }
     public object Status() => new { ahora=Local(UtcNow), zona="America/Santiago", modoDemo=Enabled };
+    public void Reset(DateTime utc)
+    {
+        lock(gate) { if (!Enabled) throw new InvalidOperationException("Reloj demo deshabilitado."); nowUtc=utc; }
+    }
 }
