@@ -1,0 +1,43 @@
+.sin-margen { margin: 0; }
+.periodo { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.periodo label { display: block; font-size: .8125rem; color: var(--texto-suave); }
+
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 1.5rem; margin: 0 0 1.5rem; padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+.indicadores > div { display: flex; flex-direction: column; justify-content: space-between; }
+.indicadores dt { font-size: .875rem; color: var(--texto-suave); }
+.indicadores dd { margin: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.3; }
+.indicadores .principal { grid-row: span 2; justify-content: flex-start; }
+.indicadores .principal dd { font-size: 2.75rem; line-height: 1.1; letter-spacing: -.02em; }
+
+.graficos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+.graficos > section { padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+
+.barras { display: grid; gap: .625rem; margin: 0; padding: 0; list-style: none; }
+.barras li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem; align-items: center; gap: .75rem; }
+.valor, .numero { text-align: right; font-variant-numeric: tabular-nums; }
+.valor { font-weight: 650; }
+.pista { border-left: 1px solid var(--control); }
+.barra, .resto { display: block; height: .875rem; border-radius: 0 4px 4px 0; }
+.barra { background: var(--acento); }
+.resto { background: #a9c4cb; }
+
+.desplazable { overflow-x: auto; }
+.especialidades { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.especialidades th, .especialidades td { padding: .5rem .625rem .5rem 0; font-weight: 400; border-bottom: 1px solid var(--linea); }
+.especialidades th { text-align: left; }
+.especialidades .numero { text-align: right; white-space: nowrap; }
+.especialidades thead > tr > * { color: var(--texto-suave); }
+.especialidades tbody tr:last-child > * { border-bottom: 0; }
+.grafico { width: 35%; min-width: 6rem; }
+.apilada { display: flex; gap: 2px; min-height: .875rem; border-left: 1px solid var(--control); }
+.leyenda { display: flex; gap: 1rem; margin: 0 0 .5rem; font-size: .8125rem; color: var(--texto-suave); }
+.leyenda span { display: inline-flex; align-items: center; gap: .375rem; }
+.muestra { width: .75rem; height: .75rem; border-radius: 2px; }
+
+@media (max-width: 64rem) {
+  .graficos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .grafico { display: none; }
+  .leyenda { display: none; }
+}

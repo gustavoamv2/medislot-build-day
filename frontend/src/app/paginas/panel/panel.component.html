@@ -1,0 +1,108 @@
+<div class="encabezado">
+  <div>
+    <h1>Panel de jefatura</h1>
+    <p class="suave sin-margen">Según la fecha de la cita, para el centro elegido.</p>
+  </div>
+  <div class="periodo">
+    <div>
+      <label for="desde">Desde</label>
+      <input id="desde" type="date" [value]="desde()" (change)="cambiar('desde', $event)">
+    </div>
+    <div>
+      <label for="hasta">Hasta</label>
+      <input id="hasta" type="date" [value]="hasta()" (change)="cambiar('hasta', $event)">
+    </div>
+    <button type="button" [disabled]="datos.isLoading() || periodoInvalido()" (click)="datos.reload()">Actualizar</button>
+  </div>
+</div>
+
+@let d = datos.value();
+@if (periodoInvalido()) {
+  <p role="alert">Elige un período de hasta 31 días, con la fecha inicial antes de la final.</p>
+} @else if (error()) {
+  <app-aviso-error [error]="error()!" (reintentar)="datos.reload()" />
+} @else if (d) {
+  <dl class="indicadores">
+    <div class="principal">
+      <dt>Tasa de recuperación</dt>
+      <dd data-indicador="tasa">{{ tasa(d.reporte.tasaRecuperacion) }}</dd>
+    </div>
+    @for (i of indicadores(); track i.id) {
+      <div>
+        <dt>{{ i.nombre }}</dt>
+        <dd [attr.data-indicador]="i.id">{{ i.valor }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="graficos">
+    <section aria-labelledby="citas-titulo">
+      <h2 id="citas-titulo">Citas por estado</h2>
+      <ul class="barras">
+        @for (c of d.citas; track c.codigo) {
+          <li [attr.data-estado]="c.codigo">
+            <span>{{ c.etiqueta }}</span>
+            <span class="pista" aria-hidden="true"><span class="barra" [style.width.%]="(100 * c.total) / maximoCitas()"></span></span>
+            <span class="valor">{{ c.total }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="especialidad-titulo">
+      <h2 id="especialidad-titulo">Recuperación por especialidad</h2>
+      @if (d.reporte.recuperacionPorEspecialidad.length) {
+        <p class="leyenda" aria-hidden="true">
+          <span><i class="muestra barra"></i>Recuperados</span>
+          <span><i class="muestra resto"></i>Sin recuperar</span>
+        </p>
+        <div class="desplazable" tabindex="0" role="region" aria-labelledby="especialidad-titulo">
+          <table class="especialidades">
+            <thead>
+              <tr>
+                <th scope="col">Especialidad</th>
+                <td class="grafico"></td>
+                <th scope="col" class="numero">Recuperados</th>
+                <th scope="col" class="numero">Liberados</th>
+                <th scope="col" class="numero">Tasa</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of d.reporte.recuperacionPorEspecialidad; track e.especialidad.codigo) {
+                <tr>
+                  <th scope="row">{{ e.especialidad.valor }}</th>
+                  <td class="grafico" aria-hidden="true">
+                    <span class="apilada">
+                      @if (e.recuperados) {
+                        <span class="barra" [style.width.%]="(100 * e.recuperados) / maximoLiberados()"></span>
+                      }
+                      @if (e.liberados > e.recuperados) {
+                        <span class="resto" [style.width.%]="(100 * (e.liberados - e.recuperados)) / maximoLiberados()"></span>
+                      }
+                    </span>
+                  </td>
+                  <td class="numero">{{ e.recuperados }}</td>
+                  <td class="numero">{{ e.liberados }}</td>
+                  <td class="numero">{{ tasa(e.tasaRecuperacion) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="suave">No hay citas en el período.</p>
+      }
+    </section>
+  </div>
+
+  <section>
+    <h2>Historial de ofertas</h2>
+    @if (d.ofertas.length) {
+      <app-tabla-ofertas [ofertas]="d.ofertas" [conCupo]="true" />
+    } @else {
+      <p class="suave">No hay ofertas en el período.</p>
+    }
+  </section>
+} @else {
+  <p role="status">Cargando indicadores…</p>
+}

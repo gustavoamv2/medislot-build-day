@@ -1,0 +1,56 @@
+<h1>Escenarios demo</h1>
+<p class="aviso-demo">
+  Modo demostración: la hora es simulada y los datos son ficticios. Preparar un escenario cambia los datos para todos
+  los que usan esta demo.
+</p>
+
+<div role="status">
+  @if (enviando()) {
+    <p>Aplicando el cambio…</p>
+  }
+  @if (resultado(); as r) {
+    <div class="resultado">
+      <p>{{ r.texto }}</p>
+      @if (r.ruta; as ruta) {
+        <button type="button" class="principal" (click)="abrir(ruta)">Abrir el caso</button>
+      }
+    </div>
+  }
+</div>
+@if (fallo(); as f) {
+  <app-aviso-error [error]="f.error" (reintentar)="f.reintentar()" />
+}
+
+<section class="reloj" aria-labelledby="reloj-titulo">
+  <h2 id="reloj-titulo">Hora simulada: {{ ahora() }}</h2>
+  <div class="acciones">
+    @for (a of avances; track a.minutos) {
+      <button type="button" [disabled]="enviando()" (click)="adelantar(a.minutos)">{{ a.texto }}</button>
+    }
+    <button type="button" class="peligro" [disabled]="enviando()" (click)="reiniciar()">Reiniciar datos</button>
+  </div>
+</section>
+
+<h2>Casos de aceptación</h2>
+@let casos = escenarios.value();
+@if (error()) {
+  <app-aviso-error [error]="error()!" (reintentar)="escenarios.reload()" />
+} @else if (casos) {
+  <ul>
+    @for (e of casos; track e.id) {
+      <li>
+        <div>
+          <h3>{{ e.id }}: {{ e.titulo }}</h3>
+          <p>{{ e.descripcion }}</p>
+          <p class="suave">Parte el {{ momento(e.reloj) }}</p>
+        </div>
+        <button
+          type="button" [disabled]="enviando()" [attr.aria-describedby]="'caso-' + e.id" (click)="preparar(e)"
+        >Preparar</button>
+        <span class="solo-lectores" [id]="'caso-' + e.id">{{ e.titulo }}</span>
+      </li>
+    }
+  </ul>
+} @else {
+  <p role="status">Cargando escenarios…</p>
+}

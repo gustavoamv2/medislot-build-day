@@ -1,0 +1,55 @@
+<div class="encabezado">
+  <div>
+    <h1>Recordatorios</h1>
+    <p class="fecha">{{ fechaTexto() }}</p>
+  </div>
+  <app-selector-dia />
+</div>
+
+<p class="suave">
+  Próximas citas de pacientes con 2 o más inasistencias en 90 días.
+  MediSlot no llama ni envía mensajes: aquí solo se registra el contacto.
+</p>
+
+<div role="status">
+  @if (aviso()) { <p class="resultado">{{ aviso() }}</p> }
+</div>
+@if (fallo(); as f) {
+  <app-aviso-error [error]="f.error" [reintentable]="!f.conflicto" (reintentar)="registrar(f.citaId, f.resultado)" />
+}
+
+@let recordatorios = lista.value();
+@if (error()) {
+  <app-aviso-error [error]="error()!" (reintentar)="lista.reload()" />
+} @else if (recordatorios) {
+  @if (recordatorios.length) {
+    <ul class="lista">
+      @for (r of recordatorios; track r.citaId) {
+        <li [attr.data-cita]="r.citaId">
+          <span class="hora">{{ hora(r) }}</span>
+          <div class="datos">
+            <h2>{{ r.pacienteId }}</h2>
+            <p>{{ r.riesgoInasistencia.conteo }} inasistencias: {{ fechas(r) }}</p>
+            <a routerLink="/agenda" [queryParams]="{ cita: r.citaId }">Ver cita {{ r.citaId }}</a>
+          </div>
+          <div class="registro">
+            @if (r.estado === 'realizado') {
+              <p><strong>{{ r.resultado === 'contesto' ? 'Contestó' : 'No contestó' }}</strong></p>
+              @if (r.registradoEn) { <p class="suave">Registrado {{ momento(r.registradoEn) }}</p> }
+            } @else {
+              <p class="suave">Pendiente</p>
+              <div class="acciones" role="group" [attr.aria-label]="'Registrar contacto con ' + r.pacienteId">
+                <button type="button" [disabled]="!!enviando()" (click)="registrar(r.citaId, 'contesto')">Contestó</button>
+                <button type="button" [disabled]="!!enviando()" (click)="registrar(r.citaId, 'no_contesto')">No contestó</button>
+              </div>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>No hay citas por recordar este día en el centro elegido.</p>
+  }
+} @else {
+  <p role="status">Cargando recordatorios…</p>
+}
