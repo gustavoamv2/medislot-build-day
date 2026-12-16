@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } fr
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import type { Agenda, Cita, Cupo, TransicionResponse } from '../api/modelos';
+import type { Agenda, Cita, Cupo, Oferta, Reportes, TransicionResponse } from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
 
 describe('mockApiInterceptor', () => {
@@ -27,6 +27,14 @@ describe('mockApiInterceptor', () => {
     }
     throw new Error('Se esperaba un error HTTP');
   };
+
+  const mover = (id: string, destino: string, version = 1, clave = crypto.randomUUID() as string) =>
+    firstValueFrom(
+      http.post<TransicionResponse>(
+        `/api/citas/${id}/transiciones`, { destino, version },
+        { headers: { 'X-Usuario-Id': 'USR-SEC-01', 'Idempotency-Key': clave } },
+      ),
+    );
 
   it('entrega las 51 citas del 16-12 con los totales de agenda.csv', async () => {
     const r = await agenda({ fecha: '2026-12-16', centroId: 'CEN-01' });
@@ -72,7 +80,7 @@ describe('mockApiInterceptor', () => {
   it('responde 400 si falta un parámetro obligatorio', async () => {
     const e = await fallo(agenda({ fecha: '2026-12-16' }));
     expect(e.status).toBe(400);
-    expect(e.error.codigo).toBe('PARAMETRO_REQUERIDO');
+    expect(e.error.codigo).toBe('ENTRADA_INVALIDA');
   });
 
   it('responde 501 explícito en lo no simulado, sin fingir éxito', async () => {
@@ -87,14 +95,6 @@ describe('mockApiInterceptor', () => {
   });
 
   describe('transiciones', () => {
-    const mover = (id: string, destino: string, version = 1, clave = crypto.randomUUID() as string) =>
-      firstValueFrom(
-        http.post<TransicionResponse>(
-          `/api/citas/${id}/transiciones`, { destino, version },
-          { headers: { 'X-Usuario-Id': 'USR-SEC-01', 'Idempotency-Key': clave } },
-        ),
-      );
-
     it('cambia el estado, sube la versión y lo refleja en la agenda', async () => {
       const r = await mover('CIT-0049', 'confirmada');
       expect(r.cita).toEqual(jasmine.objectContaining({
@@ -129,6 +129,54 @@ describe('mockApiInterceptor', () => {
       const primera = await mover('CIT-0068', 'llego', 1, 'k1');
       expect(await mover('CIT-0068', 'llego', 1, 'k1')).toEqual(primera);
       expect((await fallo(mover('CIT-0068', 'cancelada', 1, 'k1'))).error.codigo).toBe('IDEMPOTENCIA_CONFLICTO');
+    });
+  });
+
+  it('distingue un estado inexistente (400) de una transición prohibida (409)', async () => {
+    const casos = [
+      [agenda({ fecha: '2026-12-16', centroId: 'CEN-01', estado: 'volando' }), 400, 'ESTADO_INVALIDO'],
+      [mover('CIT-0068', 'volando'), 400, 'ESTADO_INVALIDO'],
+      [mover('CIT-0001', 'no_asistio'), 409, 'TRANSICION_INVALIDA'],
+    ] as const;
+    for (const [peticion, status, codigo] of casos) {
+      const e = await fallo(peticion);
+      expect([e.status, e.error.codigo]).toEqual([status, codigo]);
+    }
+  });
+
+  describe('reporte', () => {
+    const periodo = { desde: '2026-12-16', hasta: '2026-12-18', centroId: 'CEN-01' };
+    const reporte = (cambios: Record<string, string> = {}) =>
+      firstValueFrom(http.get<Reportes>('/api/reportes/cupos', { params: { ...periodo, ...cambios } }));
+
+    it('cuenta las citas por estado con la misma cohorte que la agenda', async () => {
+      const r = await reporte();
+      expect(r.citasPorEstado).toEqual({
+        agendada: 38, confirmada: 62, llego: 0, atendida: 39, cancelada: 5, no_asistio: 9,
+      });
+      expect(r.inasistencias).toBe(9);
+      const cardiologia = await reporte({ especialidadCodigo: '3' });
+      expect(cardiologia.recuperacionPorEspecialidad.map((e) => e.especialidad.codigo)).toEqual(['3']);
+    });
+
+    it('refleja las cancelaciones hechas en memoria', async () => {
+      await mover('CIT-0068', 'cancelada');
+      const r = await reporte();
+      expect([r.citasPorEstado.confirmada, r.citasPorEstado.cancelada, r.liberados, r.tasaRecuperacion])
+        .toEqual([61, 6, 1, 0]);
+      expect(r.recuperacionPorEspecialidad.find((e) => e.especialidad.codigo === '3')?.liberados).toBe(1);
+    });
+
+    it('sin citas en el período no inventa una tasa ni ofertas', async () => {
+      const r = await reporte({ centroId: 'CEN-02' });
+      expect(r.tasaRecuperacion).toBeNull();
+      expect(r.citasPorEstado.agendada).toBe(0);
+      expect(await firstValueFrom(http.get<Oferta[]>('/api/ofertas', { params: periodo }))).toEqual([]);
+    });
+
+    it('rechaza con 400 un período invertido', async () => {
+      const e = await fallo(reporte({ desde: '2026-12-20' }));
+      expect([e.status, e.error.codigo]).toEqual([400, 'PERIODO_INVALIDO']);
     });
   });
 });

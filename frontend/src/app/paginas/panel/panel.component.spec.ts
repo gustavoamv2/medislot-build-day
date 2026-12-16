@@ -1,11 +1,8 @@
-import type { Agenda, Reportes } from '../../api/modelos';
+import type { Reportes } from '../../api/modelos';
 import { ofertaDePrueba } from '../cupos/cupo.prueba';
 import { montarPagina, problema } from '../pagina.prueba';
 import { PanelComponent } from './panel.component';
 
-const totales = (cambios: Partial<Agenda['totales']>): Agenda['totales'] => ({
-  agendada: 0, confirmada: 0, llego: 0, atendida: 0, cancelada: 0, no_asistio: 0, ...cambios,
-});
 const cardiologia = { codigo: '3', valor: 'Cardiología', alias: 'Cardiología' };
 const dermatologia = { codigo: '12', valor: 'Dermatología', alias: 'Dermatología' };
 const reporte: Reportes = {
@@ -15,6 +12,7 @@ const reporte: Reportes = {
     { especialidad: cardiologia, liberados: 4, recuperados: 3, tasaRecuperacion: 75 },
     { especialidad: dermatologia, liberados: 0, recuperados: 0, tasaRecuperacion: null },
   ],
+  citasPorEstado: { agendada: 26, confirmada: 0, llego: 0, atendida: 3, cancelada: 2, no_asistio: 5 },
 };
 
 describe('PanelComponent', () => {
@@ -24,12 +22,8 @@ describe('PanelComponent', () => {
     const pedido = p.servidor.expectOne((r) => r.url === '/api/reportes/cupos');
     pedido.flush(datos);
     p.servidor.expectOne((r) => r.url === '/api/ofertas').flush(ofertas);
-    const agendas = p.servidor.match((r) => r.url === '/api/agenda');
-    agendas.forEach((a, i) =>
-      a.flush({ ahora: '', citas: [], totales: totales(i === 0 ? { atendida: 3, agendada: 2 } : { agendada: 4 }) }),
-    );
     await p.asentar();
-    return { params: pedido.request.params, dias: agendas.map((a) => a.request.params.get('fecha')) };
+    return pedido.request.params;
   };
   const dato = (nombre: string) => p.raiz.querySelector(`[data-indicador=${nombre}]`)?.textContent?.trim();
   const cambiar = async (id: string, valor: string) => {
@@ -41,11 +35,10 @@ describe('PanelComponent', () => {
 
   it('pide la semana que parte hoy y muestra los indicadores del servidor', async () => {
     p = await montarPagina(PanelComponent);
-    const { params, dias } = await responder(reporte);
+    const params = await responder(reporte);
     expect(params.get('desde')).toBe('2026-12-17');
     expect(params.get('hasta')).toBe('2026-12-23');
     expect(params.get('centroId')).toBe('CEN-01');
-    expect(dias.length).toBe(7);
     expect(dato('liberados')).toBe('4');
     expect(dato('recuperados')).toBe('3');
     expect(dato('tasa')).toBe('75 %');
@@ -56,9 +49,10 @@ describe('PanelComponent', () => {
     expect(dato('vencidos')).toBe('1');
   });
 
-  it('suma las citas por estado desde la agenda de cada día', async () => {
+  it('muestra las citas por estado del reporte, sin consultar la agenda', async () => {
     p = await montarPagina(PanelComponent);
     await responder(reporte);
+    p.servidor.expectNone((r) => r.url === '/api/agenda');
     expect(p.raiz.querySelector('[data-estado=atendida] .valor')?.textContent?.trim()).toBe('3');
     expect(p.raiz.querySelector('[data-estado=agendada] .valor')?.textContent?.trim()).toBe('26');
   });
@@ -82,16 +76,14 @@ describe('PanelComponent', () => {
     expect(p.raiz.querySelector('app-tabla-ofertas')?.textContent).toContain('CUPO-1');
   });
 
-  it('no consulta un período inválido o de más de 31 días', async () => {
+  it('no consulta un período invertido, y acepta uno largo', async () => {
     p = await montarPagina(PanelComponent);
     await responder(reporte);
     await cambiar('hasta', '2026-12-10');
-    expect(p.raiz.querySelector('[role=alert]')?.textContent).toContain('31 días');
-    await cambiar('hasta', '2027-03-01');
-    expect(p.raiz.querySelector('[role=alert]')?.textContent).toContain('31 días');
+    expect(p.raiz.querySelector('[role=alert]')?.textContent).toContain('antes de la final');
     p.servidor.expectNone((r) => r.url === '/api/reportes/cupos');
-    await cambiar('hasta', '2026-12-18');
-    expect((await responder(reporte)).dias).toEqual(['2026-12-17', '2026-12-18']);
+    await cambiar('hasta', '2027-03-01');
+    expect((await responder(reporte)).get('hasta')).toBe('2027-03-01');
   });
 
   it('muestra el error del servidor', async () => {

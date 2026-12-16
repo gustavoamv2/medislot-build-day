@@ -28,7 +28,7 @@ npm start
 
 Solo `environment.development.ts` importa el interceptor, así que las compilaciones de integración y producción no lo contienen. La interfaz muestra «Datos de prueba: sin servidor» cuando está activo.
 
-Simula la lectura de secretarías, catálogos, reloj, agenda y cupos, y los cambios de estado de una cita. Los cambios viven en memoria: recargar la página vuelve a los datos originales. Cualquier otra ruta responde 501 `MOCK_NO_IMPLEMENTADO`: candidatos, ofertas, panel, recordatorios y escenarios demo necesitan `npm run start:api`.
+Simula la lectura de secretarías, catálogos, reloj, agenda, cupos y reporte, y los cambios de estado de una cita. Los cambios viven en memoria: recargar la página vuelve a los datos originales. Cualquier otra ruta responde 501 `MOCK_NO_IMPLEMENTADO`: candidatos, registro de ofertas, recordatorios y escenarios demo necesitan `npm run start:api`.
 
 El riesgo, las acciones permitidas y la regla de 60 minutos están imitados solo para usar la pantalla; no sirven como evidencia de que el backend cumple las reglas.
 

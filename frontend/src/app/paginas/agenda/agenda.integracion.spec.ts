@@ -126,7 +126,7 @@ describe('Agenda con datos de prueba', () => {
     const sesion = TestBed.inject(SesionService);
     sesion.iniciar();
     await new Promise((r) => setTimeout(r, 300));
-    const arnes = await RouterTestingHarness.create('/operaciones?fecha=2026-12-17&centro=CEN-01&cita=CIT-0068');
+    const arnes = await RouterTestingHarness.create('/agenda?fecha=2026-12-17&centro=CEN-01&cita=CIT-0068');
     raiz = arnes.routeNativeElement!;
     arnes.detectChanges();
     await new Promise((r) => setTimeout(r, 300));

@@ -484,6 +484,15 @@ export interface components {
             inasistencias: number;
             cuposVencidos: number;
             recuperacionPorEspecialidad: components["schemas"]["KpiPorEspecialidad"][];
+            /** @description Conteo de citas de la cohorte solicitada, por estado. Incluye los seis estados aunque tengan cero. */
+            citasPorEstado: {
+                agendada: number;
+                confirmada: number;
+                llego: number;
+                atendida: number;
+                cancelada: number;
+                no_asistio: number;
+            };
         };
         Recordatorio: {
             citaId: string;

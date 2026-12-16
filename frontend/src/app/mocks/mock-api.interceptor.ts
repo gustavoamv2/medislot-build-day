@@ -1,7 +1,8 @@
 import { HttpErrorResponse, HttpResponse, type HttpInterceptorFn, type HttpRequest } from '@angular/common/http';
 import { delay, of, switchMap, throwError, timer } from 'rxjs';
 import type {
-  Agenda, Catalogos, Cita, Cupo, EstadoCita, ProblemDetails, Reloj, TransicionRequest, TransicionResponse, Usuario,
+  Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
+  TransicionResponse, Usuario,
 } from '../api/modelos';
 import datos from './fixtures.json';
 
@@ -31,12 +32,14 @@ const ACCIONES: Record<EstadoCita, EstadoCita[]> = {
 
 let citas: Cita[] = [];
 let cupos: Cupo[] = [];
+let cancelacionesTardias = new Set<string>();
 let respuestas = new Map<string, { huella: string; respuesta: unknown }>();
 
 /** Vuelve a los datos originales. Recargar la página tiene el mismo efecto. */
 export function reiniciarMocks(): void {
   citas = structuredClone(fixtures.citas);
   cupos = [];
+  cancelacionesTardias = new Set();
   respuestas = new Map();
 }
 reiniciarMocks();
@@ -54,14 +57,29 @@ function requerir(req: HttpRequest<unknown>, ...nombres: string[]): string[] {
   return nombres.map((nombre) => {
     const valor = req.params.get(nombre);
     if (!valor) {
-      throw new Problema(400, 'PARAMETRO_REQUERIDO', 'Entrada inválida', `Falta el parámetro ${nombre}.`);
+      throw new Problema(
+        400, 'ENTRADA_INVALIDA', 'Entrada inválida', 'Falta un parámetro obligatorio o su formato no es válido.',
+      );
     }
     return valor;
   });
 }
 
+function exigirEstado(estado: string | null): void {
+  if (estado !== null && !(estado in ACCIONES)) {
+    throw new Problema(400, 'ESTADO_INVALIDO', 'Entrada inválida', 'El estado de cita no existe.');
+  }
+}
+
+function contarPorEstado(visibles: Cita[]): Agenda['totales'] {
+  const totales = { agendada: 0, confirmada: 0, llego: 0, atendida: 0, cancelada: 0, no_asistio: 0 };
+  for (const c of visibles) totales[c.estado]++;
+  return totales;
+}
+
 function agenda(req: HttpRequest<unknown>): Agenda {
   const [fecha, centroId] = requerir(req, 'fecha', 'centroId');
+  exigirEstado(req.params.get('estado'));
   const coincide = (filtro: string, valor: string) => (req.params.get(filtro) ?? valor) === valor;
   const visibles = citas.filter(
     (c) =>
@@ -72,11 +90,53 @@ function agenda(req: HttpRequest<unknown>): Agenda {
       coincide('especialidadCodigo', c.especialidad.codigo) &&
       coincide('estado', c.estado),
   );
-  const totales: Agenda['totales'] = {
-    agendada: 0, confirmada: 0, llego: 0, atendida: 0, cancelada: 0, no_asistio: 0,
+  return { ahora: fixtures.reloj.ahora, citas: visibles, totales: contarPorEstado(visibles) };
+}
+
+function periodo(req: HttpRequest<unknown>): [string, string, string] {
+  const [desde, hasta, centroId] = requerir(req, 'desde', 'hasta', 'centroId');
+  if (desde > hasta) throw new Problema(400, 'PERIODO_INVALIDO', 'Entrada inválida', 'Período inválido.');
+  return [desde, hasta, centroId];
+}
+
+/** Sin ofertas simuladas no hay recuperaciones; el reloj fijo tampoco deja vencer cupos. */
+function reporte(req: HttpRequest<unknown>): Reportes {
+  const [desde, hasta, centroId] = periodo(req);
+  const codigo = req.params.get('especialidadCodigo');
+  const cohorte = citas.filter(
+    (c) =>
+      c.centroId === centroId &&
+      c.inicio.slice(0, 10) >= desde &&
+      c.inicio.slice(0, 10) <= hasta &&
+      (!codigo || c.especialidad.codigo === codigo),
+  );
+  const liberados = cupos.filter((cupo) => cohorte.some((c) => c.id === cupo.citaOrigenId));
+  const tasa = (total: number) => (total ? 0 : null);
+  const especialidades = new Map(cohorte.map((c) => [c.especialidad.codigo, c.especialidad]));
+  const citasPorEstado = contarPorEstado(cohorte);
+  return {
+    liberados: liberados.length,
+    recuperados: 0,
+    tasaRecuperacion: tasa(liberados.length),
+    horasRecuperadas: 0,
+    tiempoPromedioRecuperacionMin: null,
+    ofertasPromedioPorRecuperacion: null,
+    cancelacionesTardias: cohorte.filter((c) => cancelacionesTardias.has(c.id)).length,
+    inasistencias: citasPorEstado.no_asistio,
+    cuposVencidos: 0,
+    recuperacionPorEspecialidad: [...especialidades.values()]
+      .sort((a, b) => a.valor.localeCompare(b.valor, 'es'))
+      .map((especialidad) => {
+        const total = liberados.filter((c) => c.especialidad.codigo === especialidad.codigo).length;
+        return { especialidad, liberados: total, recuperados: 0, tasaRecuperacion: tasa(total) };
+      }),
+    citasPorEstado,
   };
-  for (const c of visibles) totales[c.estado]++;
-  return { ahora: fixtures.reloj.ahora, citas: visibles, totales };
+}
+
+function historialOfertas(req: HttpRequest<unknown>): Oferta[] {
+  periodo(req);
+  return [];
 }
 
 function listarCupos(req: HttpRequest<unknown>): Cupo[] {
@@ -85,6 +145,7 @@ function listarCupos(req: HttpRequest<unknown>): Cupo[] {
 }
 
 function transicionar(id: string, { destino, version }: TransicionRequest): TransicionResponse {
+  exigirEstado(destino);
   const indice = citas.findIndex((c) => c.id === id);
   if (indice < 0) {
     throw new Problema(404, 'CITA_NO_ENCONTRADA', 'Cita no encontrada', `No existe la cita ${id}.`);
@@ -129,6 +190,7 @@ function transicionar(id: string, { destino, version }: TransicionRequest): Tran
   };
   citas = citas.map((c, i) => (i === indice ? cita : c));
   if (cupoLiberado) cupos = [...cupos, cupoLiberado];
+  else if (destino === 'cancelada') cancelacionesTardias.add(id);
   return {
     cita,
     cupoLiberado,
@@ -177,6 +239,10 @@ function resolver(req: HttpRequest<unknown>): unknown {
       return agenda(req);
     case 'GET /api/cupos':
       return listarCupos(req);
+    case 'GET /api/reportes/cupos':
+      return reporte(req);
+    case 'GET /api/ofertas':
+      return historialOfertas(req);
     default:
       throw new Problema(
         501, 'MOCK_NO_IMPLEMENTADO', 'Operación no simulada',

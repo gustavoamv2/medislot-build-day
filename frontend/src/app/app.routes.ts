@@ -8,8 +8,6 @@ import { RecordatoriosComponent } from './paginas/recordatorios/recordatorios.co
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'agenda' },
-  // Nombre que usa el API en las rutas sugeridas de los escenarios.
-  { path: 'operaciones', redirectTo: 'agenda' },
   {
     path: 'agenda',
     title: 'Agenda · MediSlot',

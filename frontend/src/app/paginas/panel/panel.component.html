@@ -18,7 +18,7 @@
 
 @let d = datos.value();
 @if (periodoInvalido()) {
-  <p role="alert">Elige un período de hasta 31 días, con la fecha inicial antes de la final.</p>
+  <p role="alert">La fecha inicial debe ir antes de la final.</p>
 } @else if (error()) {
   <app-aviso-error [error]="error()!" (reintentar)="datos.reload()" />
 } @else if (d) {
@@ -39,7 +39,7 @@
     <section aria-labelledby="citas-titulo">
       <h2 id="citas-titulo">Citas por estado</h2>
       <ul class="barras">
-        @for (c of d.citas; track c.codigo) {
+        @for (c of citas(); track c.codigo) {
           <li [attr.data-estado]="c.codigo">
             <span>{{ c.etiqueta }}</span>
             <span class="pista" aria-hidden="true"><span class="barra" [style.width.%]="(100 * c.total) / maximoCitas()"></span></span>

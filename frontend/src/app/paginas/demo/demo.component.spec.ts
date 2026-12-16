@@ -26,13 +26,13 @@ describe('DemoComponent', () => {
     await p.confirmar('Preparar escenario');
     const enviada = p.servidor.expectOne('/api/demo/escenarios/CA3');
     expect(enviada.request.method).toBe('POST');
-    enviada.flush({ reloj: reloj(escenario.reloj), rutaSugerida: '/operaciones?cita=CIT-0068', casoId: 'CA3' });
+    enviada.flush({ reloj: reloj(escenario.reloj), rutaSugerida: '/agenda?cita=CIT-0068', casoId: 'CA3' });
     await p.asentar();
     expect(p.sesion.reloj()?.ahora).toBe(escenario.reloj);
     expect(p.sesion.fecha()).toBe('2026-12-17');
     const navegar = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
     p.boton('Abrir el caso')!.click();
-    expect(navegar).toHaveBeenCalledOnceWith('/operaciones?cita=CIT-0068');
+    expect(navegar).toHaveBeenCalledOnceWith('/agenda?cita=CIT-0068');
   });
 
   it('adelanta el reloj pidiéndolo al servidor, con una clave por cada avance', async () => {
@@ -57,7 +57,7 @@ describe('DemoComponent', () => {
       await p.confirmar('Reiniciar');
       const enviada = p.servidor.expectOne('/api/demo/reiniciar');
       claves.push(enviada.request.headers.get('Idempotency-Key'));
-      enviada.flush({ reloj: reloj('2026-12-16T12:00:00-03:00'), rutaSugerida: '/operaciones', casoId: null });
+      enviada.flush({ reloj: reloj('2026-12-16T12:00:00-03:00'), rutaSugerida: '/agenda', casoId: null });
       await p.asentar();
     }
     expect(claves[0]).not.toBe(claves[1]);

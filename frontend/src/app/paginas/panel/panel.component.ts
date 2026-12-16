@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { forkJoin, map } from 'rxjs';
+import { forkJoin } from 'rxjs';
 import { ApiService } from '../../api/api.service';
 import { describirError } from '../../api/errores';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
@@ -9,7 +9,6 @@ import { duracion, sumarDias } from '../../core/fechas';
 import { SesionService } from '../../core/sesion.service';
 import { TablaOfertasComponent } from '../../core/tabla-ofertas.component';
 
-const DIAS_MAXIMOS = 31;
 const SIN_DATOS = 'Sin datos';
 const numero = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 1 });
 
@@ -28,36 +27,15 @@ export class PanelComponent {
   protected readonly desde = computed(() => this.desdeElegido() ?? this.sesion.fechaHoy() ?? '');
   protected readonly hasta = computed(() => this.hastaElegido() ?? (this.desde() && sumarDias(this.desde(), 6)));
 
-  /** Días del período, o null si no se puede consultar. */
-  private readonly dias = computed(() => {
-    const total = (Date.parse(this.hasta()) - Date.parse(this.desde())) / 86_400_000 + 1;
-    if (!(total >= 1 && total <= DIAS_MAXIMOS)) return null;
-    return Array.from({ length: total }, (_, i) => sumarDias(this.desde(), i));
-  });
-  protected readonly periodoInvalido = computed(() => !this.dias());
+  protected readonly periodoInvalido = computed(() => this.desde() > this.hasta());
 
   protected readonly datos = rxResource({
     request: () => {
-      const dias = this.dias();
-      const centroId = this.sesion.centroId();
-      return dias && centroId ? { dias, centroId } : undefined;
+      const [desde, hasta, centroId] = [this.desde(), this.hasta(), this.sesion.centroId()];
+      return desde && centroId && !this.periodoInvalido() ? { desde, hasta, centroId } : undefined;
     },
-    loader: ({ request }) => {
-      const { dias, centroId } = request!;
-      const periodo = { desde: dias[0], hasta: dias[dias.length - 1], centroId };
-      return forkJoin({
-        reporte: this.api.reporte(periodo),
-        ofertas: this.api.historialOfertas(periodo),
-        // El reporte no trae citas por estado: se suman los totales que ya entrega la agenda diaria.
-        citas: forkJoin(dias.map((fecha) => this.api.agenda({ fecha, centroId }))).pipe(
-          map((agendas) =>
-            ESTADOS_CITA.map(({ codigo, etiqueta }) => ({
-              codigo, etiqueta, total: agendas.reduce((suma, a) => suma + a.totales[codigo], 0),
-            })),
-          ),
-        ),
-      });
-    },
+    loader: ({ request }) =>
+      forkJoin({ reporte: this.api.reporte(request!), ofertas: this.api.historialOfertas(request!) }),
   });
   protected readonly error = computed(() => {
     const e = this.datos.error();
@@ -77,7 +55,11 @@ export class PanelComponent {
       { id: 'tardias', nombre: 'Cancelaciones tardías', valor: numero.format(r.cancelacionesTardias) },
     ];
   });
-  protected readonly maximoCitas = computed(() => Math.max(1, ...(this.datos.value()?.citas ?? []).map((c) => c.total)));
+  protected readonly citas = computed(() => {
+    const totales = this.datos.value()?.reporte.citasPorEstado;
+    return totales ? ESTADOS_CITA.map((e) => ({ ...e, total: totales[e.codigo] })) : [];
+  });
+  protected readonly maximoCitas = computed(() => Math.max(1, ...this.citas().map((c) => c.total)));
   protected readonly maximoLiberados = computed(() =>
     Math.max(1, ...(this.datos.value()?.reporte.recuperacionPorEspecialidad ?? []).map((e) => e.liberados)),
   );
