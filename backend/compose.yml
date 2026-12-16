@@ -1,0 +1,29 @@
+name: medislot-be
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: medislot
+      POSTGRES_USER: medislot
+      POSTGRES_PASSWORD: ${MEDISLOT_DEV_DB_PASSWORD:-medislot-local-dev-only}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medislot -d medislot"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - medislot-data:/var/lib/postgresql/data
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    environment:
+      ConnectionStrings__MediSlot: Host=db;Port=5432;Database=medislot;Username=medislot;Password=${MEDISLOT_DEV_DB_PASSWORD:-medislot-local-dev-only}
+      ASPNETCORE_ENVIRONMENT: Development
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5080:8080"
+volumes:
+  medislot-data:
