@@ -1,6 +1,6 @@
 import { DIALOG_DATA, type Dialog, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { type Observable, map } from 'rxjs';
+import { EMPTY, type Observable, map } from 'rxjs';
 
 export interface DatosConfirmar {
   titulo: string;
@@ -31,6 +31,8 @@ export class ConfirmarComponent {
 }
 
 export function abrirConfirmacion(dialogo: Dialog, data: DatosConfirmar): Observable<boolean> {
+  // El foco pasa al diálogo un instante después de abrirlo: una segunda pulsación no debe abrir otro.
+  if (dialogo.openDialogs.length) return EMPTY;
   return dialogo
     .open<boolean>(ConfirmarComponent, {
       data,

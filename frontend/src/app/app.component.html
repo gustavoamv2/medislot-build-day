@@ -11,7 +11,7 @@
     <p class="nota">Prototipo con datos ficticios. No usar con pacientes reales.</p>
   </header>
 
-  <div class="franja">
+  <section class="franja" aria-label="Hora, centro y usuario">
     @if (hora()) {
       <div class="reloj" data-testid="reloj">
         <span class="hora">{{ hora() }}</span>
@@ -47,7 +47,7 @@
         </div>
       </div>
     }
-  </div>
+  </section>
 
   <main #contenido tabindex="-1">
     @switch (sesion.fase()) {

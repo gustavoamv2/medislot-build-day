@@ -47,6 +47,13 @@ describe('PanelCitaComponent', () => {
     ]);
   });
 
+  it('pulsar dos veces seguidas abre un solo diálogo', () => {
+    montar();
+    pulsar('Cancelar cita');
+    pulsar('Cancelar cita');
+    expect(dialogo().querySelectorAll('app-confirmar').length).toBe(1);
+  });
+
   it('explica que una cita cerrada no admite cambios', () => {
     montar({ estado: 'atendida', accionesPermitidas: [] });
     expect(botones()).toEqual([]);

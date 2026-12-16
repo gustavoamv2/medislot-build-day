@@ -14,6 +14,7 @@ npm start
 | `npm run build` | Compilación de producción, sin mocks |
 | `npm run test:ci` | Pruebas unitarias en Chrome sin ventana |
 | `npm run typecheck` | Revisión de tipos |
+| `npm test` en `tests/e2e` | Pruebas de punta a punta contra el API real; ver `tests/e2e/README.md` |
 | `npm run gen:api` | Regenera `src/app/api/esquema.ts` desde `contracts/openapi.yaml` |
 | `npm run gen:fixtures` | Regenera `src/app/mocks/fixtures.json` desde `data/` |
 
