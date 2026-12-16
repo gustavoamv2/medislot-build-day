@@ -20,10 +20,11 @@ services:
     environment:
       ConnectionStrings__MediSlot: Host=db;Port=5432;Database=medislot;Username=medislot;Password=${MEDISLOT_DEV_DB_PASSWORD:-medislot-local-dev-only}
       ASPNETCORE_ENVIRONMENT: Development
+      DemoMode: 'true'
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:5080:8080"
+      - "127.0.0.1:${MEDISLOT_API_PORT:-5080}:8080"
 volumes:
   medislot-data:

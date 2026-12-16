@@ -1,4 +1,6 @@
 using MediSlot.Api.Data;
+using MediSlot.Api.Api;
+using MediSlot.Api.Domain;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +8,8 @@ var connection = builder.Configuration.GetConnectionString("MediSlot")
     ?? throw new InvalidOperationException("Configure ConnectionStrings__MediSlot.");
 builder.Services.AddDbContext<MediSlotDbContext>(options => options.UseNpgsql(connection));
 builder.Services.AddScoped<SeedImporter>();
+builder.Services.AddSingleton<DemoClock>();
+builder.Services.AddScoped<Views>();
 var app = builder.Build();
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -16,6 +20,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 app.MapGet("/health", async (MediSlotDbContext db, CancellationToken ct) =>
     await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "ok" }) : Results.StatusCode(503));
+app.MapAgenda();
 app.Run();
 
 public partial class Program { }

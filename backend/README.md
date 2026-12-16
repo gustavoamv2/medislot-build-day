@@ -13,4 +13,16 @@ Esperado (no comprobado aún): citas 153, espera 40, historial 396, pacientes 13
 
 No destruir el volumen para repetir el seed. Para parar: `docker compose -f backend/compose.yml stop`.
 
-**Estado:** BE-01 estructura, importador y migración, no API de negocio aún. En la sesión de Codex el acceso al daemon Docker fue denegado aunque el usuario verificó hello-world desde PowerShell; no se han ejecutado compilación, seed o pruebas. La migración fue redactada manualmente y requiere verificar compatibilidad con EF y PostgreSQL. El contrato no cambió. BE-02 depende de confirmar arranque/seed.
+**Evidencia BE-01 (ejecutada por Gustavo):** la imagen compiló, PostgreSQL arrancó, /health devolvió HTTP 200 y antes/después del reinicio los conteos fueron 153,40,396,132,0,76,2,7,16,346. El log confirmó "Seed ya aplicado; sin cambios." PASS del script.
+
+# BE-02: agenda, reglas y ranking
+
+Implementados GET secretarias, catalogos, reloj, agenda, cupos, candidatos e historial por cupo; POST transiciones y reloj demo. La API de ofertas/respuestas, CA2 y recuperación atómica se completarán en BE-03. El reloj de demo es en memoria y vuelve a su referencia al reiniciar la API. El cambio de reloj actual exige actor y clave, pero su replay persistente está pendiente; no usar como operación de negocio productiva. La lista de cupos vencidos usa una proyección; BE-03 debe cerrar ofertas y estados de forma consistente. La API y los mocks deben usar el puerto 5080 (frontend: MEDISLOT_API_URL=http://localhost:5080).
+
+Verificación de BE-02 (crea dos proyectos Compose aislados, usa puerto 5081, conserva los volúmenes de pruebas y detiene sus contenedores):
+
+```powershell
+.\backend\verify-be02.ps1
+```
+
+No toca la base de datos normal de demo. Prueba CA1, CA3, CA4, CA5, 60 minutos exactos, centros, conflictos y reintento. CA2 pendiente BE-03. Luego actualizar API normal con `docker compose -f backend/compose.yml up --build -d`. En la sesión de Codex continúa la restricción de acceso al daemon, por lo que la ejecución del nuevo script está pendiente por parte de Gustavo.
