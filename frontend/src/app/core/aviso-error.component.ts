@@ -10,7 +10,9 @@ import type { ErrorVisible } from '../api/errores';
       @if (error().correlationId; as id) {
         <p class="seguimiento">Código de seguimiento: {{ id }}</p>
       }
-      <button type="button" (click)="reintentar.emit()">Reintentar</button>
+      @if (reintentable()) {
+        <button type="button" (click)="reintentar.emit()">Reintentar</button>
+      }
     </div>
   `,
   styles: `
@@ -23,5 +25,6 @@ import type { ErrorVisible } from '../api/errores';
 })
 export class AvisoErrorComponent {
   readonly error = input.required<ErrorVisible>();
+  readonly reintentable = input(true);
   readonly reintentar = output();
 }

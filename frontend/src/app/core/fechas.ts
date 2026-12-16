@@ -20,3 +20,15 @@ export function fechaLarga(fecha: string): string {
     timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(new Date(`${fecha}T00:00:00Z`)).replace(',', '');
 }
+
+/** Suma días de calendario a AAAA-MM-DD. */
+export function sumarDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+/** AAAA-MM-DD a DD-MM-AAAA. */
+export function fechaCorta(fecha: string): string {
+  return fecha.split('-').reverse().join('-');
+}

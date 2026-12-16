@@ -1,0 +1,16 @@
+aside { padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+h2 { margin: 0; outline: none; }
+h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.resultado { margin: 0 0 1rem; padding: .75rem; background: var(--aviso-fondo); border-radius: var(--radio); }
+app-aviso-error { display: block; margin-bottom: 1rem; }
+
+dl { margin: 0 0 1rem; }
+dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .5rem; padding: .3rem 0; }
+dt { color: var(--texto-suave); }
+dd { margin: 0; overflow-wrap: anywhere; }
+
+.riesgo { margin-bottom: 1rem; padding: .75rem; background: var(--prueba-fondo); color: var(--prueba); border-radius: var(--radio); }
+.riesgo p { margin: 0 0 .25rem; }
+.acciones { display: grid; gap: .5rem; }
+.acciones p { margin: 0; }

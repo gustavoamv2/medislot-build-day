@@ -2,13 +2,14 @@ import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } fr
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import type { Agenda, Cita } from '../api/modelos';
-import { mockApiInterceptor } from './mock-api.interceptor';
+import type { Agenda, Cita, Cupo, TransicionResponse } from '../api/modelos';
+import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
 
 describe('mockApiInterceptor', () => {
   let http: HttpClient;
 
   beforeEach(() => {
+    reiniciarMocks();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(withInterceptors([mockApiInterceptor])), provideHttpClientTesting()],
     });
@@ -75,7 +76,7 @@ describe('mockApiInterceptor', () => {
   });
 
   it('responde 501 explícito en lo no simulado, sin fingir éxito', async () => {
-    const e = await fallo(firstValueFrom(http.post('/api/citas/CIT-0068/transiciones', {})));
+    const e = await fallo(firstValueFrom(http.post('/api/cupos/CUP-1/ofertas', {})));
     expect(e.status).toBe(501);
     expect(e.error.codigo).toBe('MOCK_NO_IMPLEMENTADO');
   });
@@ -83,5 +84,51 @@ describe('mockApiInterceptor', () => {
   it('deja pasar lo que no es API', () => {
     http.get('/favicon.ico').subscribe();
     expect(TestBed.inject(HttpTestingController).match('/favicon.ico').length).toBe(1);
+  });
+
+  describe('transiciones', () => {
+    const mover = (id: string, destino: string, version = 1, clave = crypto.randomUUID() as string) =>
+      firstValueFrom(
+        http.post<TransicionResponse>(
+          `/api/citas/${id}/transiciones`, { destino, version },
+          { headers: { 'X-Usuario-Id': 'USR-SEC-01', 'Idempotency-Key': clave } },
+        ),
+      );
+
+    it('cambia el estado, sube la versión y lo refleja en la agenda', async () => {
+      const r = await mover('CIT-0049', 'confirmada');
+      expect(r.cita).toEqual(jasmine.objectContaining({
+        estado: 'confirmada', version: 2, accionesPermitidas: ['llego', 'cancelada', 'no_asistio'],
+      }));
+      expect((await agenda({ fecha: '2026-12-16', centroId: 'CEN-01' })).totales.confirmada).toBe(3);
+    });
+
+    it('al cancelar con antelación entrega el cupo y lo lista', async () => {
+      const r = await mover('CIT-0068', 'cancelada');
+      expect(r.cupoLiberado?.citaOrigenId).toBe('CIT-0068');
+      expect(r.cita.cupoId).toBe(r.cupoLiberado!.id);
+      const cupos = await firstValueFrom(
+        http.get<Cupo[]>('/api/cupos', { params: { fecha: '2026-12-17', centroId: 'CEN-01' } }),
+      );
+      expect(cupos.map((c) => c.id)).toEqual([r.cupoLiberado!.id]);
+    });
+
+    it('la inasistencia no libera cupo', async () => {
+      expect((await mover('CIT-0068', 'no_asistio')).cupoLiberado).toBeNull();
+    });
+
+    it('rechaza con 409 una transición no permitida y una versión antigua', async () => {
+      expect((await fallo(mover('CIT-0001', 'no_asistio'))).error.codigo).toBe('TRANSICION_INVALIDA');
+      await mover('CIT-0068', 'llego');
+      const e = await fallo(mover('CIT-0068', 'atendida', 1));
+      expect(e.status).toBe(409);
+      expect(e.error.codigo).toBe('VERSION_DESACTUALIZADA');
+    });
+
+    it('repite el resultado con la misma clave y rechaza la clave con otro contenido', async () => {
+      const primera = await mover('CIT-0068', 'llego', 1, 'k1');
+      expect(await mover('CIT-0068', 'llego', 1, 'k1')).toEqual(primera);
+      expect((await fallo(mover('CIT-0068', 'cancelada', 1, 'k1'))).error.codigo).toBe('IDEMPOTENCIA_CONFLICTO');
+    });
   });
 });

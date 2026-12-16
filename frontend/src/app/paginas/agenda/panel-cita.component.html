@@ -1,0 +1,65 @@
+<aside aria-labelledby="panel-titulo" (keydown.escape)="cerrar.emit()">
+  <header>
+    <h2 id="panel-titulo" #titulo tabindex="-1">Cita {{ cita().id }}</h2>
+    <button type="button" (click)="cerrar.emit()">Cerrar</button>
+  </header>
+
+  <p><span class="estado" [class]="'estado-' + cita().estado">{{ etiquetaEstado(cita().estado) }}</span></p>
+
+  <div role="status">
+    @if (operacion(); as op) {
+      @let r = op.respuesta;
+      @if (op.fase === 'enviando') {
+        <p>Guardando…</p>
+      } @else if (r) {
+        @if (r.cupoLiberado) {
+          <p class="resultado">Se liberó un cupo. <a routerLink="/cupos">Ver cupos liberados</a></p>
+        } @else if (r.motivoNoLiberacion) {
+          <p class="resultado">No se liberó un cupo. {{ r.motivoNoLiberacion }}</p>
+        } @else {
+          <p class="resultado">Cambio guardado.</p>
+        }
+      }
+    }
+  </div>
+  @if (operacion(); as op) {
+    @if (op.error; as error) {
+      <app-aviso-error [error]="error" [reintentable]="!op.conflicto" (reintentar)="enviar(op.destino)" />
+    }
+  }
+
+  <dl>
+    <div><dt>Paciente</dt><dd>{{ cita().pacienteId }}</dd></div>
+    <div><dt>Horario</dt><dd>{{ horario() }}</dd></div>
+    <div><dt>Profesional</dt><dd>{{ cita().profesionalId }}</dd></div>
+    <div><dt>Box</dt><dd>{{ cita().boxId }}</dd></div>
+    <div>
+      <dt>Especialidad</dt>
+      <dd>{{ cita().especialidad.valor }} @if (alias(); as a) { <span class="suave">({{ a }})</span> }</dd>
+    </div>
+    <div><dt>Consulta</dt><dd>{{ tipoConsulta() }}</dd></div>
+    @if (cita().cupoId; as cupo) {
+      <div><dt>Cupo asociado</dt><dd>{{ cupo }}</dd></div>
+    }
+  </dl>
+
+  @if (cita().riesgoInasistencia; as r) {
+    @if (r.riesgo) {
+      <section class="riesgo">
+        <h3>Riesgo de inasistencia</h3>
+        <p>{{ r.conteo }} inasistencias en los últimos 90 días: {{ fechasRiesgo() }}.</p>
+        <p>Conviene recordarle la cita. No cambia su prioridad.</p>
+      </section>
+    }
+  }
+
+  <section class="acciones" aria-label="Acciones de la cita">
+    @for (accion of acciones(); track accion.destino) {
+      <button
+        type="button" [class.peligro]="accion.confirmacion" [disabled]="enviando()" (click)="pedir(accion)"
+      >{{ accion.texto }}</button>
+    } @empty {
+      <p class="suave">Esta cita no admite más cambios.</p>
+    }
+  </section>
+</aside>

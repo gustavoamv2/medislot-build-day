@@ -37,8 +37,9 @@ nav a.activo { background: var(--superficie); color: var(--tinta); font-weight: 
 .dia { display: inline-block; }
 .detalle strong { color: var(--peligro); }
 .mocks { margin: 0; padding: .25rem .625rem; font-size: .8125rem; font-weight: 600; background: var(--prueba-fondo); color: var(--prueba); border-radius: var(--radio); }
-.contexto { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-left: auto; }
-.contexto, .contexto > div { min-width: 0; max-width: 100%; }
+.contexto { display: flex; flex: 1 1 22rem; justify-content: flex-end; gap: .75rem 1rem; min-width: 0; }
+.contexto > div { min-width: 0; max-width: 100%; }
+.contexto > div:last-child { flex-shrink: 0; }
 label { display: block; font-size: .8125rem; color: var(--texto-suave); }
 select { max-width: 100%; }
 
@@ -54,5 +55,5 @@ main { grid-area: contenido; padding: 2rem; outline: none; }
   nav { flex-flow: row wrap; }
   .nota { margin: .5rem .75rem 0; }
   .franja, main { padding-inline: 1rem; }
-  .contexto { margin-left: 0; }
+  .contexto { flex-flow: row wrap; justify-content: flex-start; }
 }

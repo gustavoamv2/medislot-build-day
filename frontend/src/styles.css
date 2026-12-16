@@ -11,6 +11,7 @@
   --acento: #0b6478;
   --peligro: #a3261d;
   --peligro-fondo: #fbeae8;
+  --aviso-fondo: #dceff3;
   --prueba: #5f4300;
   --prueba-fondo: #fbe7b5;
   --radio: 6px;
@@ -42,3 +43,18 @@ button, select {
 button { font-weight: 600; cursor: pointer; }
 button:hover, select:hover { border-color: var(--acento); }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+input { min-height: 2.5rem; padding: .375rem .75rem; font: inherit; color: var(--texto); background: var(--superficie); border: 1px solid var(--control); border-radius: var(--radio); }
+button:disabled { cursor: default; color: var(--texto-suave); background: var(--fondo); border-color: var(--linea); }
+button.peligro:not(:disabled) { color: var(--peligro); border-color: var(--peligro); }
+
+/* Estados de cita: el color acompaña al texto, nunca lo reemplaza. */
+.estado { display: inline-block; padding: .125rem .5rem; font-weight: 600; border: 1px solid; border-radius: var(--radio); }
+.estado-agendada { color: #18262b; background: #fff; border-color: #74868c; }
+.estado-confirmada { color: #0a4f5f; background: #dceff3; border-color: #7fb4c0; }
+.estado-llego { color: #fff; background: #0b6478; border-color: #0b6478; }
+.estado-atendida { color: #46575d; background: #e9eef0; border-color: #e9eef0; }
+.estado-cancelada { color: #51636a; background: #fff; border-color: #a3b1b6; border-style: dashed; }
+.estado-no_asistio { color: #8b2019; background: #fbeae8; border-color: #e3aca7; }
+
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

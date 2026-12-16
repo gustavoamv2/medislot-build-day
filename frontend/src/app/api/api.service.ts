@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import type { Agenda, Catalogos, FiltrosAgenda, Reloj, Usuario } from './modelos';
+import type { Agenda, Catalogos, FiltrosAgenda, Reloj, TransicionRequest, TransicionResponse, Usuario } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -24,5 +24,16 @@ export class ApiService {
       Object.entries(filtros).filter((par): par is [string, string] => Boolean(par[1])),
     );
     return this.http.get<Agenda>('/api/agenda', { params });
+  }
+
+  /** La clave identifica la intención del usuario: un reintento debe reutilizarla. */
+  transicionar(
+    citaId: string, cuerpo: TransicionRequest, actorId: string, clave: string,
+  ): Observable<TransicionResponse> {
+    return this.http.post<TransicionResponse>(
+      `/api/citas/${encodeURIComponent(citaId)}/transiciones`,
+      cuerpo,
+      { headers: { 'X-Usuario-Id': actorId, 'Idempotency-Key': clave } },
+    );
   }
 }

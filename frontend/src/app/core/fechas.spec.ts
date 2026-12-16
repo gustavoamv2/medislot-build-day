@@ -1,4 +1,4 @@
-import { fechaEnZona, fechaLarga, horaEnZona } from './fechas';
+import { fechaEnZona, fechaLarga, horaEnZona, sumarDias } from './fechas';
 
 describe('fechas', () => {
   const zona = 'America/Santiago';
@@ -14,5 +14,10 @@ describe('fechas', () => {
 
   it('escribe la fecha larga sin correr el día', () => {
     expect(fechaLarga('2026-12-16')).toBe('miércoles 16 de diciembre de 2026');
+  });
+
+  it('suma y resta días cruzando el fin de año', () => {
+    expect(sumarDias('2026-12-31', 1)).toBe('2027-01-01');
+    expect(sumarDias('2027-01-01', -1)).toBe('2026-12-31');
   });
 });
