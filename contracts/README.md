@@ -1,5 +1,9 @@
 # Contrato v1 aprobado
 
+## Revisión 1.0.1 (integración FE-02–FE-04)
+
+El reporte incluye `citasPorEstado` con los seis estados y conteos de la misma cohorte de citas (fecha, centro, especialidad). Esto evita consultar una agenda por día para el panel. Los errores de parámetros faltantes y estados inexistentes son HTTP 400 ProblemDetails; una transición entre estados válidos pero prohibida sigue retornando 409. Las rutas sugeridas por escenarios son `/agenda?fecha=...&centro=...&cita=...`. Las demás rutas y campos conservan el contrato v1. Regenerar tipos OpenAPI en el frontend tras integrar esta revisión.
+
 OpenAPI 3.1, serializado como JSON (válido como YAML). Los campos y códigos de estado son fuente compartida. Frontend genera tipos y trabaja con mocks explícitos. Backend implementa el contrato; cualquier discrepancia requiere aprobación del integrador.
 
 Fechas de servidor con offset ISO 8601; reloj de referencia 16-12-2026 12:00, America/Santiago. GET /api/sistema/reloj manda la hora. CA3 se prepara en conjunto demo aislado: CIT-0068, 17-12-2026 09:30; el usuario ejecuta cancelación real y se verifica HTTP 200 sin cupo. CA1 se prepara a las 09:00 o antes. Las rutas demo están deshabilitadas fuera del entorno aislado.
