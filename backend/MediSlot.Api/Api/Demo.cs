@@ -60,7 +60,7 @@ public static partial class Endpoints
                 return receipt.Hash==hash?Results.Ok(receipt.Result):Error(http,409,"IDEMPOTENCIA_CONFLICTO","Clave usada para otro escenario.");
             await seed.ImportAsync(DataPath(config,env),ct,reset:true);
             clock.Reset(scenario.Reloj.UtcDateTime);
-            var result=new{reloj=clock.Status(),rutaSugerida=$"/operaciones?fecha={scenario.Reloj:yyyy-MM-dd}&centro=CEN-01&cita={scenario.CitaId}",casoId=scenario.Id};
+            var result=new{reloj=clock.Status(),rutaSugerida=$"/agenda?fecha={scenario.Reloj:yyyy-MM-dd}&centro=CEN-01&cita={scenario.CitaId}",casoId=scenario.Id};
             DemoReceipts[receiptKey]=(hash,result);
             return Results.Ok(result);
         });
@@ -73,7 +73,7 @@ public static partial class Endpoints
                 return receipt.Hash==hash?Results.Ok(receipt.Result):Error(http,409,"IDEMPOTENCIA_CONFLICTO","Clave ya utilizada.");
             await seed.ImportAsync(DataPath(config,env),ct,reset:true);
             clock.Reset(At(16,12,0).UtcDateTime);
-            var result=new{reloj=clock.Status(),rutaSugerida="/operaciones?fecha=2026-12-16&centro=CEN-01",casoId=(string?)null};
+            var result=new{reloj=clock.Status(),rutaSugerida="/agenda?fecha=2026-12-16&centro=CEN-01",casoId=(string?)null};
             DemoReceipts[receiptKey]=(hash,result);
             return Results.Ok(result);
         });

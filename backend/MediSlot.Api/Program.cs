@@ -2,6 +2,8 @@ using MediSlot.Api.Data;
 using MediSlot.Api.Api;
 using MediSlot.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Routing;
 
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("MediSlot")
@@ -11,7 +13,27 @@ builder.Services.AddScoped<SeedImporter>();
 builder.Services.AddSingleton<DemoClock>();
 builder.Services.AddScoped<Views>();
 builder.Services.AddSingleton<DemoBarrier>();
+// Convert binding errors (missing query, invalid date/JSON, wrong media type) into our API error contract.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest=true);
 var app = builder.Build();
+app.UseExceptionHandler(errorApp=>errorApp.Run(async context=>{
+    var exception=context.Features.Get<IExceptionHandlerFeature>()?.Error;
+    if(exception is BadHttpRequestException bad)
+    {
+        await Endpoints.Error(context,bad.StatusCode,
+            bad.StatusCode==415?"CONTENIDO_NO_ADMITIDO":"ENTRADA_INVALIDA",
+            bad.StatusCode==415?"Tipo de contenido no admitido.":"Falta un parámetro obligatorio o su formato no es válido.").ExecuteAsync(context);
+        return;
+    }
+    app.Logger.LogError(exception,"Unhandled request error, correlation {CorrelationId}",context.TraceIdentifier);
+    await Endpoints.Error(context,500,"ERROR_INTERNO","No fue posible completar la operación.").ExecuteAsync(context);
+}));
+app.UseStatusCodePages(async status=>{
+    var context=status.HttpContext;
+    var code=context.Response.StatusCode;
+    await Endpoints.Error(context,code,code==404?"RECURSO_NO_ENCONTRADO":"SOLICITUD_INVALIDA",
+        code==404?"Recurso no encontrado.":"No fue posible procesar la solicitud.").ExecuteAsync(context);
+});
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<MediSlotDbContext>();

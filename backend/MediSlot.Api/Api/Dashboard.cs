@@ -51,7 +51,8 @@ public static partial class Endpoints
             horasRecuperadas=recovered.Sum(s=>(appMap[s.OriginAppointmentId].EndUtc-appMap[s.OriginAppointmentId].StartUtc).TotalHours),
             tiempoPromedioRecuperacionMin=recovered.Length==0?(double?)null:recoveredTimes.Average(t=>t.TotalMinutes),
             ofertasPromedioPorRecuperacion=recovered.Length==0?(double?)null:(double)offers.Count(o=>recoveredSet.Contains(o.SlotId))/recovered.Length,
-            cancelacionesTardias=late,inasistencias=apps.Count(a=>a.State=="no_asistio"),cuposVencidos=expired,recuperacionPorEspecialidad=bySpec});
+            cancelacionesTardias=late,inasistencias=apps.Count(a=>a.State=="no_asistio"),cuposVencidos=expired,recuperacionPorEspecialidad=bySpec,
+            citasPorEstado=Policies.States.ToDictionary(state=>state,state=>apps.Count(a=>a.State==state))});
     }
     private static ReminderDto ReminderView(Appointment a,RiskDto risk,Reminder? r)=>
         new(a.Id,a.PatientId,DemoClock.Local(a.StartUtc),risk,r is null?"pendiente":"realizado",r?.Result,r is null?null:DemoClock.Local(r.RecordedAtUtc));

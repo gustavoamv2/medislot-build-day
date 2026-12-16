@@ -50,10 +50,11 @@ public static partial class Endpoints
         if(!string.IsNullOrEmpty(profesionalId)) q=q.Where(x=>x.ProfessionalId==profesionalId);
         if(!string.IsNullOrEmpty(boxId)) q=q.Where(x=>x.BoxId==boxId);
         if(!string.IsNullOrEmpty(especialidadCodigo)) q=q.Where(x=>x.SpecialtyCode==especialidadCodigo);
-        if(!string.IsNullOrEmpty(estado)) q=q.Where(x=>x.State==estado);
+        if(estado is not null && !Policies.IsKnownState(estado)) return Error(http,400,"ESTADO_INVALIDO","El estado de cita no existe.");
+        if(estado is not null) q=q.Where(x=>x.State==estado);
         var now=clock.UtcNow;
         var apps=await q.OrderBy(x=>x.StartUtc).ThenBy(x=>x.BoxId).ToListAsync(ct);
-        var totals=new[]{"agendada","confirmada","llego","atendida","cancelada","no_asistio"}.ToDictionary(s=>s,s=>apps.Count(x=>x.State==s));
+        var totals=Policies.States.ToDictionary(s=>s,s=>apps.Count(x=>x.State==s));
         return Results.Ok(new{ahora=DemoClock.Local(now),citas=await views.Appointments(apps,now,ct),totales=totals});
     }
     private static async Task<IResult> ListSlots(DateOnly fecha,string centroId,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)
@@ -73,6 +74,7 @@ public static partial class Endpoints
         if(actor is null||string.IsNullOrWhiteSpace(key)) return Error(http,400,"ACTOR_O_CLAVE_INVALIDOS","Se requiere actor demo e Idempotency-Key.");
         if(actor.Role!="secretaria") return Error(http,409,"ACTOR_NO_PERMITIDO","Solo la secretaria puede modificar citas.");
         if(string.IsNullOrWhiteSpace(request.Destino)||request.Version<1) return Error(http,400,"ENTRADA_INVALIDA","Destino y versión son obligatorios.");
+        if(!Policies.IsKnownState(request.Destino)) return Error(http,400,"ESTADO_INVALIDO","El estado de cita no existe.");
         var scope=$"transition:{id}:{actor.Id}";
         var hash=Hash(request);
         await using var tx=await db.Database.BeginTransactionAsync(ct);
@@ -123,6 +125,6 @@ public static partial class Endpoints
     internal static string Hash(object payload)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload,JsonOptions)));
     internal static IResult Replay(OperationReceipt receipt)=>Results.Text(receipt.ResultJson,"application/json",Encoding.UTF8,200);
     internal static IResult Error(HttpContext http,int status,string code,string detail)=>Results.Json(new{
-        type="about:blank",title=status==409?"Conflicto":status==404?"No encontrado":"Entrada inválida",
+        type="about:blank",title=status switch {409=>"Conflicto",404=>"No encontrado",415=>"Tipo de contenido no admitido",>=500=>"Error interno",_=>"Entrada inválida"},
         status,detail,codigo=code,correlationId=http.TraceIdentifier},statusCode:status,contentType:"application/problem+json");
 }

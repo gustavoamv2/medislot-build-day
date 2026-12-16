@@ -2,6 +2,8 @@ namespace MediSlot.Api.Domain;
 
 public static class Policies
 {
+    public static string[] States => ["agendada","confirmada","llego","atendida","cancelada","no_asistio"];
+    public static bool IsKnownState(string? state)=>state is not null&&States.Contains(state,StringComparer.Ordinal);
     public static string[] Actions(string state) => state switch
     {
         "agendada" => ["confirmada", "cancelada", "no_asistio"],

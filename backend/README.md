@@ -63,3 +63,12 @@ No usar estos flags en la instancia normal. Frontend: MEDISLOT_API_URL=http://12
 **Evidencia BE-04 ejecutada por Gustavo:** PASS compilación y arranque, Dashboard inicial, escenarios, recordatorio PAC-052, idempotencia, preparación CA3, cancelación tardía, restauración de escenario, KPI de recuperación (1/1, 100%, 0,5h, 2 ofertas), y reinicio de conjunto demo. Contrato no cambió.
 
 Usar `.\backend\start-demo.ps1` desde el worktree backend para arrancar la instancia aislada de integración frontend en puerto 5083. Consultar `backend/HANDOFF-FRONTEND.md` con la evidencia de pruebas y comportamiento de endpoints. Los E2E de navegador siguen pendientes.
+
+# BE-05: cuatro hallazgos de integración y regresiones
+
+- Parámetros faltantes, JSON inválido y binding de ASP.NET Core generan ProblemDetails con correlationId y sin traza.
+- Estado desconocido (filtro o transición) -> 400 ESTADO_INVALIDO; transición conocida prohibida -> 409.
+- Los escenarios devuelven /agenda con fecha, centro y cita, sin redirección.
+- Reporte añade citasPorEstado: seis estados y los conteos de la cohorte. Contrato 1.0.1; el frontend puede quitar consultas de agenda por día.
+
+Ejecutar `.\backend\verify-be05.ps1` (proyecto de prueba independiente, puerto 5084). Tras confirmar, ejecutar `.\backend\start-demo.ps1` para actualizar el servidor demo de integración, sin borrar su volumen. Pruebas todavía pendientes de ejecución desde PowerShell de Gustavo; no se ha modificado frontend ni main.
