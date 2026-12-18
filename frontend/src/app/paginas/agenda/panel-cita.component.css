@@ -1,15 +1,28 @@
-aside { padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-h2 { margin: 0; outline: none; }
-h3 { margin: 0 0 .25rem; font-size: 1rem; }
+aside {
+  overflow: hidden;
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra-alta);
+}
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.25rem; color: #fff; background: linear-gradient(120deg, var(--azul-profundo), var(--violeta));
+}
+header h2 { margin: 0; color: #fff; outline: none; }
+header button { min-height: 2.25rem; color: #fff; background: transparent; border-color: rgb(255 255 255 / .7); }
+header button:hover:not(:disabled) { background: rgb(255 255 255 / .15); }
+header :focus-visible { outline-color: #fff; }
+aside > :not(header) { margin-inline: 1.25rem; }
+aside > :last-child { margin-bottom: 1.25rem; }
+.estado-actual { margin-block: 1rem .5rem; }
+h3 { margin: 0 0 .25rem; font-size: .9375rem; }
 app-aviso-error { display: block; margin-bottom: 1rem; }
 
-dl { margin: 0 0 1rem; }
-dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .5rem; padding: .3rem 0; }
-dt { color: var(--texto-suave); }
+dl { margin-top: 0; margin-bottom: 1rem; }
+dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .5rem; padding: .375rem 0; border-bottom: 1px solid var(--linea); }
+dl > div:last-child { border-bottom: 0; }
+dt { font-size: .8125rem; font-weight: 600; color: var(--texto-suave); }
 dd { margin: 0; overflow-wrap: anywhere; }
 
-.riesgo { margin-bottom: 1rem; padding: .75rem; background: var(--prueba-fondo); color: var(--prueba); border-radius: var(--radio); }
+.riesgo { margin-bottom: 1rem; padding: .75rem .875rem; background: var(--prueba-fondo); color: var(--prueba); border-radius: var(--radio-chico); border-left: 4px solid #c58a00; }
 .riesgo p { margin: 0 0 .25rem; }
 .acciones { display: grid; gap: .5rem; }
 .acciones p { margin: 0; }

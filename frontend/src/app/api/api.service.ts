@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
-  Agenda, Candidatos, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, Oferta, Recordatorio, Reloj,
+  Agenda, Candidatos, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
   Reportes, RespuestaOferta, RespuestaOfertaResult, ResultadoRecordatorio, TransicionRequest, TransicionResponse,
   Usuario,
 } from './modelos';
@@ -41,6 +41,11 @@ export class ApiService {
     citaId: string, cuerpo: TransicionRequest, actorId: string, clave: string,
   ): Observable<TransicionResponse> {
     return this.enviar(`/api/citas/${encodeURIComponent(citaId)}/transiciones`, cuerpo, actorId, clave);
+  }
+
+  /** Propuesta del frontend, aún fuera del contrato: ver ListaEspera en modelos.ts. */
+  listaEspera(centroId: string): Observable<ListaEspera> {
+    return this.http.get<ListaEspera>('/api/lista-espera', { params: { centroId } });
   }
 
   cupos(fecha: string, centroId: string): Observable<Cupo[]> {

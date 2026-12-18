@@ -1,5 +1,5 @@
 :host { min-width: 0; }
-.detalle { padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+.detalle { padding: 1.5rem; background: var(--superficie); border: 1px solid var(--linea); border-top: 4px solid var(--violeta); border-radius: var(--radio); box-shadow: var(--sombra); }
 h2 { margin: 0; outline: none; }
 h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
 .origen { margin: 0 0 1rem; }

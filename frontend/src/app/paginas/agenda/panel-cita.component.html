@@ -4,7 +4,7 @@
     <button type="button" (click)="cerrar.emit()">Cerrar</button>
   </header>
 
-  <p><span class="estado" [class]="'estado-' + cita().estado">{{ etiquetaEstado(cita().estado) }}</span></p>
+  <p class="estado-actual"><span [class]="'estado estado-' + cita().estado">{{ etiquetaEstado(cita().estado) }}</span></p>
 
   <div role="status">
     @if (operacion(); as op) {

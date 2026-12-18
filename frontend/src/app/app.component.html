@@ -1,19 +1,24 @@
 <button type="button" class="saltar" (click)="contenido.focus()">Saltar al contenido</button>
 
-<div class="marco">
-  <header class="lateral">
-    <p class="marca">MediSlot</p>
-    <nav aria-label="Secciones">
-      @for (enlace of enlaces(); track enlace.ruta) {
-        <a [routerLink]="enlace.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">{{ enlace.texto }}</a>
-      }
-    </nav>
-    <p class="nota">Prototipo con datos ficticios. No usar con pacientes reales.</p>
-  </header>
+<header class="cabecera">
+  <a class="marca" routerLink="/agenda">
+    <svg class="isotipo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <rect width="32" height="32" rx="8" fill="#702787" />
+      <rect x="7" y="9" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2" />
+      <path d="M7 14h18M12 6.5v4M20 6.5v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M12.5 19.5l2.5 2.5 4.5-4.5" fill="none" stroke="#9fd0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span class="nombre">Medi<span>Slot</span></span>
+  </a>
+  <p class="modo-demo" data-testid="modo-demo">Demo · datos ficticios</p>
+  @if (conMocks) {
+    <p class="mocks">Sin servidor: datos de prueba locales</p>
+  }
 
-  <section class="franja" aria-label="Hora, centro y usuario">
+  <div class="contexto">
     @if (hora()) {
       <div class="reloj" data-testid="reloj">
+        <app-icono nombre="reloj" />
         <span class="hora">{{ hora() }}</span>
         <span class="detalle">
           <span class="dia">{{ fecha() }}</span>
@@ -24,30 +29,41 @@
         </span>
       </div>
     }
-    @if (conMocks) {
-      <p class="mocks">Datos de prueba: sin servidor</p>
-    }
     @if (sesion.fase() === 'lista') {
-      <div class="contexto">
-        <div>
-          <label for="centro">Centro</label>
-          <select id="centro" (change)="sesion.elegirCentro(valor($event))">
-            @for (centro of sesion.centros(); track centro.id) {
-              <option [value]="centro.id" [selected]="centro.id === sesion.centroId()">{{ centro.nombre }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label for="usuario">Usuario demo</label>
-          <select id="usuario" (change)="sesion.elegirUsuario(valor($event))">
-            @for (usuario of sesion.usuarios(); track usuario.id) {
-              <option [value]="usuario.id" [selected]="usuario.id === sesion.usuario()?.id">{{ usuario.nombre }}</option>
-            }
-          </select>
-        </div>
+      <div class="campo">
+        <label for="centro"><app-icono nombre="centro" /> Centro</label>
+        <select id="centro" (change)="sesion.elegirCentro(valor($event))">
+          @for (centro of sesion.centros(); track centro.id) {
+            <option [value]="centro.id" [selected]="centro.id === sesion.centroId()">{{ centro.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="usuario"><app-icono nombre="usuario" /> Usuario demo</label>
+        <select id="usuario" (change)="sesion.elegirUsuario(valor($event))">
+          @for (usuario of sesion.usuarios(); track usuario.id) {
+            <option [value]="usuario.id" [selected]="usuario.id === sesion.usuario()?.id">{{ usuario.nombre }}</option>
+          }
+        </select>
       </div>
     }
-  </section>
+  </div>
+</header>
+
+<div class="cuerpo">
+  <nav class="lateral" aria-label="Secciones">
+    <ul>
+      @for (enlace of enlaces(); track enlace.ruta) {
+        <li>
+          <a [routerLink]="enlace.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">
+            <app-icono [nombre]="enlace.icono" />
+            {{ enlace.texto }}
+          </a>
+        </li>
+      }
+    </ul>
+    <p class="nota">Prototipo independiente para un desafío. Datos ficticios: no usar con pacientes reales.</p>
+  </nav>
 
   <main #contenido tabindex="-1">
     @switch (sesion.fase()) {

@@ -4531,5 +4531,447 @@
    "version": 1,
    "cupoId": null
   }
+ ],
+ "listaEspera": [
+  {
+   "pacienteId": "PAC-048",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-11-16",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-038",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-11-26",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-053",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-11-22",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-036",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-09-11",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-043",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-10-18",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-051",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-10-11",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   }
+  },
+  {
+   "pacienteId": "PAC-070",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-10-15",
+   "centroId": "CEN-02",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-057",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-09-27",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-016",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-12-05",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   }
+  },
+  {
+   "pacienteId": "PAC-063",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-10-30",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   }
+  },
+  {
+   "pacienteId": "PAC-056",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-10-01",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-010",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-10-14",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   }
+  },
+  {
+   "pacienteId": "PAC-061",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-11-30",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-065",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-24",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   }
+  },
+  {
+   "pacienteId": "PAC-068",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-03",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   }
+  },
+  {
+   "pacienteId": "PAC-007",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-10-12",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-011",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-12-03",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   }
+  },
+  {
+   "pacienteId": "PAC-013",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-10-11",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-060",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-11-24",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-032",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-11-10",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   }
+  },
+  {
+   "pacienteId": "PAC-042",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-22",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-009",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-09-11",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   }
+  },
+  {
+   "pacienteId": "PAC-018",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-03",
+   "centroId": "CEN-02",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   }
+  },
+  {
+   "pacienteId": "PAC-001",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-09-26",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "30",
+    "valor": "Medicina Interna",
+    "alias": "Medicina interna"
+   }
+  },
+  {
+   "pacienteId": "PAC-021",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-11-07",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   }
+  },
+  {
+   "pacienteId": "PAC-069",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-09-07",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   }
+  },
+  {
+   "pacienteId": "PAC-026",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-10-13",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-014",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-12-01",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-002",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-12-04",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-055",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-11",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   }
+  },
+  {
+   "pacienteId": "PAC-031",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-20",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-017",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-30",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-037",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-10-22",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "53",
+    "valor": "Traumatología y Ortopedia",
+    "alias": "Traumatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-003",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-12-07",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   }
+  },
+  {
+   "pacienteId": "PAC-022",
+   "prioridad": "Alta",
+   "fechaIngreso": "2026-11-28",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-067",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-28",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "3",
+    "valor": "Cardiología",
+    "alias": "Cardiología"
+   }
+  },
+  {
+   "pacienteId": "PAC-028",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-10-23",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "48",
+    "valor": "Psiquiatría Adulto",
+    "alias": "Salud mental"
+   }
+  },
+  {
+   "pacienteId": "PAC-040",
+   "prioridad": "Baja",
+   "fechaIngreso": "2026-11-29",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   }
+  },
+  {
+   "pacienteId": "PAC-020",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-09-14",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "18",
+    "valor": "Gastroenterología Adulto",
+    "alias": "Gastroenterología"
+   }
+  },
+  {
+   "pacienteId": "PAC-033",
+   "prioridad": "Media",
+   "fechaIngreso": "2026-11-01",
+   "centroId": "CEN-01",
+   "especialidad": {
+    "codigo": "12",
+    "valor": "Dermatología",
+    "alias": "Dermatología"
+   }
+  }
  ]
 }

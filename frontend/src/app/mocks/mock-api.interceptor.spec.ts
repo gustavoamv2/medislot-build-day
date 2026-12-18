@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } fr
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import type { Agenda, Cita, Cupo, Oferta, Reportes, TransicionResponse } from '../api/modelos';
+import type { Agenda, Cita, Cupo, ListaEspera, Oferta, Reportes, TransicionResponse } from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
 
 describe('mockApiInterceptor', () => {
@@ -142,6 +142,28 @@ describe('mockApiInterceptor', () => {
       const e = await fallo(peticion);
       expect([e.status, e.error.codigo]).toEqual([status, codigo]);
     }
+  });
+
+  describe('lista de espera (propuesta, solo desarrollo)', () => {
+    const lista = (centroId: string) =>
+      firstValueFrom(http.get<ListaEspera>('/api/lista-espera', { params: { centroId } }));
+
+    it('entrega a los 38 pacientes de CEN-01 en el orden de lista_espera.csv', async () => {
+      const r = await lista('CEN-01');
+      expect(r.centroId).toBe('CEN-01');
+      expect(r.pacientes.length).toBe(38);
+      expect(r.pacientes[0]).toEqual({
+        pacienteId: 'PAC-048', prioridad: 'Baja', fechaIngreso: '2026-11-16', centroId: 'CEN-01',
+        especialidad: { codigo: '53', valor: jasmine.any(String), alias: 'Traumatología' },
+      });
+      expect(r.pacientes.map((p) => p.pacienteId).slice(1, 3)).toEqual(['PAC-038', 'PAC-053']);
+    });
+
+    it('no mezcla centros y exige el centro', async () => {
+      expect((await lista('CEN-02')).pacientes.length).toBe(2);
+      const e = await fallo(firstValueFrom(http.get('/api/lista-espera')));
+      expect(e.status).toBe(400);
+    });
   });
 
   describe('reporte', () => {

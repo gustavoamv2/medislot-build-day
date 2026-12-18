@@ -111,6 +111,19 @@ const citas = agenda.map((c) => {
   };
 });
 
+// Orden de la fuente: el frontend no ordena ni prioriza la lista de espera.
+const listaEspera = leerCsv('lista_espera.csv').map((p) => {
+  const valor = valorEspecialidad.get(p.especialidad_codigo);
+  if (!valor) throw new Error(`Especialidad ${p.especialidad_codigo} sin código N231`);
+  return {
+    pacienteId: p.paciente_id,
+    prioridad: p.prioridad,
+    fechaIngreso: p.fecha_ingreso,
+    centroId: p.centro_id,
+    especialidad: { codigo: p.especialidad_codigo, valor, alias: p.especialidad },
+  };
+});
+
 const porId = (a, b) => a.id.localeCompare(b.id);
 const fixtures = {
   reloj: { ahora: AHORA, zona: 'America/Santiago', modoDemo: true },
@@ -134,6 +147,7 @@ const fixtures = {
     tiposIdentificador: catalogo('tipo_identificador_v1.0.0.csv'),
   },
   citas,
+  listaEspera,
 };
 
 writeFileSync(salida, JSON.stringify(fixtures, null, 1) + '\n');

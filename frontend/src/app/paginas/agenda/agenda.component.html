@@ -58,7 +58,7 @@
       @if (lista.length > 0) {
         <dl class="totales">
           @for (t of totales(); track t.codigo) {
-            <div [attr.data-estado]="t.codigo"><dt>{{ t.etiqueta }}</dt><dd>{{ t.total }}</dd></div>
+            <div [attr.data-estado]="t.codigo" [class]="'total total-' + t.codigo"><dt>{{ t.etiqueta }}</dt><dd>{{ t.total }}</dd></div>
           }
         </dl>
         <div class="desplazable">
@@ -84,12 +84,12 @@
                     <td>
                       @for (c of col.celdas[i]; track c.id) {
                         <button
-                          type="button" class="cita" [class]="'estado-' + c.estado" [attr.data-cita]="c.id"
+                          type="button" [class]="'cita cita-' + c.estado" [attr.data-cita]="c.id"
                           [attr.aria-pressed]="seleccion()?.id === c.id" (click)="elegir(c)"
                         >
                           <span class="paciente">{{ c.pacienteId }}</span>
-                          <span>{{ etiquetaEstado(c.estado) }}</span>
-                          @if (c.riesgoInasistencia.riesgo) { <span class="marca-riesgo">Riesgo</span> }
+                          <span [class]="'estado estado-' + c.estado">{{ etiquetaEstado(c.estado) }}</span>
+                          @if (c.riesgoInasistencia.riesgo) { <span class="insignia insignia-riesgo">Riesgo</span> }
                         </button>
                       }
                     </td>

@@ -20,7 +20,7 @@ export interface DatosConfirmar {
     </div>
   `,
   styles: `
-    :host { display: block; padding: 1.5rem; background: var(--superficie); border-radius: 10px; box-shadow: 0 12px 40px rgb(23 50 59 / .3); }
+    :host { display: block; padding: 1.5rem; background: var(--superficie); border-top: 4px solid var(--violeta); border-radius: 10px; box-shadow: var(--sombra-alta); }
     p { margin: 0 0 1.25rem; }
     .botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
   `,

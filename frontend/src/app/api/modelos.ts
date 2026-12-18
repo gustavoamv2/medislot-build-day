@@ -26,3 +26,19 @@ export type TransicionResponse = Esquemas['TransicionResponse'];
 export type Usuario = Esquemas['Usuario'];
 
 export type FiltrosAgenda = operations['obtenerAgenda']['parameters']['query'];
+
+/**
+ * Lista de espera de un centro. PROPUESTA del frontend: no está en el contrato v1.0.1
+ * ni en el handoff v1.1. Hasta que Codex la publique solo existe en los mocks de desarrollo.
+ */
+export interface PacienteEnEspera {
+  pacienteId: string;
+  prioridad: 'Alta' | 'Media' | 'Baja';
+  fechaIngreso: string;
+  centroId: string;
+  especialidad: Especialidad;
+}
+export interface ListaEspera {
+  centroId: string;
+  pacientes: PacienteEnEspera[];
+}

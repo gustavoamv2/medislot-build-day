@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { detalleCupo, expect, liberarYAbrirCupo, panelCita, prepararCaso, test } from './apoyo';
 
-const PAGINAS = ['/agenda', '/cupos', '/panel', '/recordatorios', '/demo'];
+const PAGINAS = ['/agenda', '/espera', '/cupos', '/panel', '/recordatorios', '/demo'];
 
 async function sinFaltas(page: Page, donde: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page })

@@ -66,13 +66,23 @@ describe('AppComponent', () => {
     ir('/');
     const enlaces = Array.from(raiz.querySelectorAll<HTMLAnchorElement>('nav a'));
     expect(enlaces.map((a) => a.textContent?.trim())).toEqual([
-      'Agenda', 'Cupos liberados', 'Panel de jefatura', 'Recordatorios', 'Escenarios demo',
+      'Agenda', 'Lista de espera', 'Cupos liberados', 'Recordatorios', 'Panel de jefatura', 'Escenarios demo',
     ]);
     for (const enlace of enlaces) {
       enlace.click();
       estabilizar();
       expect(raiz.querySelector('main h1')?.textContent?.trim()).toBe(enlace.textContent!.trim());
     }
+    discardPeriodicTasks();
+  }));
+
+  it('identifica la marca propia y el modo demo con datos ficticios', fakeAsync(() => {
+    montar(true);
+    ir('/');
+    const cabecera = raiz.querySelector('header.cabecera')!;
+    expect(cabecera.textContent).toContain('MediSlot');
+    expect(cabecera.querySelector('[data-testid=modo-demo]')?.textContent?.trim()).toBe('Demo · datos ficticios');
+    expect(raiz.querySelector('img')).toBeNull();
     discardPeriodicTasks();
   }));
 

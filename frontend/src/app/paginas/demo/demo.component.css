@@ -1,4 +1,4 @@
-.aviso-demo { padding: .75rem 1rem; color: var(--prueba); background: var(--prueba-fondo); border-radius: var(--radio); }
+.aviso-demo { padding: .75rem 1rem; color: var(--prueba); background: var(--prueba-fondo); border-radius: var(--radio); border-left: 4px solid #c58a00; }
 .resultado { max-width: 65ch; }
 .resultado p { margin: 0; }
 .resultado button { margin-top: .75rem; }

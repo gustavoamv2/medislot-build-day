@@ -1,5 +1,6 @@
 app-aviso-error { display: block; margin-bottom: 1rem; }
-.lista { margin: 0; padding: 0; list-style: none; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+.lista { margin: 0; padding: 0; list-style: none; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra); }
+.hora { color: var(--azul-profundo); }
 li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: .5rem 1rem; align-items: start; padding: 1rem 1.25rem; border-bottom: 1px solid var(--linea); }
 li:last-child { border-bottom: 0; }
 p { margin: 0; }

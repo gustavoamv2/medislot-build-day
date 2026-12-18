@@ -6,19 +6,21 @@ import { filter, skip } from 'rxjs';
 import { environment } from '../environments/environment';
 import { AvisoErrorComponent } from './core/aviso-error.component';
 import { fechaLarga, horaEnZona } from './core/fechas';
+import { IconoComponent, type NombreIcono } from './core/icono.component';
 import { SesionService } from './core/sesion.service';
 
-const ENLACES = [
-  { ruta: '/agenda', texto: 'Agenda', soloDemo: false },
-  { ruta: '/cupos', texto: 'Cupos liberados', soloDemo: false },
-  { ruta: '/panel', texto: 'Panel de jefatura', soloDemo: false },
-  { ruta: '/recordatorios', texto: 'Recordatorios', soloDemo: false },
-  { ruta: '/demo', texto: 'Escenarios demo', soloDemo: true },
+const ENLACES: { ruta: string; texto: string; icono: NombreIcono; soloDemo: boolean }[] = [
+  { ruta: '/agenda', texto: 'Agenda', icono: 'agenda', soloDemo: false },
+  { ruta: '/espera', texto: 'Lista de espera', icono: 'espera', soloDemo: false },
+  { ruta: '/cupos', texto: 'Cupos liberados', icono: 'cupo', soloDemo: false },
+  { ruta: '/recordatorios', texto: 'Recordatorios', icono: 'recordatorio', soloDemo: false },
+  { ruta: '/panel', texto: 'Panel de jefatura', icono: 'indicadores', soloDemo: false },
+  { ruta: '/demo', texto: 'Escenarios demo', icono: 'demo', soloDemo: true },
 ];
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AvisoErrorComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AvisoErrorComponent, IconoComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })

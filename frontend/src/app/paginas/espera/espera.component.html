@@ -1,0 +1,76 @@
+<div class="encabezado">
+  <div>
+    <h1>Lista de espera</h1>
+    <p class="fecha">Pacientes que esperan un cupo en el centro activo</p>
+  </div>
+</div>
+
+<p class="nota-orden">
+  Cuando se libera un cupo, el servidor calcula a quién ofrecerlo: primero la prioridad clínica y luego la
+  antigüedad en la lista. El riesgo de inasistencia no cambia este orden. Aquí la lista se muestra tal como
+  la entrega el servidor.
+</p>
+
+@let datos = lista.value();
+<div role="status">
+  @if (lista.isLoading() && !datos) { <p>Cargando lista de espera…</p> }
+  @if (sinPublicar()) {
+    <p class="nota-demo">
+      El servidor todavía no publica la lista de espera (GET /api/lista-espera). Esta vista queda lista para
+      conectarse; no se muestran datos de reemplazo.
+    </p>
+  }
+</div>
+
+@if (error(); as e) {
+  <app-aviso-error [error]="e" (reintentar)="lista.reload()" />
+} @else if (datos) {
+  @if (datos.pacientes.length) {
+    <ul class="resumen" aria-label="Pacientes en espera por especialidad">
+      @for (r of resumen(); track r.codigo) {
+        <li [attr.data-especialidad]="r.codigo">
+          <span class="total">{{ r.total }}</span>
+          <span>{{ r.nombre }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="filtros">
+      <label for="filtro-espera">Especialidad</label>
+      <select id="filtro-espera" (change)="elegir($event)">
+        <option value="" [selected]="!especialidad()">Todas ({{ datos.pacientes.length }})</option>
+        @for (r of resumen(); track r.codigo) {
+          <option [value]="r.codigo" [selected]="especialidad() === r.codigo">{{ r.nombre }} ({{ r.total }})</option>
+        }
+      </select>
+    </div>
+
+    <div class="desplazable">
+      <table class="tabla">
+        <caption class="solo-lectores">Pacientes en espera, en el orden que entrega el servidor</caption>
+        <thead>
+          <tr>
+            <th scope="col">Paciente</th>
+            <th scope="col">Especialidad</th>
+            <th scope="col">Prioridad</th>
+            <th scope="col">Ingreso</th>
+            <th scope="col" class="numero">En espera</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of pacientes(); track p.pacienteId + p.especialidad.codigo) {
+            <tr>
+              <th scope="row">{{ p.pacienteId }}</th>
+              <td>{{ p.especialidad.valor }}</td>
+              <td><span [class]="'insignia insignia-' + p.prioridad.toLowerCase()">{{ p.prioridad }}</span></td>
+              <td class="tabular">{{ fechaCorta(p.fechaIngreso) }}</td>
+              <td class="numero">{{ espera(p) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>No hay pacientes en espera en este centro.</p>
+  }
+}

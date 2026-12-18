@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpResponse, type HttpInterceptorFn, type HttpReque
 import { delay, of, switchMap, throwError, timer } from 'rxjs';
 import type {
   Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
-  TransicionResponse, Usuario,
+  TransicionResponse, Usuario, PacienteEnEspera,
 } from '../api/modelos';
 import datos from './fixtures.json';
 
@@ -17,6 +17,7 @@ const fixtures = datos as unknown as {
   usuarios: Usuario[];
   catalogos: Catalogos;
   citas: Cita[];
+  listaEspera: PacienteEnEspera[];
 };
 
 const LATENCIA_MS = 120;
@@ -241,6 +242,10 @@ function resolver(req: HttpRequest<unknown>): unknown {
       return listarCupos(req);
     case 'GET /api/reportes/cupos':
       return reporte(req);
+    case 'GET /api/lista-espera': {
+      const [centroId] = requerir(req, 'centroId');
+      return { centroId, pacientes: fixtures.listaEspera.filter((p) => p.centroId === centroId) };
+    }
     case 'GET /api/ofertas':
       return historialOfertas(req);
     default:
