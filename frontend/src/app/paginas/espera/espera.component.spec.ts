@@ -4,7 +4,7 @@ import { EsperaComponent } from './espera.component';
 
 const paciente = (id: string, cambios: Partial<PacienteEnEspera> = {}): PacienteEnEspera => ({
   pacienteId: id, prioridad: 'Baja', fechaIngreso: '2026-11-16', centroId: 'CEN-01',
-  especialidad: { codigo: '53', valor: 'Traumatología', alias: 'Traumatología' }, ...cambios,
+  especialidad: { codigo: '53', valor: 'Traumatología', alias: 'Traumatología' }, paciente: null, ...cambios,
 });
 const cardio = { codigo: '3', valor: 'Cardiología', alias: 'Cardiología' };
 
@@ -25,10 +25,25 @@ describe('EsperaComponent', () => {
     for (const t of ['PAC-048', 'Traumatología', 'Baja', '16-11-2026', '31 días']) expect(texto).toContain(t);
   });
 
+  it('con identidad del contrato v1.1 muestra el nombre ficticio y enlaza los datos del paciente', async () => {
+    p = await montarPagina(EsperaComponent);
+    await responder([paciente('PAC-048', {
+      paciente: {
+        pacienteId: 'PAC-048', nombres: 'Tomás', apellidoPaterno: 'Rojas', apellidoMaterno: 'Vera',
+        nombreCompleto: 'Tomás Rojas Vera', edad: 62,
+      },
+    }), paciente('PAC-049')]);
+    const [conNombre, sinNombre] = filas();
+    expect(conNombre.querySelector('th')!.textContent).toContain('Tomás Rojas Vera');
+    expect(conNombre.querySelector('th a')?.getAttribute('href')).toBe('/pacientes/PAC-048');
+    expect(sinNombre.querySelector('th')!.textContent!.trim()).toBe('PAC-049');
+  });
+
   it('respeta el orden del servidor: el frontend no prioriza', async () => {
     p = await montarPagina(EsperaComponent);
     await responder([paciente('PAC-001'), paciente('PAC-002', { prioridad: 'Alta' })]);
     expect(filas().map((f) => f.querySelector('th')!.textContent!.trim())).toEqual(['PAC-001', 'PAC-002']);
+    expect(filas()[0].querySelector('th a')).toBeNull();
     expect(p.raiz.textContent).toContain('El riesgo de inasistencia no cambia este orden');
   });
 

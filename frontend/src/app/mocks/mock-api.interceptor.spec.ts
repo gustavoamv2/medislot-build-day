@@ -163,6 +163,7 @@ describe('mockApiInterceptor', () => {
       expect(r.pacientes[0]).toEqual({
         pacienteId: 'PAC-048', prioridad: 'Baja', fechaIngreso: '2026-11-16', centroId: 'CEN-01',
         especialidad: { codigo: '53', valor: jasmine.any(String), alias: 'Traumatología' },
+        paciente: jasmine.objectContaining({ pacienteId: 'PAC-048', nombreCompleto: jasmine.any(String) }),
       });
       expect(r.pacientes.map((p) => p.pacienteId).slice(1, 3)).toEqual(['PAC-038', 'PAC-053']);
     });

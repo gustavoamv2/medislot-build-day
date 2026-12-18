@@ -302,6 +302,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Inicia sesión y emite cookie HTTP-only. No retorna token en JSON. */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Obtiene usuario autenticado y permisos. */
+        get: operations["obtenerSesion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Invalida sesión de servidor y elimina cookie. */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lista-espera": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lista activa ordenada por prioridad clínica, antigüedad e ID; centro obligatorio. Identidad mínima solo en modo clínico. */
+        get: operations["obtenerListaEspera"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/medicos/me/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Agenda exclusiva del profesional de sesión; nunca permite solicitar otro profesional. */
+        get: operations["obtenerMiAgendaMedica"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pacientes/{id}/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Perfil administrativo; secretaría en su centro o médico con relación asistencial. */
+        get: operations["obtenerPacienteResumen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pacientes/{id}/asistencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Historial original de asistencia separado de datos clínicos simulados. */
+        get: operations["obtenerPacienteAsistencias"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pacientes/{id}/ficha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Solo médico con relación asistencial; acceso auditado; datos ficticios; solo lectura. */
+        get: operations["obtenerFichaClinicaDemo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -335,6 +471,7 @@ export interface components {
             id: string;
             centroId: string;
             especialidadCodigo: string;
+            nombreCompleto?: string;
         };
         Box: {
             id: string;
@@ -363,6 +500,9 @@ export interface components {
             accionesPermitidas: components["schemas"]["EstadoCita"][];
             version: number;
             cupoId: string | null;
+            paciente?: components["schemas"]["PacienteIdentidad"];
+            profesional?: components["schemas"]["ProfesionalIdentidad"];
+            origen?: components["schemas"]["OrigenCita"];
         };
         Oferta: {
             id: string;
@@ -374,6 +514,7 @@ export interface components {
             respuesta: components["schemas"]["RespuestaOferta"] | null;
             respondidaEn: string | null;
             actorRespuestaId: string | null;
+            paciente?: components["schemas"]["PacienteIdentidad"];
         };
         Cupo: {
             id: string;
@@ -400,6 +541,7 @@ export interface components {
             fechaIngreso: string;
             centroId: string;
             motivo: string;
+            paciente?: components["schemas"]["PacienteIdentidad"];
         };
         Excluido: {
             pacienteId: string;
@@ -533,6 +675,130 @@ export interface components {
             codigo: string;
             correlationId: string;
         };
+        PacienteIdentidad: {
+            pacienteId: string;
+            nombres: string | null;
+            apellidoPaterno: string | null;
+            apellidoMaterno: string | null;
+            nombreCompleto: string | null;
+            edad: number | null;
+        };
+        ProfesionalIdentidad: {
+            profesionalId: string;
+            nombreCompleto: string | null;
+        };
+        ActorIdentidad: {
+            usuarioId: string;
+            nombreCompleto: string;
+        };
+        OrigenCita: {
+            /** @enum {string} */
+            tipo: "importada" | "recuperada";
+            creadaEn: string | null;
+            creadaPor: components["schemas"]["ActorIdentidad"] | null;
+        };
+        /** @enum {string} */
+        RolClinico: "secretaria" | "medico" | "jefatura";
+        CentroSesion: {
+            id: string;
+            nombre: string;
+        };
+        SesionUsuario: {
+            usuarioId: string;
+            nombreCompleto: string;
+            rol: components["schemas"]["RolClinico"];
+            centros: components["schemas"]["CentroSesion"][];
+            profesionalId: string | null;
+            permisos: string[];
+        };
+        LoginRequest: {
+            usuario: string;
+            /** Format: password */
+            contrasena: string;
+        };
+        PacienteEnEspera: {
+            pacienteId: string;
+            /** @enum {string} */
+            prioridad: "Alta" | "Media" | "Baja";
+            /** Format: date */
+            fechaIngreso: string;
+            centroId: string;
+            especialidad: components["schemas"]["Especialidad"];
+            paciente: components["schemas"]["PacienteIdentidad"] | null;
+        };
+        ListaEspera: {
+            centroId: string;
+            pacientes: components["schemas"]["PacienteEnEspera"][];
+        };
+        ContactoPaciente: {
+            telefono: string | null;
+            correo: string | null;
+            preferencia: string | null;
+        };
+        PacienteResumen: {
+            pacienteId: string;
+            nombres: string | null;
+            apellidoPaterno: string | null;
+            apellidoMaterno: string | null;
+            nombreCompleto: string | null;
+            edad: number | null;
+            fechaNacimiento: string | null;
+            identificadorFicha: string;
+            tipoIdentificadorCodigo: string | null;
+            contacto: components["schemas"]["ContactoPaciente"] | null;
+            comuna: string | null;
+            prevision: string | null;
+            /** @constant */
+            datosFicticios: true;
+        };
+        AsistenciaOriginal: {
+            /** Format: date */
+            fecha: string;
+            /** @enum {string} */
+            estado: "asistio" | "no_asistio" | "cancelada";
+            /** @constant */
+            fuente: "original";
+        };
+        HistorialAsistencia: {
+            pacienteId: string;
+            asistencias: components["schemas"]["AsistenciaOriginal"][];
+        };
+        ObservacionClinica: {
+            descripcion: string;
+            fecha: string | null;
+            /** @constant */
+            fuente: "simulada";
+        };
+        AtencionClinica: {
+            id: string;
+            /** Format: date */
+            fecha: string;
+            profesionalNombre: string | null;
+            especialidad: string | null;
+            resumen: string | null;
+            /** @constant */
+            fuente: "simulada";
+        };
+        ResultadoClinico: {
+            nombre: string;
+            valor: string | null;
+            unidad: string | null;
+            /** Format: date */
+            fecha: string;
+            /** @constant */
+            fuente: "simulada";
+        };
+        FichaClinicaDemo: {
+            paciente: components["schemas"]["PacienteIdentidad"];
+            /** @constant */
+            datosFicticios: true;
+            resumen: string | null;
+            antecedentes: components["schemas"]["ObservacionClinica"][];
+            alergias: components["schemas"]["ObservacionClinica"][];
+            medicamentosRegistrados: components["schemas"]["ObservacionClinica"][];
+            atenciones: components["schemas"]["AtencionClinica"][];
+            resultados: components["schemas"]["ResultadoClinico"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -562,6 +828,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -616,6 +900,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Recurso no encontrado */
             404: {
                 headers: {
@@ -656,6 +958,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -717,6 +1037,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Recurso no encontrado */
             404: {
                 headers: {
@@ -741,10 +1079,12 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Actor simulado, no autenticación. */
-                "X-Usuario-Id": string;
+                /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
+                "X-Usuario-Id"?: string;
                 /** @description Una clave por acción; reintento conserva la misma clave y el mismo body. */
                 "Idempotency-Key": string;
+                /** @description Obligatorio en modo clínico; no requerido en modo legacy. */
+                "X-MediSlot-CSRF"?: "1";
             };
             path: {
                 id: string;
@@ -768,6 +1108,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -825,6 +1183,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Recurso no encontrado */
             404: {
                 headers: {
@@ -867,6 +1243,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -923,6 +1317,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Recurso no encontrado */
             404: {
                 headers: {
@@ -947,10 +1359,12 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Actor simulado, no autenticación. */
-                "X-Usuario-Id": string;
+                /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
+                "X-Usuario-Id"?: string;
                 /** @description Una clave por acción; reintento conserva la misma clave y el mismo body. */
                 "Idempotency-Key": string;
+                /** @description Obligatorio en modo clínico; no requerido en modo legacy. */
+                "X-MediSlot-CSRF"?: "1";
             };
             path: {
                 id: string;
@@ -974,6 +1388,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1005,10 +1437,12 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Actor simulado, no autenticación. */
-                "X-Usuario-Id": string;
+                /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
+                "X-Usuario-Id"?: string;
                 /** @description Una clave por acción; reintento conserva la misma clave y el mismo body. */
                 "Idempotency-Key": string;
+                /** @description Obligatorio en modo clínico; no requerido en modo legacy. */
+                "X-MediSlot-CSRF"?: "1";
             };
             path: {
                 id: string;
@@ -1032,6 +1466,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1083,6 +1535,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1142,6 +1612,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Recurso no encontrado */
             404: {
                 headers: {
@@ -1192,6 +1680,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Recurso no encontrado */
             404: {
                 headers: {
@@ -1216,10 +1722,12 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Actor simulado, no autenticación. */
-                "X-Usuario-Id": string;
+                /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
+                "X-Usuario-Id"?: string;
                 /** @description Una clave por acción; reintento conserva la misma clave y el mismo body. */
                 "Idempotency-Key": string;
+                /** @description Obligatorio en modo clínico; no requerido en modo legacy. */
+                "X-MediSlot-CSRF"?: "1";
             };
             path: {
                 citaId: string;
@@ -1243,6 +1751,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1297,6 +1823,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             /** @description Recurso no encontrado */
             404: {
                 headers: {
@@ -1321,10 +1865,12 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Actor simulado, no autenticación. */
-                "X-Usuario-Id": string;
+                /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
+                "X-Usuario-Id"?: string;
                 /** @description Una clave por acción; reintento conserva la misma clave y el mismo body. */
                 "Idempotency-Key": string;
+                /** @description Obligatorio en modo clínico; no requerido en modo legacy. */
+                "X-MediSlot-CSRF"?: "1";
             };
             path: {
                 id: string;
@@ -1344,6 +1890,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1375,10 +1939,12 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Actor simulado, no autenticación. */
-                "X-Usuario-Id": string;
+                /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
+                "X-Usuario-Id"?: string;
                 /** @description Una clave por acción; reintento conserva la misma clave y el mismo body. */
                 "Idempotency-Key": string;
+                /** @description Obligatorio en modo clínico; no requerido en modo legacy. */
+                "X-MediSlot-CSRF"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -1396,6 +1962,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1427,10 +2011,12 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Actor simulado, no autenticación. */
-                "X-Usuario-Id": string;
+                /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
+                "X-Usuario-Id"?: string;
                 /** @description Una clave por acción; reintento conserva la misma clave y el mismo body. */
                 "Idempotency-Key": string;
+                /** @description Obligatorio en modo clínico; no requerido en modo legacy. */
+                "X-MediSlot-CSRF"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -1452,6 +2038,24 @@ export interface operations {
             };
             /** @description Entrada inválida */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1520,6 +2124,486 @@ export interface operations {
             };
             /** @description Conflicto de negocio, estado, versión o idempotencia */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-MediSlot-CSRF": "1";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Operación exitosa */
+            200: {
+                headers: {
+                    /** @description Cookie de sesión HTTP-only */
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionUsuario"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Demasiados intentos de acceso */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerSesion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación exitosa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionUsuario"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-MediSlot-CSRF": "1";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sesión cerrada sin cuerpo */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerListaEspera: {
+        parameters: {
+            query: {
+                centroId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación exitosa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListaEspera"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerMiAgendaMedica: {
+        parameters: {
+            query: {
+                fecha: string;
+                centroId: string;
+                profesionalId?: string;
+                boxId?: string;
+                especialidadCodigo?: string;
+                estado?: components["schemas"]["EstadoCita"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación exitosa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Agenda"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerPacienteResumen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación exitosa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PacienteResumen"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerPacienteAsistencias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación exitosa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistorialAsistencia"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerFichaClinicaDemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operación exitosa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaClinicaDemo"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida o credenciales inválidas */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Acceso denegado o protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado o modo clínico deshabilitado */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

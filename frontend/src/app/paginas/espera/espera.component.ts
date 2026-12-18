@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../api/api.service';
 import { describirError } from '../../api/errores';
 import type { PacienteEnEspera } from '../../api/modelos';
@@ -12,7 +13,7 @@ const DIA_MS = 86_400_000;
 
 @Component({
   selector: 'app-espera',
-  imports: [AvisoErrorComponent],
+  imports: [RouterLink, AvisoErrorComponent],
   templateUrl: './espera.component.html',
   styleUrl: './espera.component.css',
 })

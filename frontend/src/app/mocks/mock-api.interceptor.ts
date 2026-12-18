@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpResponse, type HttpInterceptorFn, type HttpReque
 import { delay, of, switchMap, throwError, timer } from 'rxjs';
 import type {
   Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
-  TransicionResponse, Usuario, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
+  TransicionResponse, Usuario, ListaEspera, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
 } from '../api/modelos';
 import * as clinica from './clinica-simulada';
 import datos from './fixtures.json';
@@ -18,7 +18,7 @@ const fixtures = datos as unknown as {
   usuarios: Usuario[];
   catalogos: Catalogos;
   citas: Cita[];
-  listaEspera: PacienteEnEspera[];
+  listaEspera: Omit<PacienteEnEspera, 'paciente'>[];
   historial: { pacienteId: string; fecha: string; estado: string }[];
 };
 
@@ -301,7 +301,9 @@ function resolver(req: HttpRequest<unknown>): unknown {
       return reporte(req);
     case 'GET /api/lista-espera': {
       const [centroId] = requerir(req, 'centroId');
-      return { centroId, pacientes: fixtures.listaEspera.filter((p) => p.centroId === centroId) };
+      const pacientes = fixtures.listaEspera.filter((p) => p.centroId === centroId)
+        .map((p) => ({ ...p, paciente: sesionActiva ? clinica.identidad(p.pacienteId) : null }));
+      return { centroId, pacientes } satisfies ListaEspera;
     }
     case 'GET /api/ofertas':
       return historialOfertas(req);

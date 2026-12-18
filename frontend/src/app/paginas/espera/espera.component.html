@@ -60,7 +60,14 @@
         <tbody>
           @for (p of pacientes(); track p.pacienteId + p.especialidad.codigo) {
             <tr>
-              <th scope="row">{{ p.pacienteId }}</th>
+              <th scope="row">
+                @if (p.paciente?.nombreCompleto; as nombre) {
+                  <a [routerLink]="['/pacientes', p.pacienteId]">{{ nombre }}</a>
+                  <span class="codigo">{{ p.pacienteId }}</span>
+                } @else {
+                  {{ p.pacienteId }}
+                }
+              </th>
               <td>{{ p.especialidad.valor }}</td>
               <td><span [class]="'insignia insignia-' + p.prioridad.toLowerCase()">{{ p.prioridad }}</span></td>
               <td class="tabular">{{ fechaCorta(p.fechaIngreso) }}</td>

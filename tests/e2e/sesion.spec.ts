@@ -109,8 +109,9 @@ test.describe('modo clínico', () => {
     await ingresar(page, 'secretaria.demo', CONTRASENA!);
     await expect(page).toHaveURL(/\/agenda$/);
     await context.clearCookies();
-    await page.getByRole('link', { name: 'Cupos liberados' }).click();
-    await expect(page).toHaveURL(/\/login\?volver=%2Fcupos$/);
+    // La agenda se actualiza sola: esa consulta puede recibir el 401 antes que el clic. Cualquiera de las dos sirve.
+    await page.getByRole('link', { name: 'Cupos liberados' }).click({ timeout: 5_000 }).catch(() => undefined);
+    await expect(page).toHaveURL(/\/login\?volver=%2F(cupos|agenda)$/);
     await expect(page.getByRole('status')).toHaveText('Tu sesión terminó. Vuelve a ingresar.');
   });
 });

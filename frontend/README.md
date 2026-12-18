@@ -35,9 +35,9 @@ El riesgo, las acciones permitidas y la regla de 60 minutos están imitados solo
 
 `esquema.ts` y `fixtures.json` son archivos generados: no se editan a mano.
 
-### Lista de espera (propuesta, fuera del contrato)
+### Lista de espera
 
-`GET /api/lista-espera?centroId=` no existe en el contrato v1.0.1 ni en el handoff v1.1. El frontend lo propone con el tipo `ListaEspera` de `api/modelos.ts` y solo el mock lo responde, con `data/lista_espera.csv` en el orden de la fuente. Contra el API real la sección recibe 404 y lo informa sin mostrar datos de reemplazo. La pantalla nunca reordena: la prioridad la calcula el servidor.
+`GET /api/lista-espera?centroId=` es parte del contrato v1.1. Con sesión clínica cada entrada trae la identidad ficticia del paciente y la tabla enlaza a sus datos; el mock la responde desde `data/lista_espera.csv` en el orden de la fuente. Si un servidor anterior responde 404, la sección lo informa sin mostrar datos de reemplazo. La pantalla nunca reordena: la prioridad la calcula el servidor.
 
 ## Sistema visual (Clinical Demo v1.1)
 
@@ -108,3 +108,18 @@ Toda la información de pacientes es ficticia. La app separa dos fuentes y siemp
 - **Mock de desarrollo** (`mocks/clinica-simulada.ts`): genera nombres, contacto (`example.invalid`) y fichas deterministas a partir del código del paciente. Imita las reglas de acceso del servidor solo para usar la pantalla; no sirve como evidencia.
 
 Las capturas están en `docs/capturas/fe-07/`.
+
+## Calidad e integración (FE-08)
+
+- **Contrato v1.1:** `api/modelos.ts` usa solo tipos generados desde `contracts/openapi.yaml` (`npm run gen:api`); ya no hay tipos propuestos a mano.
+- **Accesibilidad y diseño adaptable:** `tests/e2e/calidad-clinica.spec.ts` entra con cada perfil y revisa con axe (WCAG 2.2 AA y buenas prácticas) cada sección a 1440, 768 y 375 px, sin desborde horizontal.
+- **Autoridad del servidor:** la misma suite comprueba contra el API que secretaría recibe 403 en la ficha y que jefatura recibe 403 en datos de pacientes y en la agenda médica.
+- **Estilos de accesibilidad del CDK** (`a11y-prebuilt.css`): el aviso de cambio de sección queda solo para lectores de pantalla.
+
+```powershell
+cd tests/e2e
+$env:MEDISLOT_DEMO_PASSWORD = '<contraseña de prueba del API clínico>'
+npx playwright test -c playwright.clinica.config.ts
+```
+
+Las capturas contra el API real (puerto 5088) están en `docs/capturas/fe-08/`.
