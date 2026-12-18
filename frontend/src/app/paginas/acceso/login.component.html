@@ -1,0 +1,64 @@
+<div class="acceso">
+  <section class="tarjeta panel-acceso" aria-labelledby="titulo-acceso">
+    <div class="marca">
+      <svg class="isotipo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="#702787" />
+        <rect x="7" y="9" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2" />
+        <path d="M7 14h18M12 6.5v4M20 6.5v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M12.5 19.5l2.5 2.5 4.5-4.5" fill="none" stroke="#9fd0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="nombre">Medi<span>Slot</span></span>
+    </div>
+
+    <h1 id="titulo-acceso">Ingresar a MediSlot</h1>
+    <p class="suave">Prototipo de demostración con datos ficticios. No usar con pacientes reales.</p>
+
+    @if (auth.aviso(); as aviso) {
+      <p class="resultado" role="status">{{ aviso }}</p>
+    }
+    @if (faltan()) {
+      <p class="resultado error" role="alert">Ingresa tu usuario y tu contraseña.</p>
+    } @else if (auth.error()) {
+      @let error = auth.error()!;
+      <p class="resultado error" role="alert"><strong>{{ error.titulo }}.</strong> {{ error.detalle }}</p>
+    }
+
+    <form (submit)="ingresar($event)" novalidate>
+      <label for="usuario-acceso">Usuario</label>
+      <input
+        id="usuario-acceso"
+        name="usuario"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+        [value]="usuario()"
+        (input)="escribir('usuario', $event)"
+      />
+      <label for="contrasena">Contraseña</label>
+      <input
+        id="contrasena"
+        name="contrasena"
+        type="password"
+        autocomplete="current-password"
+        required
+        [value]="contrasena()"
+        (input)="escribir('contrasena', $event)"
+      />
+      <button type="submit" class="principal" [disabled]="enviando()">
+        <app-icono nombre="usuario" />
+        @if (enviando()) { Ingresando… } @else { Ingresar }
+      </button>
+    </form>
+
+    @if (prueba) {
+      <aside class="nota-demo" aria-label="Perfiles de prueba">
+        <p><strong>Solo datos de prueba locales.</strong> Perfiles:
+          @for (u of prueba.usuarios; track u) { <code>{{ u }}</code>{{ $last ? '.' : ', ' }} }
+          Contraseña: <code>{{ prueba.contrasena }}</code>.
+        </p>
+      </aside>
+    }
+    <p class="suave pie">El servidor decide qué puede ver cada perfil. La sesión se guarda en una cookie protegida del servidor, no en el navegador.</p>
+  </section>
+</div>

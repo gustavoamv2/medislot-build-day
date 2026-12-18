@@ -56,3 +56,33 @@ Identidad propia de MediSlot inspirada en una estética sanitaria institucional 
 - Clases reutilizables: `.encabezado` (título con filete violeta), `.tarjeta`, `.tabla`, `.insignia-*`, `.estado-*` y `.cupo-*` (texto, icono y color: el estado nunca depende solo del color), `button.principal`, `button.peligro`, `button.sutil`.
 - `app-icono` dibuja iconos propios de trazo, ocultos a lectores de pantalla porque siempre acompañan un texto.
 - Capturas en `docs/capturas/fe-05/`, tomadas contra el API real de demo (1440, 768 y 375 px).
+
+## Sesión y perfiles (FE-06)
+
+El servidor es la autoridad. La app pregunta `GET /api/auth/me` al iniciar y actúa según la respuesta:
+
+| Respuesta | Modo | Qué hace la app |
+|---|---|---|
+| 200 | Clínico, con sesión | Usa la sesión del servidor (cookie httpOnly) para el nombre, el rol, los centros y el menú. |
+| 401 | Clínico, sin sesión | Lleva a `/login?volver=<sección>`. |
+| 404 | Contrato v1.0.1 (puerto 5083) | Conserva el selector "Usuario demo" y lo declara: "Servidor sin autenticación (contrato v1.0.1)". |
+| Red o 5xx | — | Muestra el error con "Reintentar". Nunca inventa una sesión ni cae a datos simulados. |
+
+- **Perfiles y menú:** Secretaría ve Agenda, Lista de espera, Cupos liberados y Recordatorios. Médico ve Mi agenda (se completa en FE-07). Jefatura ve el Panel de jefatura. "Escenarios demo" aparece solo con el permiso `demo:reset`.
+- **Guardas** (`core/acceso.ts`): ordenan la navegación. Una sección ajena lleva a `/sin-permiso`. El servidor sigue respondiendo 403 en cada endpoint.
+- **401 del API** con la sesión abierta: la sesión local se olvida y la app vuelve al ingreso con "Tu sesión terminó". **403**: la sesión se mantiene y la pantalla explica que falta permiso.
+- **Mutaciones:** llevan `X-MediSlot-CSRF: 1`, que es lo que exige el API clínico de Codex.
+- **Nada se guarda en el navegador:** ni contraseña ni token, en localStorage o sessionStorage. La contraseña se borra del formulario después de cada intento.
+- **Datos de prueba locales** (`ng serve`): los perfiles `secretaria.demo`, `medico.demo` y `jefatura.demo` usan la contraseña `demo` y se listan en la pantalla de ingreso. Esto existe solo en desarrollo y no queda en el build de producción. Recargar la página reinicia los datos y la sesión simulada.
+
+### E2E de sesión contra el API real
+
+```powershell
+cd tests/e2e
+$env:MEDISLOT_DEMO_PASSWORD = '<contraseña de prueba configurada al levantar el API clínico>'
+npx playwright test -c playwright.clinica.config.ts
+```
+
+Esto corre `sesion.spec.ts` contra el puerto 5088, o el que indique `MEDISLOT_API_URL`. No reinicia datos. Sin `MEDISLOT_DEMO_PASSWORD`, las pruebas que necesitan ingresar se omiten y lo dicen. La suite de criterios (`npx playwright test`) sigue apuntando al API legado de 5083.
+
+Las capturas están en `docs/capturas/fe-06/`.

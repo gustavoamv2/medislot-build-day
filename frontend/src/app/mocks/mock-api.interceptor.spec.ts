@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } fr
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import type { Agenda, Cita, Cupo, ListaEspera, Oferta, Reportes, TransicionResponse } from '../api/modelos';
+import type { Agenda, Cita, Cupo, ListaEspera, Oferta, Reportes, SesionUsuario, TransicionResponse } from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
 
 describe('mockApiInterceptor', () => {
@@ -15,6 +15,11 @@ describe('mockApiInterceptor', () => {
     });
     http = TestBed.inject(HttpClient);
   });
+
+  /** Con FE-06 el mock exige sesión: cada prueba entra con el perfil que usaría la pantalla. */
+  const entrar = (perfil: 'secretaria' | 'medico' | 'jefatura', contrasena = 'demo') =>
+    firstValueFrom(http.post<SesionUsuario>('/api/auth/login', { usuario: `${perfil}.demo`, contrasena }));
+  beforeEach(() => entrar('secretaria'));
 
   const agenda = (params: Record<string, string>) =>
     firstValueFrom(http.get<Agenda>('/api/agenda', { params }));
@@ -166,10 +171,47 @@ describe('mockApiInterceptor', () => {
     });
   });
 
+  describe('sesión (FE-06, solo desarrollo)', () => {
+    const me = () => firstValueFrom(http.get<SesionUsuario>('/api/auth/me'));
+    const salir = () => firstValueFrom(http.post('/api/auth/logout', null));
+
+    it('sin sesión responde 401 tanto a /me como al resto del API', async () => {
+      await salir();
+      expect((await fallo(me())).status).toBe(401);
+      expect((await fallo(agenda({ fecha: '2026-12-16', centroId: 'CEN-01' }))).status).toBe(401);
+    });
+
+    it('rechaza una contraseña incorrecta con 401 genérico', async () => {
+      expect((await fallo(entrar('medico', 'otra'))).status).toBe(401);
+    });
+
+    it('entrega la sesión del perfil y la cierra con 204', async () => {
+      const s = await entrar('medico');
+      expect(s).toEqual(jasmine.objectContaining({ rol: 'medico', profesionalId: 'PROF-01' }));
+      expect((await me()).usuarioId).toBe(s.usuarioId);
+      await salir();
+      expect((await fallo(me())).status).toBe(401);
+    });
+
+    it('aplica permisos por perfil con 403', async () => {
+      const periodo = { desde: '2026-12-16', hasta: '2026-12-18', centroId: 'CEN-01' };
+      expect((await fallo(firstValueFrom(http.get('/api/reportes/cupos', { params: periodo })))).status).toBe(403);
+      await entrar('medico');
+      expect((await fallo(firstValueFrom(http.get('/api/cupos', { params: periodo })))).status).toBe(403);
+      await entrar('jefatura');
+      expect((await fallo(agenda({ fecha: '2026-12-16', centroId: 'CEN-01' }))).status).toBe(403);
+      expect((await firstValueFrom(http.get<Reportes>('/api/reportes/cupos', { params: periodo }))).liberados).toBe(0);
+    });
+  });
+
   describe('reporte', () => {
     const periodo = { desde: '2026-12-16', hasta: '2026-12-18', centroId: 'CEN-01' };
-    const reporte = (cambios: Record<string, string> = {}) =>
-      firstValueFrom(http.get<Reportes>('/api/reportes/cupos', { params: { ...periodo, ...cambios } }));
+    const reporte = async (cambios: Record<string, string> = {}) => {
+      await entrar('jefatura');
+      const r = await firstValueFrom(http.get<Reportes>('/api/reportes/cupos', { params: { ...periodo, ...cambios } }));
+      await entrar('secretaria');
+      return r;
+    };
 
     it('cuenta las citas por estado con la misma cohorte que la agenda', async () => {
       const r = await reporte();

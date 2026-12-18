@@ -25,6 +25,16 @@ export function describirError(error: unknown): ErrorVisible {
       const { title, detail, correlationId } = error.error;
       return { titulo: title, detalle: detail, correlationId: correlationId ?? null };
     }
+    if (error.status === 401) {
+      return { titulo: 'Sesión terminada', detalle: 'Vuelve a iniciar sesión para continuar.', correlationId: null };
+    }
+    if (error.status === 403) {
+      return {
+        titulo: 'Sin permiso',
+        detalle: 'Tu perfil no tiene acceso a esta información. Si lo necesitas, pídelo a la jefatura.',
+        correlationId: null,
+      };
+    }
   }
   return {
     titulo: 'No se pudo completar la operación',

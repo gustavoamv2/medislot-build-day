@@ -97,4 +97,34 @@ describe('SesionService', () => {
     expect(sesion.error()).toBeNull();
     discardPeriodicTasks();
   }));
+
+  describe('con sesión autenticada (FE-06)', () => {
+    const autenticada = {
+      usuarioId: 'MED-1', nombreCompleto: 'Médico demo', rol: 'medico' as const,
+      centros: [{ id: 'CEN-02', nombre: 'Dos' }], profesionalId: 'PROF-01', permisos: [],
+    };
+
+    it('toma el actor y los centros de la sesión, sin pedir la lista de usuarios simulados', fakeAsync(() => {
+      sesion.iniciar(autenticada);
+      servidor.expectNone('/api/secretarias');
+      servidor.expectOne('/api/catalogos').flush(catalogos);
+      servidor.expectOne('/api/sistema/reloj').flush(reloj('2026-12-16T12:00:00-03:00'));
+      expect(sesion.fase()).toBe('lista');
+      expect(sesion.usuario()).toEqual({ id: 'MED-1', nombre: 'Médico demo', centroId: 'CEN-02' });
+      expect(sesion.centros().map((c) => c.id)).toEqual(['CEN-02']);
+      expect(sesion.centroId()).toBe('CEN-02');
+      discardPeriodicTasks();
+    }));
+
+    it('al cerrar la sesión deja de seguir el reloj y olvida al actor', fakeAsync(() => {
+      sesion.iniciar(autenticada);
+      servidor.expectOne('/api/catalogos').flush(catalogos);
+      servidor.expectOne('/api/sistema/reloj').flush(reloj('2026-12-16T12:00:00-03:00'));
+      sesion.detener();
+      tick(INTERVALO_RELOJ_MS * 2);
+      servidor.expectNone('/api/sistema/reloj');
+      expect(sesion.usuario()).toBeNull();
+      expect(sesion.fase()).toBe('cargando');
+    }));
+  });
 });

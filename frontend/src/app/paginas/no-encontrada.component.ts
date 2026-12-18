@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
   template: `
     <h1>Página no encontrada</h1>
     <p>La dirección no corresponde a ninguna sección de MediSlot.</p>
-    <p><a routerLink="/agenda">Ir a la agenda</a></p>
+    <p><a routerLink="/">Ir a mi inicio</a></p>
   `,
 })
 export class NoEncontradaComponent {}

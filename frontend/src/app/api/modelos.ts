@@ -42,3 +42,25 @@ export interface ListaEspera {
   centroId: string;
   pacientes: PacienteEnEspera[];
 }
+
+/**
+ * Sesión autenticada (handoff Clinical v1.1, §4 "Sesión"). PROPUESTA aún sin contrato publicado:
+ * POST /api/auth/login, GET /api/auth/me y POST /api/auth/logout con cookie httpOnly del servidor.
+ */
+export type Rol = 'secretaria' | 'medico' | 'jefatura';
+export interface CentroSesion {
+  id: string;
+  nombre: string;
+}
+export interface SesionUsuario {
+  usuarioId: string;
+  nombreCompleto: string;
+  rol: Rol;
+  centros: CentroSesion[];
+  profesionalId: string | null;
+  permisos: string[];
+}
+export interface Credenciales {
+  usuario: string;
+  contrasena: string;
+}

@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpResponse, type HttpInterceptorFn, type HttpReque
 import { delay, of, switchMap, throwError, timer } from 'rxjs';
 import type {
   Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
-  TransicionResponse, Usuario, PacienteEnEspera,
+  TransicionResponse, Usuario, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
 } from '../api/modelos';
 import datos from './fixtures.json';
 
@@ -35,6 +35,7 @@ let citas: Cita[] = [];
 let cupos: Cupo[] = [];
 let cancelacionesTardias = new Set<string>();
 let respuestas = new Map<string, { huella: string; respuesta: unknown }>();
+let sesionActiva: SesionUsuario | null = null;
 
 /** Vuelve a los datos originales. Recargar la página tiene el mismo efecto. */
 export function reiniciarMocks(): void {
@@ -42,6 +43,7 @@ export function reiniciarMocks(): void {
   cupos = [];
   cancelacionesTardias = new Set();
   respuestas = new Map();
+  sesionActiva = null;
 }
 reiniciarMocks();
 
@@ -256,9 +258,79 @@ function resolver(req: HttpRequest<unknown>): unknown {
   }
 }
 
+/*
+ * Sesión simulada (FE-06). Perfiles y contraseña son valores de prueba de desarrollo, no credenciales:
+ * el servidor real definirá los suyos. La sesión vive en memoria, como la cookie de una pestaña.
+ */
+export const CONTRASENA_DEMO = 'demo';
+const PERFILES: Record<string, SesionUsuario> = {
+  'secretaria.demo': {
+    usuarioId: 'USR-SEC-01', nombreCompleto: 'Secretaria demo', rol: 'secretaria',
+    centros: [{ id: 'CEN-01', nombre: 'Centro ficticio 1' }], profesionalId: null,
+    permisos: ['agenda:read', 'agenda:write', 'ofertas:write', 'recordatorios:write', 'paciente:read', 'demo:reset'],
+  },
+  'medico.demo': {
+    usuarioId: 'USR-MED-01', nombreCompleto: 'Médico demo', rol: 'medico',
+    centros: [{ id: 'CEN-01', nombre: 'Centro ficticio 1' }], profesionalId: 'PROF-01',
+    permisos: ['agenda:read', 'paciente:read', 'ficha:read'],
+  },
+  'jefatura.demo': {
+    usuarioId: 'USR-JEF-01', nombreCompleto: 'Jefatura demo', rol: 'jefatura',
+    centros: [{ id: 'CEN-01', nombre: 'Centro ficticio 1' }], profesionalId: null,
+    permisos: ['reportes:read', 'ofertas:read'],
+  },
+};
+
+/** Para pruebas: deja abierta la sesión de un perfil, como si hubiera ingresado. */
+export function sesionDePrueba(perfil: Rol, cambios: Partial<SesionUsuario> = {}): SesionUsuario {
+  sesionActiva = { ...PERFILES[`${perfil}.demo`], ...cambios };
+  return sesionActiva;
+}
+
+/** Perfiles por ruta, como la lista del servidor clínico; el resto del API es de secretaría. */
+const ACCESO: [RegExp, Rol[]][] = [
+  [/^\/api\/(catalogos|sistema\/reloj)$/, ['secretaria', 'medico', 'jefatura']],
+  [/^\/api\/agenda$/, ['secretaria', 'medico']],
+  [/^\/api\/reportes\//, ['jefatura']],
+  [/^\/api\/ofertas$/, ['jefatura', 'secretaria']],
+];
+
+function autenticar(req: HttpRequest<unknown>): { status: number; body: unknown } | null {
+  switch (`${req.method} ${req.url}`) {
+    case 'POST /api/auth/login': {
+      const { usuario, contrasena } = (req.body ?? {}) as Partial<Credenciales>;
+      const perfil = usuario ? PERFILES[usuario] : undefined;
+      if (!perfil || contrasena !== CONTRASENA_DEMO) {
+        throw new Problema(401, 'CREDENCIALES_INVALIDAS', 'No autenticado', 'Usuario o contraseña incorrectos.');
+      }
+      sesionActiva = perfil;
+      return { status: 200, body: perfil };
+    }
+    case 'POST /api/auth/logout':
+      sesionActiva = null;
+      return { status: 204, body: null };
+  }
+  if (!sesionActiva) throw new Problema(401, 'SIN_SESION', 'Sin sesión', 'Inicia sesión para continuar.');
+  if (req.url === '/api/auth/me') return { status: 200, body: sesionActiva };
+
+  const { rol, permisos } = sesionActiva;
+  const regla = ACCESO.find(([patron]) => patron.test(req.url));
+  const permitido = req.url.startsWith('/api/demo/')
+    ? permisos.includes('demo:reset')
+    : (regla?.[1] ?? ['secretaria']).includes(rol);
+  if (!permitido) {
+    throw new Problema(403, 'SIN_PERMISO', 'Sin permiso', 'Tu perfil no tiene acceso a esta información.');
+  }
+  return null;
+}
+
 export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith('/api/')) return next(req);
   try {
+    const acceso = autenticar(req);
+    if (acceso) {
+      return of(new HttpResponse({ status: acceso.status, url: req.url, body: acceso.body })).pipe(delay(LATENCIA_MS));
+    }
     return of(new HttpResponse({ status: 200, url: req.url, body: resolver(req) })).pipe(delay(LATENCIA_MS));
   } catch (e) {
     if (!(e instanceof Problema)) throw e;

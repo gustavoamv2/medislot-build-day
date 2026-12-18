@@ -4,8 +4,9 @@ import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, flush, tick
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { AuthService } from '../../core/auth.service';
 import { SesionService } from '../../core/sesion.service';
-import { mockApiInterceptor, reiniciarMocks } from '../../mocks/mock-api.interceptor';
+import { mockApiInterceptor, reiniciarMocks, sesionDePrueba } from '../../mocks/mock-api.interceptor';
 import { AgendaComponent } from './agenda.component';
 
 describe('Agenda con datos de prueba', () => {
@@ -20,6 +21,7 @@ describe('Agenda con datos de prueba', () => {
   };
   const montar = () => {
     reiniciarMocks();
+    sesionDePrueba('secretaria');
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(withInterceptors([mockApiInterceptor]))],
     });
@@ -124,7 +126,9 @@ describe('Agenda con datos de prueba', () => {
       ],
     });
     const sesion = TestBed.inject(SesionService);
-    sesion.iniciar();
+    const cuenta = sesionDePrueba('secretaria');
+    TestBed.inject(AuthService).adoptar(cuenta);
+    sesion.iniciar(cuenta);
     await new Promise((r) => setTimeout(r, 300));
     const arnes = await RouterTestingHarness.create('/agenda?fecha=2026-12-17&centro=CEN-01&cita=CIT-0068');
     raiz = arnes.routeNativeElement!;

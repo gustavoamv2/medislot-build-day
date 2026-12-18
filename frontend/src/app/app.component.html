@@ -1,7 +1,22 @@
+@switch (auth.estado()) {
+  @case ('comprobando') {
+    <main class="aislado"><p role="status">Cargando MediSlot…</p></main>
+  }
+  @case ('error') {
+    <main class="aislado">
+      <app-aviso-error [error]="auth.error()!" (reintentar)="auth.comprobar()" />
+    </main>
+  }
+  @case ('sin-sesion') {
+    <main class="acceso"><router-outlet /></main>
+  }
+}
+
+@if (conAplicacion()) {
 <button type="button" class="saltar" (click)="contenido.focus()">Saltar al contenido</button>
 
 <header class="cabecera">
-  <a class="marca" routerLink="/agenda">
+  <a class="marca" routerLink="/">
     <svg class="isotipo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
       <rect width="32" height="32" rx="8" fill="#702787" />
       <rect x="7" y="9" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2" />
@@ -13,6 +28,9 @@
   <p class="modo-demo" data-testid="modo-demo">Demo · datos ficticios</p>
   @if (conMocks) {
     <p class="mocks">Sin servidor: datos de prueba locales</p>
+  }
+  @if (auth.estado() === 'sin-autenticacion') {
+    <p class="mocks" data-testid="sin-autenticacion">Servidor sin autenticación (contrato v1.0.1)</p>
   }
 
   <div class="contexto">
@@ -38,14 +56,29 @@
           }
         </select>
       </div>
-      <div class="campo">
-        <label for="usuario"><app-icono nombre="usuario" /> Usuario demo</label>
-        <select id="usuario" (change)="sesion.elegirUsuario(valor($event))">
-          @for (usuario of sesion.usuarios(); track usuario.id) {
-            <option [value]="usuario.id" [selected]="usuario.id === sesion.usuario()?.id">{{ usuario.nombre }}</option>
-          }
-        </select>
-      </div>
+      @if (auth.sesion(); as cuenta) {
+        <div class="cuenta">
+          <p class="persona" data-testid="usuario-sesion">
+            <app-icono nombre="usuario" />
+            <span>
+              <span class="quien">{{ cuenta.nombreCompleto }}</span>
+              <span class="rol">{{ etiquetaRol[cuenta.rol] }}</span>
+            </span>
+          </p>
+          <button type="button" class="sutil" data-testid="cerrar-sesion" (click)="salir()">
+            <app-icono nombre="salir" /> Cerrar sesión
+          </button>
+        </div>
+      } @else {
+        <div class="campo">
+          <label for="usuario"><app-icono nombre="usuario" /> Usuario demo</label>
+          <select id="usuario" (change)="sesion.elegirUsuario(valor($event))">
+            @for (usuario of sesion.usuarios(); track usuario.id) {
+              <option [value]="usuario.id" [selected]="usuario.id === sesion.usuario()?.id">{{ usuario.nombre }}</option>
+            }
+          </select>
+        </div>
+      }
     }
   </div>
 </header>
@@ -71,7 +104,7 @@
         <p role="status">Cargando MediSlot…</p>
       }
       @case ('error') {
-        <app-aviso-error [error]="sesion.error()!" (reintentar)="sesion.iniciar()" />
+        <app-aviso-error [error]="sesion.error()!" (reintentar)="reintentar()" />
       }
       @case ('lista') {
         <router-outlet />
@@ -79,3 +112,4 @@
     }
   </main>
 </div>
+}
