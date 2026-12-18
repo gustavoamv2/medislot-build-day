@@ -1,0 +1,146 @@
+# MediSlot · frontend
+
+Angular 19 standalone, Angular CDK y CSS propio. Requiere Node 20.11+, 22 o superior.
+
+```powershell
+npm ci
+npm start
+```
+
+| Comando | Uso |
+|---|---|
+| `npm start` | Desarrollo con mocks, en http://localhost:4200 |
+| `npm run start:api` | Desarrollo contra el API real, sin mocks. Reenvía `/api` y `/health` a `MEDISLOT_API_URL` (por defecto `http://localhost:5000`). Ejemplo: `$env:MEDISLOT_API_URL="http://127.0.0.1:5083"` |
+| `npm run build` | Compilación de producción, sin mocks |
+| `npm run test:ci` | Pruebas unitarias en Chrome sin ventana |
+| `npm run typecheck` | Revisión de tipos |
+| `npm test` en `tests/e2e` | Pruebas de punta a punta contra el API real; ver `tests/e2e/README.md` |
+| `npm run gen:api` | Regenera `src/app/api/esquema.ts` desde `contracts/openapi.yaml` |
+| `npm run gen:fixtures` | Regenera `src/app/mocks/fixtures.json` desde `data/` |
+
+## Organización
+
+- `src/app/api`: tipos generados, cliente HTTP y traducción de errores.
+- `src/app/core`: sesión demo, reloj del servidor, fechas y etiquetas.
+- `src/app/mocks`: interceptor y fixtures de desarrollo.
+- `src/app/paginas`: una carpeta o archivo por sección.
+
+## Mocks
+
+Solo `environment.development.ts` importa el interceptor, así que las compilaciones de integración y producción no lo contienen. La interfaz muestra «Sin servidor: datos de prueba locales» cuando está activo.
+
+Simula la lectura de secretarías, catálogos, reloj, agenda, cupos, reporte y lista de espera, y los cambios de estado de una cita. Los cambios viven en memoria: recargar la página vuelve a los datos originales. Cualquier otra ruta responde 501 `MOCK_NO_IMPLEMENTADO`: candidatos, registro de ofertas, recordatorios y escenarios demo necesitan `npm run start:api`.
+
+El riesgo, las acciones permitidas y la regla de 60 minutos están imitados solo para usar la pantalla; no sirven como evidencia de que el backend cumple las reglas.
+
+`esquema.ts` y `fixtures.json` son archivos generados: no se editan a mano.
+
+### Lista de espera
+
+`GET /api/lista-espera?centroId=` es parte del contrato v1.1. Con sesión clínica cada entrada trae la identidad ficticia del paciente y la tabla enlaza a sus datos; el mock la responde desde `data/lista_espera.csv` en el orden de la fuente. Si un servidor anterior responde 404, la sección lo informa sin mostrar datos de reemplazo. La pantalla nunca reordena: la prioridad la calcula el servidor.
+
+## Sistema visual (Clinical Demo v1.1)
+
+Identidad propia de MediSlot inspirada en una estética sanitaria institucional azul, violeta y blanca. No usa logotipos ni copia la interfaz de ninguna institución. Los tokens están en `src/styles.css`:
+
+| Token | Valor | Contraste sobre blanco |
+|---|---|---|
+| `--azul` | `#1463b6` | 6,0:1 |
+| `--azul-profundo` | `#10477e` | 9,4:1 |
+| `--violeta` | `#702787` | 9,0:1 |
+| `--texto` | `#263347` | 12,8:1 |
+| `--texto-suave` | `#56627a` | 6,1:1 |
+| `--peligro` | `#b3261e` | 6,5:1 |
+
+- Tipografía Montserrat autoalojada (`@fontsource-variable/montserrat`, licencia OFL), sin pedir nada a servicios externos.
+- Clases reutilizables: `.encabezado` (título con filete violeta), `.tarjeta`, `.tabla`, `.insignia-*`, `.estado-*` y `.cupo-*` (texto, icono y color: el estado nunca depende solo del color), `button.principal`, `button.peligro`, `button.sutil`.
+- `app-icono` dibuja iconos propios de trazo, ocultos a lectores de pantalla porque siempre acompañan un texto.
+- Capturas en `docs/capturas/fe-05/`, tomadas contra el API real de demo (1440, 768 y 375 px).
+
+## Sesión y perfiles (FE-06)
+
+El servidor es la autoridad. La app pregunta `GET /api/auth/me` al iniciar y actúa según la respuesta:
+
+| Respuesta | Modo | Qué hace la app |
+|---|---|---|
+| 200 | Clínico, con sesión | Usa la sesión del servidor (cookie httpOnly) para el nombre, el rol, los centros y el menú. |
+| 401 | Clínico, sin sesión | Lleva a `/login?volver=<sección>`. |
+| 404 | Contrato v1.0.1 (puerto 5083) | Conserva el selector "Usuario demo" y lo declara: "Servidor sin autenticación (contrato v1.0.1)". |
+| Red o 5xx | — | Muestra el error con "Reintentar". Nunca inventa una sesión ni cae a datos simulados. |
+
+- **Perfiles y menú:** Secretaría ve Agenda, Lista de espera, Cupos liberados y Recordatorios. Médico ve Mi agenda. Jefatura ve el Panel de jefatura. "Escenarios demo" aparece solo con el permiso `demo:reset`.
+- **Guardas** (`core/acceso.ts`): ordenan la navegación. Una sección ajena lleva a `/sin-permiso`. El servidor sigue respondiendo 403 en cada endpoint.
+- **401 del API** con la sesión abierta: la sesión local se olvida y la app vuelve al ingreso con "Tu sesión terminó". **403**: la sesión se mantiene y la pantalla explica que falta permiso.
+- **Mutaciones:** llevan `X-MediSlot-CSRF: 1`, que es lo que exige el API clínico de Codex.
+- **Nada se guarda en el navegador:** ni contraseña ni token, en localStorage o sessionStorage. La contraseña se borra del formulario después de cada intento.
+- **Datos de prueba locales** (`ng serve`): los perfiles `secretaria.demo`, `medico.demo` y `jefatura.demo` usan la contraseña `demo` y se listan en la pantalla de ingreso. Esto existe solo en desarrollo y no queda en el build de producción. Recargar la página reinicia los datos y la sesión simulada.
+
+### E2E de sesión contra el API real
+
+```powershell
+cd tests/e2e
+$env:MEDISLOT_DEMO_PASSWORD = '<contraseña de prueba configurada al levantar el API clínico>'
+npx playwright test -c playwright.clinica.config.ts
+```
+
+Esto corre `sesion.spec.ts` y `clinica.spec.ts` contra el puerto 5088, o el que indique `MEDISLOT_API_URL`. No reinicia datos. Sin `MEDISLOT_DEMO_PASSWORD`, las pruebas que necesitan ingresar se omiten y lo dicen. La suite de criterios (`npx playwright test`) sigue apuntando al API legado de 5083.
+
+Las capturas están en `docs/capturas/fe-06/`.
+
+## Gestión clínica (FE-07)
+
+Toda la información de pacientes es ficticia. La app separa dos fuentes y siempre dice cuál muestra:
+
+- **Historial original del desafío:** solo fecha y resultado de asistencia (`fuente: original`). Nunca se le atribuye médico ni diagnóstico.
+- **Información clínica simulada:** antecedentes, alergias, medicamentos, atenciones y exámenes (`fuente: simulada`). Cada elemento lleva la marca "Simulada".
+
+| Ruta | Perfiles | Endpoint | Qué muestra |
+|---|---|---|---|
+| Panel de cita en `/agenda` | Secretaría | `GET /api/agenda` | Paciente, médico tratante, origen de la cita, fecha y autor del agendamiento. Si falta un dato dice "No disponible". |
+| `/pacientes/:id` | Secretaría, médico | `/api/pacientes/{id}/resumen` y `/asistencias` | Datos personales y administrativos e historial original. |
+| `/mi-agenda` | Médico | `GET /api/medicos/me/agenda` | Agenda propia, solo lectura. El servidor filtra por el profesional de la sesión. |
+| `/pacientes/:id/ficha` | Solo médico | `/api/pacientes/{id}/ficha` | Ficha demostrativa en pestañas: resumen, atenciones simuladas, asistencia original, y antecedentes y resultados. |
+
+- **El servidor decide el acceso.** Un 403 (paciente o ficha fuera del ámbito) se explica sin mostrar datos. La guarda de Angular solo evita navegar a secciones ajenas.
+- **Una lista vacía no es un dato clínico.** La ficha dice "Sin registros simulados en este ejemplo" y nunca "sin alergias".
+- **Compatibilidad:** si la cita no trae `paciente`, el panel conserva la vista del contrato v1.0.1.
+- **Pestañas accesibles:** siguen el patrón WAI-ARIA (flechas, Inicio y Fin). La asistencia original se pide solo al abrir su pestaña.
+- **Mock de desarrollo** (`mocks/clinica-simulada.ts`): genera nombres, contacto (`example.invalid`) y fichas deterministas a partir del código del paciente. Imita las reglas de acceso del servidor solo para usar la pantalla; no sirve como evidencia.
+
+Las capturas están en `docs/capturas/fe-07/`.
+
+## Calidad e integración (FE-08)
+
+- **Contrato v1.1:** `api/modelos.ts` usa solo tipos generados desde `contracts/openapi.yaml` (`npm run gen:api`); ya no hay tipos propuestos a mano.
+- **Accesibilidad y diseño adaptable:** `tests/e2e/calidad-clinica.spec.ts` entra con cada perfil y revisa con axe (WCAG 2.2 AA y buenas prácticas) cada sección a 1440, 768 y 375 px, sin desborde horizontal.
+- **Autoridad del servidor:** la misma suite comprueba contra el API que secretaría recibe 403 en la ficha y que jefatura recibe 403 en datos de pacientes y en la agenda médica.
+- **Estilos de accesibilidad del CDK** (`a11y-prebuilt.css`): el aviso de cambio de sección queda solo para lectores de pantalla.
+
+```powershell
+cd tests/e2e
+$env:MEDISLOT_DEMO_PASSWORD = '<contraseña de prueba del API clínico>'
+npx playwright test -c playwright.clinica.config.ts
+```
+
+Las capturas contra el API real (puerto 5088) están en `docs/capturas/fe-08/`.
+
+## Registro de atención (FE-09)
+
+Consume BE-11 del contrato OpenAPI v1.2.0 (`GET` y `POST /api/citas/{id}/atencion`, y `visitasRegistradas` en la ficha).
+Los tipos se generan con `npm run gen:api`; ya no hay tipos provisionales.
+
+- **Mi agenda:** una cita en «Llegó» muestra «Registrar atención»; una cita atendida muestra «Ver atención».
+- **`/mi-agenda/citas/:id/atencion` (solo médico):** identificación del paciente, el médico y la cita; accesos a la
+  ficha y a sus antecedentes (`?pestana=antecedentes`); formulario con motivo de consulta, hallazgos, resultado
+  (obligatorios) y observaciones (opcional), con contador y los límites del handoff (1000/4000/2000/2000).
+- **Guardar y finalizar atención:** pide confirmación y hace `POST /api/citas/{id}/atencion` con `version`,
+  `Idempotency-Key` y CSRF. El servidor guarda una sola nota y deja la cita atendida en la misma operación.
+  Un reintento tras perder la conexión usa la misma clave; un 409 se explica y se vuelve a leer el estado.
+- **Después:** confirmación anunciada al lector de pantalla y la nota en modo lectura. No hay borradores ni edición.
+- **Ficha:** la pestaña de atenciones muestra «Registradas en MediSlot» (`visitasRegistradas`) aparte del historial simulado.
+- Una cita atendida importada sin nota dice que no hay nota; nunca se inventa una.
+
+El mock de desarrollo replica BE-11 (solo el médico de la cita, 400 por largo, 409 por versión, estado o segunda nota).
+`tests/e2e/atencion.spec.ts` corre contra el API clínico: registra la nota, comprueba que persiste al recargar,
+que una segunda nota da 409, que una cita importada no inventa nota y que secretaría y jefatura reciben 403.
+Capturas contra el API real (5088) en `docs/capturas/fe-09/`.

@@ -1,0 +1,116 @@
+<div class="encabezado">
+  <div>
+    <h1>Agenda</h1>
+    <p class="fecha">{{ fechaTexto() }}</p>
+  </div>
+  <app-selector-dia />
+</div>
+
+<div class="filtros" role="group" aria-label="Filtros de la agenda">
+  <div>
+    <label for="filtro-especialidad">Especialidad</label>
+    <select id="filtro-especialidad" (change)="filtrar('especialidadCodigo', valor($event))">
+      <option value="" [selected]="!filtros().especialidadCodigo">Todas</option>
+      @for (e of especialidades(); track e.codigo) {
+        <option [value]="e.codigo" [selected]="filtros().especialidadCodigo === e.codigo">{{ e.valor }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label for="filtro-profesional">Profesional</label>
+    <select id="filtro-profesional" (change)="filtrar('profesionalId', valor($event))">
+      <option value="" [selected]="!filtros().profesionalId">Todos</option>
+      @for (p of profesionales(); track p.id) {
+        <option [value]="p.id" [selected]="filtros().profesionalId === p.id">{{ p.id }}, {{ p.especialidad }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label for="filtro-box">Box</label>
+    <select id="filtro-box" (change)="filtrar('boxId', valor($event))">
+      <option value="" [selected]="!filtros().boxId">Todos</option>
+      @for (b of boxes(); track b.id) {
+        <option [value]="b.id" [selected]="filtros().boxId === b.id">{{ b.id }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label for="filtro-estado">Estado</label>
+    <select id="filtro-estado" (change)="filtrar('estado', valor($event))">
+      <option value="" [selected]="!filtros().estado">Todos</option>
+      @for (e of estados; track e.codigo) {
+        <option [value]="e.codigo" [selected]="filtros().estado === e.codigo">{{ e.etiqueta }}</option>
+      }
+    </select>
+  </div>
+  @if (hayFiltros()) {
+    <button type="button" (click)="limpiar()">Limpiar filtros</button>
+  }
+  <button type="button" (click)="recargar()">Actualizar</button>
+</div>
+
+<div class="espacio" [class.con-panel]="seleccion()">
+  <section class="dia" aria-label="Citas del día" [attr.aria-busy]="cargando()">
+    @let lista = citas();
+    @if (error(); as e) {
+      <app-aviso-error [error]="e" (reintentar)="recargar()" />
+    } @else if (lista) {
+      @if (lista.length > 0) {
+        <dl class="totales">
+          @for (t of totales(); track t.codigo) {
+            <div [attr.data-estado]="t.codigo" [class]="'total total-' + t.codigo"><dt>{{ t.etiqueta }}</dt><dd>{{ t.total }}</dd></div>
+          }
+        </dl>
+        <div class="desplazable">
+          <table>
+            <caption class="solo-lectores">Citas por hora y profesional. Elige una para ver su detalle.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Hora</th>
+                @for (col of grilla().columnas; track col.profesionalId) {
+                  <th scope="col">
+                    {{ col.profesionalId }} <span class="box">Box {{ col.boxes }}</span>
+                    <span class="especialidad">{{ col.especialidad }}</span>
+                    @if (col.alias) { <span class="especialidad">({{ col.alias }})</span> }
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (hora of grilla().horas; track hora; let i = $index) {
+                <tr>
+                  <th scope="row">{{ hora }}</th>
+                  @for (col of grilla().columnas; track col.profesionalId) {
+                    <td>
+                      @for (c of col.celdas[i]; track c.id) {
+                        <button
+                          type="button" [class]="'cita cita-' + c.estado" [attr.data-cita]="c.id"
+                          [attr.aria-pressed]="seleccion()?.id === c.id" (click)="elegir(c)"
+                        >
+                          <span class="paciente">{{ c.pacienteId }}</span>
+                          @if (c.paciente?.nombreCompleto; as nombre) { <span class="nombre">{{ nombre }}</span> }
+                          <span [class]="'estado estado-' + c.estado">{{ etiquetaEstado(c.estado) }}</span>
+                          @if (c.riesgoInasistencia.riesgo) { <span class="insignia insignia-riesgo">Riesgo</span> }
+                        </button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (hayFiltros()) {
+        <p role="status">Ninguna cita coincide con los filtros.</p>
+      } @else {
+        <p role="status">No hay citas en este centro para esta fecha.</p>
+      }
+    } @else {
+      <p role="status">Cargando las citas del día…</p>
+    }
+  </section>
+
+  @if (seleccion(); as cita) {
+    <app-panel-cita [cita]="cita" (cambiada)="alCambiar($event)" (conflicto)="recargar()" (cerrar)="cerrarPanel()" />
+  }
+</div>

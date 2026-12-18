@@ -1,0 +1,104 @@
+<section class="detalle" aria-labelledby="detalle-titulo">
+  <h2 id="detalle-titulo" #titulo tabindex="-1">
+    Cupo de {{ cupo().especialidad.valor }}, {{ momento(cupo().inicio) }}
+  </h2>
+  <p class="suave origen">
+    Liberado {{ momento(cupo().liberadoEn) }} al cancelarse {{ cupo().citaOrigenId }}.
+  </p>
+
+  @let r = resultado();
+  <div role="status">
+    @if (enviando()) {
+      <p>Guardando…</p>
+    } @else if (r) {
+      <p class="resultado">
+        {{ r.texto }}
+        @if (r.cita; as cita) {
+          <a routerLink="/agenda" [queryParams]="{ cita: cita.id }">Ver en la agenda</a>
+        }
+      </p>
+    }
+  </div>
+  @if (fallo(); as f) {
+    <app-aviso-error [error]="f.error" [reintentable]="!f.conflicto" (reintentar)="ejecutar(f.operacion)" />
+  }
+
+  @let d = detalle.value();
+  @if (errorDetalle(); as e) {
+    <app-aviso-error [error]="e" (reintentar)="detalle.reload()" />
+  } @else if (d) {
+    @switch (cupo().estadoGestion) {
+      @case ('recuperado') {
+        @if (!r) {
+          <p>
+            Cupo recuperado con la cita {{ cupo().citaRecuperadaId }}.
+            <a routerLink="/agenda" [queryParams]="{ cita: cupo().citaRecuperadaId }">Ver en la agenda</a>
+          </p>
+        }
+      }
+      @case ('perdido') {
+        <p>La hora comenzó sin que nadie tomara el cupo.</p>
+      }
+      @default {
+        @if (cupo().ofertaPendiente; as oferta) {
+          <div class="pendiente">
+            <h3>Oferta en curso para {{ oferta.pacienteId }}</h3>
+            <p>Iniciada {{ momento(oferta.creadaEn) }}. MediSlot no llama ni envía mensajes: registra aquí la respuesta.</p>
+            <div class="acciones">
+              @for (r of respuestas; track r.codigo) {
+                <button type="button" [disabled]="ocupado()" (click)="responder(oferta, r)">{{ r.etiqueta }}</button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (d.candidatos.recomendado; as c) {
+          <h3>Candidato recomendado</h3>
+          <div class="recomendado">
+            <p class="paciente">{{ c.pacienteId }}</p>
+            <p>{{ c.motivo }}</p>
+            <dl>
+              <div><dt>Prioridad</dt><dd>{{ c.prioridad }}</dd></div>
+              <div><dt>En espera desde</dt><dd>{{ fechaCorta(c.fechaIngreso) }}</dd></div>
+              <div><dt>Centro</dt><dd>{{ centro(c.centroId) }}</dd></div>
+            </dl>
+            @if (!cupo().ofertaPendiente) {
+              <button type="button" class="principal" [disabled]="ocupado()" (click)="ofrecer(c.pacienteId)">Ofrecer a {{ c.pacienteId }}</button>
+            }
+          </div>
+        } @else {
+          <p>No hay candidatos disponibles en la lista de espera para este cupo.</p>
+        }
+
+        @if (d.candidatos.siguientes.length) {
+          <h3>Siguientes en el orden</h3>
+          <ol class="siguientes" start="2">
+            @for (c of d.candidatos.siguientes; track c.pacienteId) {
+              <li><strong>{{ c.pacienteId }}</strong> {{ c.motivo }}</li>
+            }
+          </ol>
+        }
+
+        @if (d.candidatos.excluidos.length) {
+          <details>
+            <summary>No elegibles ({{ d.candidatos.excluidos.length }})</summary>
+            <ul>
+              @for (x of d.candidatos.excluidos; track $index) {
+                <li><strong>{{ x.pacienteId }}</strong> {{ x.detalle }}</li>
+              }
+            </ul>
+          </details>
+        }
+      }
+    }
+
+    <h3>Ofertas de este cupo</h3>
+    @if (d.ofertas.length) {
+      <app-tabla-ofertas [ofertas]="d.ofertas" titulo="Ofertas de este cupo" />
+    } @else {
+      <p class="suave">Todavía no se ha ofrecido.</p>
+    }
+  } @else {
+    <p role="status">Cargando candidatos…</p>
+  }
+</section>

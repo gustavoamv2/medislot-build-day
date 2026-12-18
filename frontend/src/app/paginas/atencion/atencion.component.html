@@ -1,0 +1,92 @@
+<div class="encabezado">
+  <div>
+    <h1>Registrar atención</h1>
+    <p class="fecha">Cita {{ id() }}</p>
+  </div>
+  <a routerLink="/mi-agenda">Volver a mi agenda</a>
+</div>
+
+@if (errorCarga(); as e) {
+  <app-aviso-error [error]="e" (reintentar)="estado.reload()" />
+} @else if (estado.isLoading() && !estado.value()) {
+  <p role="status">Cargando la atención…</p>
+}
+
+@if (!errorCarga()) {
+  @if (estado.value(); as e) {
+    <p class="nota-demo" data-testid="datos-ficticios">
+      Demostración con datos ficticios: escribe solo información inventada. No es un registro clínico real.
+    </p>
+
+    <section class="tarjeta identificacion" data-testid="identificacion" aria-labelledby="titulo-identificacion">
+      <h2 id="titulo-identificacion">Identificación</h2>
+      <dl class="ficha-datos">
+        <div><dt>Paciente</dt><dd>{{ nombre() }} <span class="codigo">{{ e.pacienteId }}</span></dd></div>
+        <div><dt>Médico tratante</dt><dd>{{ medico() }}</dd></div>
+        <div><dt>Cita</dt><dd>{{ e.citaId }} · <span [class]="'estado estado-' + e.estado">{{ etiquetaEstado(e.estado) }}</span></dd></div>
+      </dl>
+      <p class="accesos">
+        <a [routerLink]="['/pacientes', e.pacienteId, 'ficha']">Abrir ficha clínica</a>
+        <a [routerLink]="['/pacientes', e.pacienteId, 'ficha']" [queryParams]="{ pestana: 'antecedentes' }">Ver antecedentes</a>
+      </p>
+    </section>
+
+    <div aria-live="polite">
+      @if (confirmado()) {
+        <p class="confirmacion" role="status">Atención registrada. La cita quedó como atendida.</p>
+      }
+    </div>
+
+    @if (e.atencion; as a) {
+      <section class="tarjeta" data-testid="nota-atencion" aria-labelledby="titulo-nota">
+        <h2 id="titulo-nota">Nota de atención <span class="insignia insignia-marca">Ficticia</span></h2>
+        <p class="suave">Registrada el {{ registradaEn(e) }} por {{ a.profesionalNombre }}. Solo lectura.</p>
+        <dl class="ficha-datos nota">
+          <div><dt>Motivo de consulta</dt><dd>{{ a.motivo }}</dd></div>
+          <div><dt>Hallazgos</dt><dd>{{ a.hallazgos }}</dd></div>
+          <div><dt>Resultado de la visita</dt><dd>{{ a.resultado }}</dd></div>
+          <div><dt>Observaciones adicionales</dt><dd>{{ a.observaciones ?? 'Sin observaciones' }}</dd></div>
+        </dl>
+      </section>
+    } @else if (e.puedeRegistrar) {
+      <form class="tarjeta" (submit)="$event.preventDefault(); guardar()" novalidate aria-labelledby="titulo-form">
+        <h2 id="titulo-form">Nota de la visita</h2>
+        <p class="suave">Los campos marcados con * son obligatorios. Al guardar, la nota queda cerrada y no se puede editar.</p>
+        @if (intentado() && faltan().length) {
+          <p class="aviso-campos" role="alert">Completa motivo de consulta, hallazgos y resultado de la visita.</p>
+        }
+        @for (c of campos; track c.id) {
+          <div class="campo">
+            <label [for]="'atencion-' + c.id">{{ c.etiqueta }}@if (c.obligatorio) { <span aria-hidden="true"> *</span> }</label>
+            <p class="ayuda" [id]="'ayuda-' + c.id">{{ c.ayuda }} {{ valores()[c.id].length }} de {{ limites[c.id] }} caracteres.</p>
+            <textarea
+              [id]="'atencion-' + c.id" [rows]="c.id === 'hallazgos' ? 5 : 3" [attr.maxlength]="limites[c.id]"
+              [attr.required]="c.obligatorio || null" [attr.aria-required]="c.obligatorio"
+              [attr.aria-invalid]="invalido(c.id)" [attr.aria-describedby]="'ayuda-' + c.id"
+              [value]="valores()[c.id]" (input)="escribir(c.id, $event)"
+            ></textarea>
+          </div>
+        }
+        @if (errorEnvio(); as f) {
+          <app-aviso-error [error]="f.error" [reintentable]="f.reintentable" (reintentar)="reintentar()" />
+        }
+        <div class="acciones-form">
+          <button type="submit" class="principal" [disabled]="enviando()">
+            {{ enviando() ? 'Guardando…' : 'Guardar y finalizar atención' }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      @if (errorEnvio(); as f) {
+        <app-aviso-error [error]="f.error" [reintentable]="false" />
+      }
+      <p class="tarjeta">
+        @if (e.estado === 'atendida') {
+          Esta cita se cerró sin una nota registrada en MediSlot.
+        } @else {
+          La atención se registra cuando el paciente llegó. Esta cita está en estado «{{ etiquetaEstado(e.estado) }}».
+        }
+      </p>
+    }
+  }
+}

@@ -1,0 +1,83 @@
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.dias {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.suave {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+.lista {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.cita {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-left: 4px solid var(--azul);
+}
+.hora {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--azul-profundo);
+}
+.quien {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.enlaces {
+  display: flex;
+  gap: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vacia {
+  padding: 1rem;
+  color: var(--texto-suave);
+}
+
+@media (max-width: 52rem) {
+  .cita {
+    grid-template-columns: 3.75rem 1fr;
+  }
+  .cita > .estado,
+  .enlaces {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* FE-09: acción principal de la cita en «Llegó» */
+.enlaces {
+  align-items: center;
+  flex-wrap: wrap;
+}
+a.boton.principal {
+  display: inline-flex;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radio-chico);
+  background: var(--violeta);
+  color: #fff;
+  text-decoration: none;
+}
+a.boton.principal:hover {
+  background: var(--violeta-oscuro);
+}
+a.boton.principal:focus-visible {
+  outline: var(--foco);
+  outline-offset: 2px;
+}

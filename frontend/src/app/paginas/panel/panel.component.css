@@ -1,0 +1,49 @@
+.sin-margen { margin: .5rem 0 0; }
+.periodo { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+
+/* Indicadores: mosaicos con número grande; la tasa de recuperación destaca en violeta */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .875rem; margin: 0 0 1.5rem; }
+.indicadores > div {
+  display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+  padding: 1rem 1.125rem; background: var(--azul-claro); border-radius: var(--radio);
+}
+.indicadores dt { font-size: .8125rem; font-weight: 600; color: var(--texto-suave); }
+.indicadores dd { margin: 0; font-size: 1.625rem; font-weight: 700; line-height: 1.2; color: var(--azul-profundo); font-variant-numeric: tabular-nums; }
+.indicadores .principal { grid-row: span 2; justify-content: flex-start; color: #fff; background: linear-gradient(140deg, var(--violeta), var(--violeta-oscuro)); }
+.indicadores .principal dt { color: #f1e6f6; font-size: .875rem; }
+.indicadores .principal dd { font-size: 3rem; line-height: 1.05; letter-spacing: -.02em; color: #fff; }
+
+.graficos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+.graficos > section, .historial {
+  padding: 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra);
+}
+
+.barras { display: grid; gap: .625rem; margin: 0; padding: 0; list-style: none; }
+.barras li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem; align-items: center; gap: .75rem; font-size: .875rem; }
+.valor, .numero { text-align: right; font-variant-numeric: tabular-nums; }
+.valor { font-weight: 700; }
+.pista { border-left: 1px solid var(--control); }
+.barra, .resto { display: block; height: .875rem; border-radius: 0 4px 4px 0; }
+.barra { background: var(--azul); }
+.resto { background: #c3cdd9; }
+
+.desplazable { overflow-x: auto; border: 0; box-shadow: none; }
+.especialidades { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.especialidades th, .especialidades td { padding: .5rem .625rem .5rem 0; font-weight: 500; border-bottom: 1px solid var(--linea); }
+.especialidades th { text-align: left; }
+.especialidades .numero { text-align: right; white-space: nowrap; }
+.especialidades thead > tr > * { font-size: .75rem; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; color: var(--texto-suave); }
+.especialidades tbody tr:last-child > * { border-bottom: 0; }
+.grafico { width: 35%; min-width: 6rem; }
+.apilada { display: flex; gap: 2px; min-height: .875rem; border-left: 1px solid var(--control); }
+.leyenda { display: flex; gap: 1rem; margin: 0 0 .5rem; font-size: .8125rem; color: var(--texto-suave); }
+.leyenda span { display: inline-flex; align-items: center; gap: .375rem; }
+.muestra { width: .75rem; height: .75rem; border-radius: 2px; }
+
+@media (max-width: 64rem) {
+  .graficos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .grafico { display: none; }
+  .leyenda { display: none; }
+}

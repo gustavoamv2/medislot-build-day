@@ -1,0 +1,40 @@
+<div class="encabezado">
+  <div>
+    <h1>
+      @if (datos()) { {{ nombre() }} } @else { Paciente {{ id() }} }
+    </h1>
+    <p class="fecha">Ficha administrativa</p>
+  </div>
+  @if (esMedico() && datos()) {
+    <a class="boton principal" data-testid="abrir-ficha" [routerLink]="['/pacientes', id(), 'ficha']">Abrir ficha clínica demostrativa</a>
+  }
+</div>
+
+@if (error(); as e) {
+  <app-aviso-error [error]="e" (reintentar)="recargar()" />
+} @else if (resumen.isLoading() && !datos()) {
+  <p role="status">Cargando los datos del paciente…</p>
+}
+
+@if (!error()) {
+  @if (datos(); as d) {
+    <p class="nota-demo" data-testid="datos-ficticios">Datos personales y de contacto ficticios, solo para la demostración.</p>
+    <div class="columnas">
+      <section class="tarjeta" aria-labelledby="titulo-personales">
+        <h2 id="titulo-personales">Datos personales</h2>
+        <dl class="ficha-datos">
+          @for (par of d.personales; track par[0]) { <div><dt>{{ par[0] }}</dt><dd>{{ par[1] }}</dd></div> }
+        </dl>
+      </section>
+      <section class="tarjeta" aria-labelledby="titulo-administrativos">
+        <h2 id="titulo-administrativos">Datos administrativos</h2>
+        <dl class="ficha-datos">
+          @for (par of d.administrativos; track par[0]) { <div><dt>{{ par[0] }}</dt><dd>{{ par[1] }}</dd></div> }
+        </dl>
+      </section>
+    </div>
+    @if (historial.value(); as h) {
+      <div class="tarjeta"><app-historial-original [asistencias]="h.asistencias" /></div>
+    }
+  }
+}

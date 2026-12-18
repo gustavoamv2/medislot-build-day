@@ -1,0 +1,14 @@
+.aviso-demo { padding: .75rem 1rem; color: var(--prueba); background: var(--prueba-fondo); border-radius: var(--radio); border-left: 4px solid #c58a00; }
+.resultado { max-width: 65ch; }
+.resultado p { margin: 0; }
+.resultado button { margin-top: .75rem; }
+app-aviso-error { display: block; margin-bottom: 1rem; }
+
+.reloj { margin: 1.5rem 0; }
+.acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+ul { margin: 0; padding: 0; list-style: none; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--linea); }
+li:last-child { border-bottom: 0; }
+li p { margin: 0; }
+h3 { margin: 0; font-size: 1rem; }

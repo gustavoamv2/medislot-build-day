@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Los archivos generados corresponden al contrato y a los datos
+        run: |
+          npm run gen:api
+          npm run gen:fixtures
+          git diff --exit-code -- src/app/api/esquema.ts src/app/mocks/fixtures.json
+      - run: npm run typecheck
+      - run: npm run test:ci
+      - run: npm run build
+      - name: La compilación de producción no contiene mocks
+        run: |
+          if grep -rl "MOCK_NO_IMPLEMENTADO" dist; then
+            echo "::error::La compilación de producción incluye los mocks."
+            exit 1
+          fi
+
+  e2e:
+    name: E2E con API real
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      # Instancia propia y desechable, con las mismas opciones que backend/start-demo.ps1.
+      MEDISLOT_API_URL: http://127.0.0.1:5083
+      MEDISLOT_API_PORT: '5083'
+      MEDISLOT_DB_NAME: medislot_demo
+      MEDISLOT_ALLOW_DEMO_RESET: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      # Las ramas del frontend no traen el backend hasta integrarlas. En main su ausencia es un error.
+      - name: Comprobar que la rama incluye el backend
+        id: backend
+        run: |
+          if [ -f backend/compose.yml ]; then
+            echo "presente=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "::error::Falta backend/compose.yml en main."
+            exit 1
+          else
+            echo "::warning::E2E NO EJECUTADAS: esta rama no incluye el backend."
+          fi
+      - uses: actions/setup-node@v7
+        if: steps.backend.outputs.presente
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tests/e2e/package-lock.json
+      - name: Levantar PostgreSQL y el API
+        if: steps.backend.outputs.presente
+        run: |
+          docker compose -f backend/compose.yml up --build -d
+          curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors "$MEDISLOT_API_URL/health"
+      - name: Instalar dependencias
+        if: steps.backend.outputs.presente
+        run: |
+          npm ci --prefix frontend
+          npm ci --prefix tests/e2e
+      - name: Revisar tipos de las pruebas
+        if: steps.backend.outputs.presente
+        run: npm run typecheck --prefix tests/e2e
+      - name: CA1 a CA5, errores y accesibilidad
+        if: steps.backend.outputs.presente
+        run: npm test --prefix tests/e2e -- --reporter=list,github
+      - name: Registro del API
+        if: failure() && steps.backend.outputs.presente
+        run: docker compose -f backend/compose.yml logs --tail 200 api
+      - uses: actions/upload-artifact@v7
+        if: failure() && steps.backend.outputs.presente
+        with:
+          name: resultados-e2e
+          path: tests/e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7

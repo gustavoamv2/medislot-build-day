@@ -1,0 +1,14 @@
+.nota-orden { margin: -.5rem 0 1.5rem; padding: .875rem 1rem; color: var(--violeta-oscuro); background: var(--lavanda); border-radius: var(--radio); }
+.nota-demo { margin-bottom: 1rem; }
+.resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .75rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.resumen li { display: flex; align-items: baseline; gap: .625rem; padding: .875rem 1rem; background: var(--azul-claro); border-radius: var(--radio); }
+.resumen .total { font-size: 1.75rem; font-weight: 700; line-height: 1; color: var(--azul-profundo); font-variant-numeric: tabular-nums; }
+.filtros { margin-bottom: 1rem; }
+tbody th { font-weight: 650; }
+
+.codigo {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}

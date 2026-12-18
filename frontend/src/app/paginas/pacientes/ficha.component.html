@@ -1,0 +1,123 @@
+<div class="encabezado">
+  <div>
+    <h1>Ficha clínica</h1>
+    <p class="fecha">
+      @if (ficha.value()) { {{ nombre() }} · } {{ id() }}
+    </p>
+  </div>
+  <a [routerLink]="['/pacientes', id()]">Ver datos administrativos</a>
+</div>
+
+@if (error(); as e) {
+  <app-aviso-error [error]="e" (reintentar)="ficha.reload()" />
+} @else if (ficha.isLoading() && !ficha.value()) {
+  <p role="status">Cargando la ficha…</p>
+}
+
+@if (!error()) {
+  @if (ficha.value(); as f) {
+    <p class="aviso-demo" data-testid="datos-ficticios">
+      <strong>Ficha demostrativa: toda la información clínica es ficticia.</strong>
+      Solo la pestaña de asistencia proviene del historial original del desafío. No sirve para decisiones clínicas.
+    </p>
+
+    <div class="pestanas" role="tablist" aria-label="Secciones de la ficha">
+      @for (p of pestanas; track p.id; let i = $index) {
+        <button
+          #pestana type="button" role="tab" [id]="'pestana-' + p.id" [attr.aria-controls]="'panel-' + p.id"
+          [attr.aria-selected]="activa() === p.id" [tabIndex]="activa() === p.id ? 0 : -1"
+          (click)="elegir(p.id)" (keydown)="teclado($event, i)"
+        >{{ p.texto }}</button>
+      }
+    </div>
+
+    <section class="tarjeta panel" role="tabpanel" [id]="'panel-' + activa()" [attr.aria-labelledby]="'pestana-' + activa()" tabindex="0">
+      @switch (activa()) {
+        @case ('resumen') {
+          <dl class="ficha-datos">
+            <div><dt>Paciente</dt><dd>{{ nombre() }}</dd></div>
+            <div><dt>Código</dt><dd>{{ f.paciente.pacienteId }}</dd></div>
+            <div><dt>Resumen de la última atención</dt><dd>{{ texto(f.resumen) }} <span class="insignia insignia-marca">Simulada</span></dd></div>
+            <div><dt>Alergias registradas</dt><dd>{{ f.alergias.length ? f.alergias.length : 'Sin registros simulados' }}</dd></div>
+            <div><dt>Medicamentos registrados</dt><dd>{{ f.medicamentosRegistrados.length || 'Sin registros simulados' }}</dd></div>
+          </dl>
+        }
+        @case ('atenciones') {
+          @if (f.visitasRegistradas?.length) {
+            <section class="registradas" data-testid="visitas-registradas" aria-labelledby="titulo-registradas">
+              <h2 id="titulo-registradas">Registradas en MediSlot <span class="insignia insignia-marca">Ficticias</span></h2>
+              @for (v of f.visitasRegistradas; track v.citaId) {
+                <article class="atencion">
+                  <h3>{{ fechaHoraNota(v.registradaEn) }} · {{ v.profesionalNombre }}</h3>
+                  <p><strong>Motivo:</strong> {{ v.motivo }}</p>
+                  <p><strong>Resultado:</strong> {{ v.resultado }}</p>
+                  <a [routerLink]="['/mi-agenda/citas', v.citaId, 'atencion']">Ver nota completa</a>
+                </article>
+              }
+            </section>
+            <h2 class="separador">Historial simulado</h2>
+          }
+          @for (a of f.atenciones; track a.id) {
+            <article class="atencion">
+              <h2>{{ fechaCorta(a.fecha) }} · {{ texto(a.especialidad) }} <span class="insignia insignia-marca">Simulada</span></h2>
+              <p class="suave">{{ texto(a.profesionalNombre) }}</p>
+              <p>{{ texto(a.resumen) }}</p>
+            </article>
+          } @empty {
+            <p>Sin atenciones simuladas en este ejemplo.</p>
+          }
+        }
+        @case ('asistencia') {
+          @if (errorHistorial(); as e) {
+            <app-aviso-error [error]="e" (reintentar)="historial.reload()" />
+          } @else if (historial.value()) {
+            <app-historial-original [asistencias]="historial.value()!.asistencias" />
+          } @else {
+            <p role="status">Cargando el historial original…</p>
+          }
+        }
+        @case ('antecedentes') {
+          <div class="grupos">
+            <section>
+              <h2>Antecedentes</h2>
+              @for (r of f.antecedentes; track $index) {
+                <p class="registro">{{ r.descripcion }} <span class="suave">{{ fecha(r.fecha) }}</span></p>
+              } @empty { <p class="suave">Sin registros simulados en este ejemplo.</p> }
+            </section>
+            <section>
+              <h2>Alergias</h2>
+              @for (r of f.alergias; track $index) {
+                <p class="registro">{{ r.descripcion }} <span class="suave">{{ fecha(r.fecha) }}</span></p>
+              } @empty { <p class="suave">Sin registros simulados en este ejemplo.</p> }
+            </section>
+            <section>
+              <h2>Medicamentos registrados</h2>
+              @for (r of f.medicamentosRegistrados; track $index) {
+                <p class="registro">{{ r.descripcion }} <span class="suave">{{ fecha(r.fecha) }}</span></p>
+              } @empty { <p class="suave">Sin registros simulados en este ejemplo.</p> }
+            </section>
+          </div>
+          <h2>Resultados de exámenes (ficticios)</h2>
+          @if (f.resultados.length) {
+            <div class="desplazable">
+              <table class="tabla">
+                <thead><tr><th scope="col">Examen</th><th scope="col">Resultado</th><th scope="col">Fecha</th></tr></thead>
+                <tbody>
+                  @for (r of f.resultados; track $index) {
+                    <tr>
+                      <th scope="row">{{ r.nombre }}</th>
+                      <td>{{ texto(r.valor) }} {{ r.unidad ?? '' }}</td>
+                      <td>{{ fecha(r.fecha) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="suave">Sin registros simulados en este ejemplo.</p>
+          }
+        }
+      }
+    </section>
+  }
+}
