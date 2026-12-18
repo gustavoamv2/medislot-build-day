@@ -3,10 +3,30 @@ import { type APIRequestContext, type APIResponse, type Page, test as base, expe
 export { expect };
 
 const CENTRO = 'CEN-01';
+/** Contraseña de los perfiles de prueba del API clínico. Solo por variable de entorno, nunca en el código. */
+const CLAVE = process.env['MEDISLOT_DEMO_PASSWORD'];
+
+/** El servidor decide el modo: el legado (5083) no publica /api/auth; el clínico (5088) exige sesión. */
+export async function esClinico(http: APIRequestContext): Promise<boolean> {
+  return (await http.get('/api/auth/me')).status() !== 404;
+}
 
 /** Acceso directo al API real: solo para preparar, provocar conflictos y contrastar lo que muestra la pantalla. */
 export class Api {
-  constructor(private readonly http: APIRequestContext) {}
+  constructor(readonly http: APIRequestContext, readonly clinico = false) {}
+
+  /** Modo clínico: la cookie de sesión queda en el contexto del navegador, compartida con la página. */
+  async ingresar(usuario: string): Promise<void> {
+    const r = await this.http.post('/api/auth/login', {
+      data: { usuario, contrasena: CLAVE }, headers: { 'X-MediSlot-CSRF': '1' },
+    });
+    expect(r.ok(), `ingreso de ${usuario}: ${r.status()}`).toBe(true);
+  }
+
+  async cambiarA(usuario: string): Promise<void> {
+    await this.http.post('/api/auth/logout', { headers: { 'X-MediSlot-CSRF': '1' } });
+    await this.ingresar(usuario);
+  }
 
   async leer<T>(ruta: string, params: Record<string, string> = {}): Promise<T> {
     const r = await this.http.get(ruta, { params });
@@ -15,7 +35,8 @@ export class Api {
   }
 
   enviar(ruta: string, data?: object, clave: string = crypto.randomUUID()): Promise<APIResponse> {
-    return this.http.post(ruta, { data, headers: { 'X-Usuario-Id': 'SEC-DEMO-02', 'Idempotency-Key': clave } });
+    const identidad: Record<string, string> = this.clinico ? { 'X-MediSlot-CSRF': '1' } : { 'X-Usuario-Id': 'SEC-DEMO-02' };
+    return this.http.post(ruta, { data, headers: { ...identidad, 'Idempotency-Key': clave } });
   }
 
   async cita(id: string, fecha: string): Promise<{ id: string; estado: string; version: number; cupoId: string | null }> {
@@ -35,11 +56,17 @@ export class Api {
   }
 }
 
-/** Cada prueba parte con los datos originales del servidor. */
+/**
+ * Cada prueba parte con los datos originales del servidor. En modo clínico entra como secretaria.demo
+ * (perfil con permiso de escenarios demo) antes de reiniciar.
+ */
 export const test = base.extend<{ api: Api }>({
   api: [
-    async ({ request }, use) => {
-      const api = new Api(request);
+    async ({ page }, use, info) => {
+      const clinico = await esClinico(page.request);
+      info.skip(clinico && !CLAVE, 'Define MEDISLOT_DEMO_PASSWORD para correr los criterios contra el API clínico.');
+      const api = new Api(page.request, clinico);
+      if (clinico) await api.ingresar('secretaria.demo');
       expect((await api.enviar('/api/demo/reiniciar')).ok()).toBe(true);
       await use(api);
     },
@@ -58,6 +85,13 @@ export async function prepararCaso(page: Page, id: string): Promise<void> {
 }
 
 export const panelCita = (page: Page) => page.getByRole('complementary');
+
+/** El panel es de jefatura: en modo clínico se entra con ese perfil, como lo haría una persona. */
+export async function abrirPanelJefatura(page: Page, api: Api): Promise<void> {
+  if (!api.clinico) return page.getByRole('link', { name: 'Panel de jefatura' }).click();
+  await api.cambiarA('jefatura.demo');
+  await page.goto('/panel');
+}
 export const detalleCupo = (page: Page) => page.locator('app-detalle-cupo');
 
 export async function cancelarCita(page: Page): Promise<void> {

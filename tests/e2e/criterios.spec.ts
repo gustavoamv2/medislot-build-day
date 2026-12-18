@@ -1,10 +1,10 @@
 import {
-  cancelarCita, detalleCupo, expect, filasOfertas, liberarYAbrirCupo, ofrecer, panelCita, prepararCaso, responder, test,
+  abrirPanelJefatura, cancelarCita, detalleCupo, expect, filasOfertas, liberarYAbrirCupo, ofrecer, panelCita, prepararCaso, responder, test,
 } from './apoyo';
 
 const DIA = '2026-12-17';
 
-test('CA1: el cupo de Cardiología recomienda a PAC-022, luego PAC-014 y PAC-031', async ({ page }) => {
+test('CA1: el cupo de Cardiología recomienda a PAC-022, luego PAC-014 y PAC-031', async ({ page, api }) => {
   await prepararCaso(page, 'CA1');
   await expect(panelCita(page).getByRole('heading', { name: 'Cita CIT-0068' })).toBeVisible();
   await liberarYAbrirCupo(page);
@@ -14,6 +14,14 @@ test('CA1: el cupo de Cardiología recomienda a PAC-022, luego PAC-014 y PAC-031
   await expect(siguientes.nth(0)).toHaveText('PAC-014');
   await expect(siguientes.nth(1)).toHaveText('PAC-031');
 
+  // PAC-070 es de otro centro: nunca es candidato. El API clínico (5088) ni siquiera lo lista entre
+  // los no elegibles (no expone pacientes de otro centro); el legado (5083) lo muestra con su motivo.
+  await expect(siguientes.filter({ hasText: 'PAC-070' })).toHaveCount(0);
+  await expect(detalleCupo(page).locator('.paciente')).not.toHaveText('PAC-070');
+  if (api.clinico) {
+    await expect(detalleCupo(page).getByText('PAC-070')).toHaveCount(0);
+    return;
+  }
   await detalleCupo(page).getByText('No elegibles').click();
   await expect(detalleCupo(page).locator('details li').filter({ hasText: 'PAC-070' })).toBeVisible();
 });
@@ -85,11 +93,12 @@ test('aceptar una oferta crea la cita y el panel de jefatura lo refleja', async 
   expect((await api.cita('CIT-0068', DIA)).estado).toBe('cancelada');
   expect((await api.cupos(DIA)).map((c) => c.estadoGestion)).toEqual(['recuperado']);
 
+  // Los totales se leen como secretaría: jefatura no consulta la agenda.
+  const { totales } = await api.leer<{ totales: Record<string, number> }>('/api/agenda', { fecha: DIA, centroId: 'CEN-01' });
   const pedidos: string[] = [];
   page.on('request', (r) => pedidos.push(new URL(r.url()).pathname));
-  await page.getByRole('link', { name: 'Panel de jefatura' }).click();
+  await abrirPanelJefatura(page, api);
   await expect(page.locator('[data-indicador=tasa]')).toHaveText('100 %');
-  const { totales } = await api.leer<{ totales: Record<string, number> }>('/api/agenda', { fecha: DIA, centroId: 'CEN-01' });
   await page.getByLabel('Desde').fill(DIA);
   await page.getByLabel('Hasta').fill(DIA);
   for (const [estado, total] of Object.entries(totales)) {

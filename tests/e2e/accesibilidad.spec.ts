@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { detalleCupo, expect, liberarYAbrirCupo, panelCita, prepararCaso, test } from './apoyo';
+import { type Api, abrirPanelJefatura, detalleCupo, expect, liberarYAbrirCupo, panelCita, prepararCaso, test } from './apoyo';
 
-const PAGINAS = ['/agenda', '/espera', '/cupos', '/panel', '/recordatorios', '/demo'];
+const TODAS = ['/agenda', '/espera', '/cupos', '/panel', '/recordatorios', '/demo'];
+/** Con sesión clínica se revisan las secciones de secretaría; las de jefatura y médico, en calidad-clinica.spec.ts. */
+const paginas = (api: Api) => TODAS.filter((r) => !api.clinico || r !== '/panel');
 
 async function sinFaltas(page: Page, donde: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
@@ -18,14 +20,14 @@ async function abrir(page: Page, ruta: string): Promise<void> {
   await expect(page.getByText(/^Cargando/)).toHaveCount(0);
 }
 
-test('axe no encuentra faltas WCAG A/AA en las secciones', async ({ page }) => {
-  for (const ruta of PAGINAS) {
+test('axe no encuentra faltas WCAG A/AA en las secciones', async ({ page, api }) => {
+  for (const ruta of paginas(api)) {
     await abrir(page, ruta);
     await sinFaltas(page, ruta);
   }
 });
 
-test('axe no encuentra faltas en el panel de cita, el diálogo, el cupo ni el aviso de error', async ({ page }) => {
+test('axe no encuentra faltas en el panel de cita, el diálogo, el cupo ni el aviso de error', async ({ page, api }) => {
   await prepararCaso(page, 'CA1');
   await expect(panelCita(page)).toBeVisible();
   await sinFaltas(page, 'panel de cita');
@@ -37,11 +39,16 @@ test('axe no encuentra faltas en el panel de cita, el diálogo, el cupo ni el av
   await detalleCupo(page).getByRole('button', { name: 'Ofrecer a PAC-022' }).click();
   await expect(detalleCupo(page).getByText('Oferta en curso para PAC-022')).toBeVisible();
   await sinFaltas(page, 'cupo con oferta');
-  await page.getByRole('link', { name: 'Panel de jefatura' }).click();
+  await abrirPanelJefatura(page, api);
   await expect(page.getByRole('region', { name: 'Historial de ofertas' })).toBeVisible();
   await sinFaltas(page, 'panel con historial');
   await page.route('**/api/recordatorios?**', (r) => r.abort());
-  await page.getByRole('link', { name: 'Recordatorios' }).click();
+  if (api.clinico) {
+    await api.cambiarA('secretaria.demo');
+    await page.goto('/recordatorios');
+  } else {
+    await page.getByRole('link', { name: 'Recordatorios' }).click();
+  }
   await expect(page.getByRole('alert')).toBeVisible();
   await sinFaltas(page, 'aviso de error');
 });
@@ -87,9 +94,9 @@ test('el enlace para saltar al contenido es lo primero que recibe el foco', asyn
 });
 
 for (const width of [375, 768]) {
-  test(`a ${width} px ninguna sección se desborda hacia el lado`, async ({ page }) => {
+  test(`a ${width} px ninguna sección se desborda hacia el lado`, async ({ page, api }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const ruta of PAGINAS) {
+    for (const ruta of paginas(api)) {
       await abrir(page, ruta);
       const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect.soft(sobra, ruta).toBeLessThanOrEqual(0);

@@ -49,10 +49,14 @@ test('si se pierde la respuesta, reintentar no repite la cancelación', async ({
   expect(await api.cupos(DIA)).toHaveLength(1);
 });
 
-test('sin conexión, cada sección avisa y se recupera al reintentar', async ({ page }) => {
-  for (const [ruta, api] of [
+test('sin conexión, cada sección avisa y se recupera al reintentar', async ({ page, api: servidor }) => {
+  const secciones = [
     ['/agenda', 'agenda'], ['/cupos', 'cupos'], ['/panel', 'reportes/cupos'], ['/recordatorios', 'recordatorios'],
-  ]) {
+  ];
+  // Con sesión, el panel es de jefatura: se revisa al final con ese perfil.
+  if (servidor.clinico) secciones.push(secciones.splice(2, 1)[0]);
+  for (const [ruta, api] of secciones) {
+    if (servidor.clinico && ruta === '/panel') await servidor.cambiarA('jefatura.demo');
     const patron = new RegExp(`/api/${api}\\?`);
     await page.route(patron, (r) => r.abort('connectionrefused'));
     await page.goto(ruta);
@@ -63,8 +67,8 @@ test('sin conexión, cada sección avisa y se recupera al reintentar', async ({ 
   }
 });
 
-test('los errores del API llegan como ProblemDetails, con 400 y 409 bien separados', async ({ request, api }) => {
-  const sinCentro = await request.get('/api/agenda?fecha=2026-12-16');
+test('los errores del API llegan como ProblemDetails, con 400 y 409 bien separados', async ({ api }) => {
+  const sinCentro = await api.http.get('/api/agenda?fecha=2026-12-16');
   expect(sinCentro.status()).toBe(400);
   expect(sinCentro.headers()['content-type']).toContain('application/problem+json');
   expect(await sinCentro.json()).toMatchObject({ status: 400, codigo: 'ENTRADA_INVALIDA' });
