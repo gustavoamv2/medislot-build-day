@@ -47,9 +47,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      # Instancia propia y desechable, con las mismas opciones que backend/start-demo.ps1.
-      MEDISLOT_API_URL: http://127.0.0.1:5083
-      MEDISLOT_API_PORT: '5083'
+      # Instancia clínica desechable del runner, nunca el servicio público de Render.
+      MEDISLOT_API_URL: http://127.0.0.1:5088
+      MEDISLOT_API_PORT: '5088'
+      MEDISLOT_AUTH_MODE: clinical
       MEDISLOT_DB_NAME: medislot_demo
       MEDISLOT_ALLOW_DEMO_RESET: 'true'
     steps:
@@ -60,8 +61,8 @@ jobs:
         run: |
           if [ -f backend/compose.yml ]; then
             echo "presente=true" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            echo "::error::Falta backend/compose.yml en main."
+          elif [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$GITHUB_REF" = "refs/heads/release/render" ]; then
+            echo "::error::Falta backend/compose.yml en la rama integrada."
             exit 1
           else
             echo "::warning::E2E NO EJECUTADAS: esta rama no incluye el backend."
@@ -74,11 +75,22 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             tests/e2e/package-lock.json
+      - name: Generar credencial clínica efímera de CI
+        if: steps.backend.outputs.presente
+        run: |
+          clave="$(openssl rand -hex 24)"
+          echo "::add-mask::$clave"
+          echo "MEDISLOT_DEMO_PASSWORD=$clave" >> "$GITHUB_ENV"
       - name: Levantar PostgreSQL y el API
         if: steps.backend.outputs.presente
         run: |
           docker compose -f backend/compose.yml up --build -d
           curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors "$MEDISLOT_API_URL/health"
+          estado="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$MEDISLOT_API_URL/api/auth/me")"
+          if [ "$estado" != '401' ]; then
+            echo "::error::CI requiere un API clínico: /api/auth/me sin sesión devolvió $estado (esperado 401)."
+            exit 1
+          fi
       - name: Instalar dependencias
         if: steps.backend.outputs.presente
         run: |
