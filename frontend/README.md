@@ -126,9 +126,8 @@ Las capturas contra el API real (puerto 5088) están en `docs/capturas/fe-08/`.
 
 ## Registro de atención (FE-09)
 
-Implementa la propuesta BE-11 de `backend/HANDOFF-CLINICAL.md`. **Aún no está en `contracts/openapi.yaml` (v1.1.0)**:
-los tipos `EstadoAtencion`, `AtencionRegistrada` y `RegistroAtencion` viven en `src/app/api/modelos.ts`, marcados
-como propuesta, hasta que el contrato se versione y se regeneren con `npm run gen:api`.
+Consume BE-11 del contrato OpenAPI v1.2.0 (`GET` y `POST /api/citas/{id}/atencion`, y `visitasRegistradas` en la ficha).
+Los tipos se generan con `npm run gen:api`; ya no hay tipos provisionales.
 
 - **Mi agenda:** una cita en «Llegó» muestra «Registrar atención»; una cita atendida muestra «Ver atención».
 - **`/mi-agenda/citas/:id/atencion` (solo médico):** identificación del paciente, el médico y la cita; accesos a la
@@ -141,6 +140,7 @@ como propuesta, hasta que el contrato se versione y se regeneren con `npm run ge
 - **Ficha:** la pestaña de atenciones muestra «Registradas en MediSlot» (`visitasRegistradas`) aparte del historial simulado.
 - Una cita atendida importada sin nota dice que no hay nota; nunca se inventa una.
 
-El mock de desarrollo simula BE-11 (solo el médico de la cita, 400 por largo, 409 por versión, estado o segunda nota).
-Contra el API real, `tests/e2e/atencion.spec.ts` se omite y lo dice mientras el servidor no publique el endpoint.
-Capturas con el mock en `docs/capturas/fe-09/`.
+El mock de desarrollo replica BE-11 (solo el médico de la cita, 400 por largo, 409 por versión, estado o segunda nota).
+`tests/e2e/atencion.spec.ts` corre contra el API clínico: registra la nota, comprueba que persiste al recargar,
+que una segunda nota da 409, que una cita importada no inventa nota y que secretaría y jefatura reciben 403.
+Capturas contra el API real (5088) en `docs/capturas/fe-09/`.

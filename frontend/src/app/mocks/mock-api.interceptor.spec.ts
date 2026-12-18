@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import type {
-  Agenda, Asistencias, Cita, Cupo, EstadoAtencion, FichaClinicaDemo, FichaConVisitas, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
+  Agenda, Asistencias, Cita, Cupo, EstadoAtencion, FichaClinicaDemo, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
   TransicionResponse,
 } from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
@@ -338,7 +338,7 @@ describe('mockApiInterceptor', () => {
       }));
       const ag = await firstValueFrom(http.get<Agenda>('/api/medicos/me/agenda', { params: { fecha: '2026-12-16', centroId: 'CEN-01' } }));
       expect(ag.citas.find((c) => c.id === 'CIT-0050')?.estado).toBe('atendida');
-      const ficha = await firstValueFrom(http.get<FichaConVisitas>(`/api/pacientes/${r.pacienteId}/ficha`));
+      const ficha = await firstValueFrom(http.get<FichaClinicaDemo>(`/api/pacientes/${r.pacienteId}/ficha`));
       expect(ficha.visitasRegistradas?.map((v) => v.citaId)).toEqual(['CIT-0050']);
     });
 

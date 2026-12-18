@@ -52,41 +52,9 @@ export type AtencionSimulada = Esquemas['AtencionClinica'];
 export type ResultadoExamen = Esquemas['ResultadoClinico'];
 export type FichaClinicaDemo = Esquemas['FichaClinicaDemo'];
 
-/*
- * Registro de atención (FE-09). PROPUESTA posterior a v1.1.0, tomada de HANDOFF-CLINICAL.md (BE-11):
- * aún no está en contracts/openapi.yaml. Al versionarse el contrato se reemplaza por los tipos generados.
- * Toda nota es ficticia (`datosFicticios: true`, `fuente: 'simulada'`).
- */
-export interface AtencionRegistrada {
-  citaId: string;
-  profesionalId: string;
-  profesionalNombre: string;
-  actorId: string;
-  registradaEn: string;
-  motivo: string;
-  hallazgos: string;
-  resultado: string;
-  observaciones: string | null;
-  datosFicticios: true;
-  fuente: 'simulada';
-}
-export interface EstadoAtencion {
-  citaId: string;
-  pacienteId: string;
-  estado: EstadoCita;
-  version: number;
-  /** Solo true para una cita en `llego` que aún no tiene nota. */
-  puedeRegistrar: boolean;
-  atencion: AtencionRegistrada | null;
-}
-export interface RegistroAtencion {
-  version: number;
-  motivo: string;
-  hallazgos: string;
-  resultado: string;
-  observaciones: string | null;
-}
-/** Límites de BE-11 (caracteres). */
+// Registro de atención (FE-09 / BE-11, contrato v1.2.0). Toda nota es ficticia.
+export type AtencionRegistrada = Esquemas['AtencionRegistrada'];
+export type EstadoAtencion = Esquemas['EstadoAtencion'];
+export type RegistroAtencion = Esquemas['RegistroAtencion'];
+/** Límites de RegistroAtencion en el contrato v1.2.0 (caracteres), para contadores y maxlength. */
 export const LIMITES_ATENCION = { motivo: 1000, hallazgos: 4000, resultado: 2000, observaciones: 2000 } as const;
-/** La ficha agrega las visitas cerradas en MediSlot, separadas de las atenciones históricas simuladas. */
-export type FichaConVisitas = FichaClinicaDemo & { visitasRegistradas?: AtencionRegistrada[] };

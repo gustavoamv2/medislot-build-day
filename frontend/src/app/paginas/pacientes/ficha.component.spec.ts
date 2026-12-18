@@ -92,7 +92,7 @@ describe('FichaComponent', () => {
         registradaEn: '2026-12-16T12:10:00-03:00', motivo: 'Control ficticio', hallazgos: 'Sin hallazgos (ejemplo)',
         resultado: 'Alta (ejemplo)', observaciones: null, datosFicticios: true, fuente: 'simulada',
       }],
-    } as FichaClinicaDemo);
+    });
     await elegir('Atenciones clínicas (simuladas)');
     const registradas = p.raiz.querySelector('[data-testid=visitas-registradas]')!;
     expect(registradas.querySelector('h2')?.textContent).toContain('Registradas en MediSlot');

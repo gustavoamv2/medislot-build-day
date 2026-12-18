@@ -78,7 +78,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. */
+        /** @description Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales. */
         post: operations["transicionarCita"];
         delete?: never;
         options?: never;
@@ -432,6 +432,24 @@ export interface paths {
         get: operations["obtenerFichaClinicaDemo"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/citas/{id}/atencion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Solo médico de la cita y centro; la nota final es de solo lectura. Puede registrar si el estado es llego y no existe nota. */
+        get: operations["obtenerEstadoAtencion"];
+        put?: never;
+        /** @description Solo médico asignado: guarda una nota ficticia final y la transición llego -> atendida en una única transacción. Reintento idéntico conserva la nota; no sobrescribir. */
+        post: operations["registrarAtencion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -798,6 +816,39 @@ export interface components {
             medicamentosRegistrados: components["schemas"]["ObservacionClinica"][];
             atenciones: components["schemas"]["AtencionClinica"][];
             resultados: components["schemas"]["ResultadoClinico"][];
+            /** @description Notas finales ficticias registradas en MediSlot. Campo agregado en BE-11; ausente en servidores anteriores. */
+            visitasRegistradas?: components["schemas"]["AtencionRegistrada"][];
+        };
+        AtencionRegistrada: {
+            citaId: string;
+            profesionalId: string;
+            profesionalNombre: string;
+            actorId: string;
+            /** Format: date-time */
+            registradaEn: string;
+            motivo: string;
+            hallazgos: string;
+            resultado: string;
+            observaciones: string | null;
+            /** @constant */
+            datosFicticios: true;
+            /** @constant */
+            fuente: "simulada";
+        };
+        EstadoAtencion: {
+            citaId: string;
+            pacienteId: string;
+            estado: components["schemas"]["EstadoCita"];
+            version: number;
+            puedeRegistrar: boolean;
+            atencion: components["schemas"]["AtencionRegistrada"] | null;
+        };
+        RegistroAtencion: {
+            version: number;
+            motivo: string;
+            hallazgos: string;
+            resultado: string;
+            observaciones?: string | null;
         };
     };
     responses: never;
@@ -2604,6 +2655,147 @@ export interface operations {
             };
             /** @description Recurso no encontrado o modo clínico deshabilitado */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerEstadoAtencion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado de la cita y nota final, si existe */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoAtencion"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Cita ajena, rol no autorizado o falta de CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Modo clínico no habilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflicto de versión, estado o atención finalizada */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    registrarAtencion: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-MediSlot-CSRF": "1";
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistroAtencion"];
+            };
+        };
+        responses: {
+            /** @description Estado de la cita y nota final, si existe */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoAtencion"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Cita ajena, rol no autorizado o falta de CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Modo clínico no habilitado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflicto de versión, estado o atención finalizada */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
