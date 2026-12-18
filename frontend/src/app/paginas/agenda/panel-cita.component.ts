@@ -9,6 +9,7 @@ import { describirError, type ErrorVisible } from '../../api/errores';
 import type { Cita, EstadoCita, TransicionResponse } from '../../api/modelos';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { ClaveIntencion } from '../../core/clave-intencion';
+import { describirOrigen, nombrePaciente, nombreProfesional } from '../../core/clinica';
 import { abrirConfirmacion } from '../../core/confirmar.component';
 import { ACCIONES_CITA, type AccionCita, etiquetaEstado } from '../../core/estados';
 import { fechaCorta, horaEnZona } from '../../core/fechas';
@@ -64,6 +65,16 @@ export class PanelCitaComponent {
   protected readonly tipoConsulta = computed(() => {
     const codigo = this.cita().tipoConsultaCodigo;
     return this.sesion.catalogos()?.tiposConsulta.find((t) => t.codigo === codigo)?.valor ?? codigo;
+  });
+  /** Solo en modo clínico el servidor envía identidad y origen; en v1.0.1 se mantiene la vista anterior. */
+  protected readonly clinica = computed(() => {
+    const cita = this.cita();
+    if (cita.paciente === undefined) return null;
+    return {
+      paciente: nombrePaciente(cita.paciente),
+      medico: nombreProfesional(cita.profesional),
+      ...describirOrigen(cita.origen, this.sesion.reloj()?.zona ?? 'America/Santiago'),
+    };
   });
   protected readonly fechasRiesgo = computed(() =>
     this.cita().riesgoInasistencia.fechas.map(fechaCorta).join(', '),

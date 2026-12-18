@@ -1,0 +1,43 @@
+<div class="encabezado">
+  <div>
+    <h1>Mi agenda</h1>
+    <p class="fecha">{{ fechaTexto() }}</p>
+  </div>
+  <div class="dias" role="group" aria-label="Cambiar de día">
+    <button type="button" (click)="moverDia(-1)">Día anterior</button>
+    <button type="button" class="sutil" (click)="hoy()">Hoy</button>
+    <button type="button" (click)="moverDia(1)">Día siguiente</button>
+  </div>
+</div>
+
+<p class="suave">
+  Citas de {{ auth.sesion()?.nombreCompleto ?? 'tu agenda' }}. Los cambios de estado los registra secretaría.
+  Nombres e información clínica son ficticios.
+</p>
+
+@if (error(); as e) {
+  <app-aviso-error [error]="e" (reintentar)="agenda.reload()" />
+} @else if (agenda.isLoading() && !agenda.value()) {
+  <p role="status">Cargando tu agenda…</p>
+} @else {
+  <ol class="lista">
+    @for (c of citas(); track c.id) {
+      <li class="tarjeta cita" data-testid="cita-medico">
+        <span class="hora">{{ hora(c) }}</span>
+        <div class="quien">
+          <strong>{{ nombrePaciente(c.paciente) }}</strong>
+          <span class="suave">{{ c.pacienteId }} · {{ c.especialidad.valor }} · Box {{ c.boxId }}</span>
+        </div>
+        <span [class]="'estado estado-' + c.estado">{{ etiquetaEstado(c.estado) }}</span>
+        <div class="enlaces">
+          <a [routerLink]="['/pacientes', c.pacienteId]">Ver paciente</a>
+          @if (conFicha(c)) {
+            <a data-testid="abrir-ficha" [routerLink]="['/pacientes', c.pacienteId, 'ficha']">Abrir ficha</a>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="vacia">No tienes citas este día.</li>
+    }
+  </ol>
+}

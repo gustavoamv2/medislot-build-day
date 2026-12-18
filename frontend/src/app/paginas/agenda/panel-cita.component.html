@@ -29,9 +29,27 @@
   }
 
   <dl>
-    <div><dt>Paciente</dt><dd>{{ cita().pacienteId }}</dd></div>
-    <div><dt>Horario</dt><dd>{{ horario() }}</dd></div>
-    <div><dt>Profesional</dt><dd>{{ cita().profesionalId }}</dd></div>
+    @if (clinica(); as c) {
+      <div>
+        <dt>Paciente</dt>
+        <dd>
+          {{ c.paciente }}
+          <span class="codigo">{{ cita().pacienteId }}</span>
+        </dd>
+      </div>
+      <div><dt>Horario</dt><dd>{{ horario() }}</dd></div>
+      <div>
+        <dt>Médico tratante</dt>
+        <dd>{{ c.medico }} <span class="codigo">{{ cita().profesionalId }}</span></dd>
+      </div>
+      <div><dt>Origen</dt><dd>{{ c.origen }}</dd></div>
+      <div><dt>Agendada el</dt><dd>{{ c.creadaEn }}</dd></div>
+      <div><dt>Agendada por</dt><dd>{{ c.creadaPor }}</dd></div>
+    } @else {
+      <div><dt>Paciente</dt><dd>{{ cita().pacienteId }}</dd></div>
+      <div><dt>Horario</dt><dd>{{ horario() }}</dd></div>
+      <div><dt>Profesional</dt><dd>{{ cita().profesionalId }}</dd></div>
+    }
     <div><dt>Box</dt><dd>{{ cita().boxId }}</dd></div>
     <div>
       <dt>Especialidad</dt>
@@ -42,6 +60,12 @@
       <div><dt>Cupo asociado</dt><dd>{{ cupo }}</dd></div>
     }
   </dl>
+
+  @if (clinica()) {
+    <p class="ver-paciente">
+      <a data-testid="ver-paciente" [routerLink]="['/pacientes', cita().pacienteId]">Ver datos del paciente</a>
+    </p>
+  }
 
   @if (cita().riesgoInasistencia; as r) {
     @if (r.riesgo) {

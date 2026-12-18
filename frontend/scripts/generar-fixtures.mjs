@@ -67,7 +67,10 @@ for (const c of agenda) {
 
 const desde = sumarDias(HOY, -DIAS_RIESGO);
 const ausencias = new Map();
-for (const h of leerCsv('historial_asistencia.csv')) {
+const historialOriginal = leerCsv('historial_asistencia.csv');
+// FE-07: historial de asistencia tal como lo entrega el desafío (fuente original, sin profesional ni diagnóstico).
+const historial = historialOriginal.map((h) => ({ pacienteId: h.paciente_id, fecha: h.fecha, estado: h.estado_final }));
+for (const h of historialOriginal) {
   if (h.estado_final === 'no_asistio' && h.fecha >= desde && h.fecha <= HOY) {
     ausencias.set(h.paciente_id, [...(ausencias.get(h.paciente_id) ?? []), h.fecha].sort());
   }
@@ -148,6 +151,7 @@ const fixtures = {
   },
   citas,
   listaEspera,
+  historial,
 };
 
 writeFileSync(salida, JSON.stringify(fixtures, null, 1) + '\n');

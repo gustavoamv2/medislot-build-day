@@ -2,7 +2,10 @@ import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } fr
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import type { Agenda, Cita, Cupo, ListaEspera, Oferta, Reportes, SesionUsuario, TransicionResponse } from '../api/modelos';
+import type {
+  Agenda, Asistencias, Cita, Cupo, FichaClinicaDemo, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
+  TransicionResponse,
+} from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
 
 describe('mockApiInterceptor', () => {
@@ -201,6 +204,63 @@ describe('mockApiInterceptor', () => {
       await entrar('jefatura');
       expect((await fallo(agenda({ fecha: '2026-12-16', centroId: 'CEN-01' }))).status).toBe(403);
       expect((await firstValueFrom(http.get<Reportes>('/api/reportes/cupos', { params: periodo }))).liberados).toBe(0);
+    });
+  });
+
+  describe('gestión clínica (FE-07, solo desarrollo)', () => {
+    const leer = <T>(url: string) => firstValueFrom(http.get<T>(url));
+    const agendaMedico = (fecha = '2026-12-16') =>
+      firstValueFrom(http.get<Agenda>('/api/medicos/me/agenda', { params: { fecha, centroId: 'CEN-01' } }));
+
+    it('la agenda de secretaría trae identidad ficticia, médico tratante y origen sin inventar autor', async () => {
+      const { citas } = await agenda({ fecha: '2026-12-16', centroId: 'CEN-01' });
+      const cita = citas.find((c) => c.id === 'CIT-0001')!;
+      expect(cita.paciente?.pacienteId).toBe('PAC-191');
+      expect(cita.paciente?.nombreCompleto).toMatch(/\S+ \S+ \S+/);
+      expect(cita.profesional).toEqual({ profesionalId: 'PROF-01', nombreCompleto: jasmine.any(String) });
+      expect(cita.origen).toEqual({ tipo: 'importada', creadaEn: null, creadaPor: null });
+    });
+
+    it('el médico ve solo sus citas, sin acciones de secretaría', async () => {
+      await entrar('medico');
+      const { citas } = await agendaMedico();
+      expect(citas.length).toBe(9);
+      expect(citas.every((c) => c.profesionalId === 'PROF-01' && c.accionesPermitidas.length === 0)).toBeTrue();
+    });
+
+    it('la agenda médica es solo para el perfil médico', async () => {
+      expect((await fallo(agendaMedico())).status).toBe(403);
+    });
+
+    it('resume al paciente con datos ficticios y entrega el historial original tal cual', async () => {
+      const resumen = await leer<PacienteResumen>('/api/pacientes/PAC-191/resumen');
+      expect(resumen).toEqual(jasmine.objectContaining({ pacienteId: 'PAC-191', identificadorFicha: 'PAC-191', datosFicticios: true }));
+      const { asistencias } = await leer<Asistencias>('/api/pacientes/PAC-191/asistencias');
+      expect(asistencias.length).toBe(5);
+      expect(asistencias[0]).toEqual({ fecha: '2026-10-05', estado: 'no_asistio', fuente: 'original' });
+      expect(asistencias.every((a) => a.fuente === 'original')).toBeTrue();
+    });
+
+    it('secretaría accede a pacientes en lista de espera de su centro, nunca a la ficha', async () => {
+      expect((await leer<PacienteResumen>('/api/pacientes/PAC-048/resumen')).pacienteId).toBe('PAC-048');
+      expect((await fallo(leer('/api/pacientes/PAC-191/ficha'))).status).toBe(403);
+    });
+
+    it('el médico abre la ficha simulada solo de sus pacientes atendibles', async () => {
+      await entrar('medico');
+      const ficha = await leer<FichaClinicaDemo>('/api/pacientes/PAC-191/ficha');
+      expect(ficha.datosFicticios).toBeTrue();
+      expect(ficha.atenciones.length).toBeGreaterThan(0);
+      expect([...ficha.atenciones, ...ficha.alergias, ...ficha.resultados].every((r) => r.fuente === 'simulada')).toBeTrue();
+      const sinEjemplos = await leer<FichaClinicaDemo>('/api/pacientes/PAC-122/ficha');
+      expect(sinEjemplos.atenciones).toEqual([]);
+      expect((await fallo(leer('/api/pacientes/PAC-136/ficha'))).status).toBe(403);
+      expect((await fallo(leer('/api/pacientes/PAC-168/ficha'))).status).toBe(403);
+    });
+
+    it('jefatura no accede a datos individuales de pacientes', async () => {
+      await entrar('jefatura');
+      expect((await fallo(leer('/api/pacientes/PAC-191/resumen'))).status).toBe(403);
     });
   });
 

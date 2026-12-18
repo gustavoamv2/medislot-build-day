@@ -10,6 +10,8 @@ import { DemoComponent } from './paginas/demo/demo.component';
 import { EsperaComponent } from './paginas/espera/espera.component';
 import { MiAgendaComponent } from './paginas/mi-agenda/mi-agenda.component';
 import { NoEncontradaComponent } from './paginas/no-encontrada.component';
+import { FichaComponent } from './paginas/pacientes/ficha.component';
+import { PacienteComponent } from './paginas/pacientes/paciente.component';
 import { PanelComponent } from './paginas/panel/panel.component';
 import { RecordatoriosComponent } from './paginas/recordatorios/recordatorios.component';
 
@@ -58,6 +60,19 @@ export const routes: Routes = [
     path: 'mi-agenda',
     title: 'Mi agenda · MediSlot',
     component: MiAgendaComponent,
+    ...protegida(['medico']),
+  },
+  {
+    path: 'pacientes/:id',
+    title: 'Paciente · MediSlot',
+    component: PacienteComponent,
+    ...protegida(['secretaria', 'medico']),
+  },
+  {
+    // Solo médico: secretaría y jefatura nunca piden la ficha (el servidor también la niega y audita).
+    path: 'pacientes/:id/ficha',
+    title: 'Ficha clínica · MediSlot',
+    component: FichaComponent,
     ...protegida(['medico']),
   },
   {

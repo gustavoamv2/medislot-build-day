@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
-  Agenda, Candidatos, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
+  Agenda, Asistencias, Candidatos, FichaClinicaDemo, PacienteResumen, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
   Reportes, RespuestaOferta, RespuestaOfertaResult, ResultadoRecordatorio, TransicionRequest, TransicionResponse,
   Usuario,
 } from './modelos';
@@ -86,6 +86,24 @@ export class ApiService {
     citaId: string, resultado: ResultadoRecordatorio, actorId: string, clave: string,
   ): Observable<Recordatorio> {
     return this.enviar(`/api/recordatorios/${encodeURIComponent(citaId)}`, { resultado }, actorId, clave);
+  }
+
+  /** FE-07 (propuesta de Codex, fuera del contrato v1.0.1): solo las citas del profesional de la sesión. */
+  agendaMedico(fecha: string, centroId: string): Observable<Agenda> {
+    return this.http.get<Agenda>('/api/medicos/me/agenda', { params: { fecha, centroId } });
+  }
+
+  resumenPaciente(id: string): Observable<PacienteResumen> {
+    return this.http.get<PacienteResumen>(`/api/pacientes/${encodeURIComponent(id)}/resumen`);
+  }
+
+  asistencias(id: string): Observable<Asistencias> {
+    return this.http.get<Asistencias>(`/api/pacientes/${encodeURIComponent(id)}/asistencias`);
+  }
+
+  /** El servidor solo la entrega al médico con relación asistencial y audita cada lectura. */
+  ficha(id: string): Observable<FichaClinicaDemo> {
+    return this.http.get<FichaClinicaDemo>(`/api/pacientes/${encodeURIComponent(id)}/ficha`);
   }
 
   escenarios(): Observable<Escenario[]> {

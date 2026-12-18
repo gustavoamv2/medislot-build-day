@@ -4,6 +4,7 @@ import type {
   Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
   TransicionResponse, Usuario, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
 } from '../api/modelos';
+import * as clinica from './clinica-simulada';
 import datos from './fixtures.json';
 
 /**
@@ -18,6 +19,7 @@ const fixtures = datos as unknown as {
   catalogos: Catalogos;
   citas: Cita[];
   listaEspera: PacienteEnEspera[];
+  historial: { pacienteId: string; fecha: string; estado: string }[];
 };
 
 const LATENCIA_MS = 120;
@@ -94,6 +96,55 @@ function agenda(req: HttpRequest<unknown>): Agenda {
       coincide('estado', c.estado),
   );
   return { ahora: fixtures.reloj.ahora, citas: visibles, totales: contarPorEstado(visibles) };
+}
+
+/* ---- Gestión clínica simulada (FE-07): mismas reglas de acceso que el servidor clínico de Codex ---- */
+
+/** Secretaría y médico reciben identidad, médico tratante y origen; jefatura no recibe identidades. */
+function enriquecer(c: Cita): Cita {
+  if (sesionActiva?.rol !== 'secretaria' && sesionActiva?.rol !== 'medico') return c;
+  // Las citas importadas del desafío no tienen evento de creación: no se inventa fecha ni autor.
+  return {
+    ...c, paciente: clinica.identidad(c.pacienteId), profesional: clinica.profesional(c.profesionalId),
+    origen: { tipo: 'importada', creadaEn: null, creadaPor: null },
+    accionesPermitidas: sesionActiva.rol === 'medico' ? [] : c.accionesPermitidas,
+  };
+}
+
+function agendaVisible(req: HttpRequest<unknown>, soloPropias: boolean): Agenda {
+  const base = agenda(req);
+  const propio = sesionActiva?.profesionalId;
+  const citasVisibles = (soloPropias || sesionActiva?.rol === 'medico')
+    ? base.citas.filter((c) => c.profesionalId === propio) : base.citas;
+  return { ...base, citas: citasVisibles.map(enriquecer), totales: contarPorEstado(citasVisibles) };
+}
+
+function accesoPaciente(id: string): boolean {
+  if (!sesionActiva) return false;
+  const centros = sesionActiva.centros.map((c) => c.id);
+  if (sesionActiva.rol === 'secretaria') {
+    return citas.some((c) => c.pacienteId === id && centros.includes(c.centroId))
+      || fixtures.listaEspera.some((p) => p.pacienteId === id && centros.includes(p.centroId));
+  }
+  if (sesionActiva.rol === 'medico') {
+    return citas.some((c) => c.pacienteId === id && c.profesionalId === sesionActiva!.profesionalId
+      && c.estado !== 'cancelada' && c.estado !== 'no_asistio');
+  }
+  return false;
+}
+
+function paciente(id: string, recurso: string): unknown {
+  if (!accesoPaciente(id) || (recurso === 'ficha' && sesionActiva?.rol !== 'medico')) {
+    throw new Problema(403, 'ACCESO_DENEGADO', 'Sin permiso', 'Paciente fuera del ámbito de atención autorizado.');
+  }
+  if (recurso === 'ficha') return clinica.ficha(id);
+  if (recurso === 'resumen') {
+    return clinica.resumen(id, citas.find((c) => c.pacienteId === id)?.tipoIdentificador ?? null);
+  }
+  const asistencias = fixtures.historial.filter((h) => h.pacienteId === id)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    .map((h) => ({ fecha: h.fecha, estado: h.estado, fuente: 'original' as const }));
+  return { pacienteId: id, asistencias };
 }
 
 function periodo(req: HttpRequest<unknown>): [string, string, string] {
@@ -231,6 +282,8 @@ function resolver(req: HttpRequest<unknown>): unknown {
       transicionar(decodeURIComponent(transicion[1]), req.body as TransicionRequest),
     );
   }
+  const dePaciente = /^\/api\/pacientes\/([^/]+)\/(resumen|asistencias|ficha)$/.exec(req.url);
+  if (req.method === 'GET' && dePaciente) return paciente(decodeURIComponent(dePaciente[1]), dePaciente[2]);
   switch (`${req.method} ${req.url}`) {
     case 'GET /api/secretarias':
       return fixtures.usuarios;
@@ -239,7 +292,9 @@ function resolver(req: HttpRequest<unknown>): unknown {
     case 'GET /api/sistema/reloj':
       return fixtures.reloj;
     case 'GET /api/agenda':
-      return agenda(req);
+      return agendaVisible(req, false);
+    case 'GET /api/medicos/me/agenda':
+      return agendaVisible(req, true);
     case 'GET /api/cupos':
       return listarCupos(req);
     case 'GET /api/reportes/cupos':
@@ -291,6 +346,8 @@ export function sesionDePrueba(perfil: Rol, cambios: Partial<SesionUsuario> = {}
 const ACCESO: [RegExp, Rol[]][] = [
   [/^\/api\/(catalogos|sistema\/reloj)$/, ['secretaria', 'medico', 'jefatura']],
   [/^\/api\/agenda$/, ['secretaria', 'medico']],
+  [/^\/api\/medicos\/me\/agenda$/, ['medico']],
+  [/^\/api\/pacientes\//, ['secretaria', 'medico']],
   [/^\/api\/reportes\//, ['jefatura']],
   [/^\/api\/ofertas$/, ['jefatura', 'secretaria']],
 ];

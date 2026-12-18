@@ -88,6 +88,7 @@
                           [attr.aria-pressed]="seleccion()?.id === c.id" (click)="elegir(c)"
                         >
                           <span class="paciente">{{ c.pacienteId }}</span>
+                          @if (c.paciente?.nombreCompleto; as nombre) { <span class="nombre">{{ nombre }}</span> }
                           <span [class]="'estado estado-' + c.estado">{{ etiquetaEstado(c.estado) }}</span>
                           @if (c.riesgoInasistencia.riesgo) { <span class="insignia insignia-riesgo">Riesgo</span> }
                         </button>

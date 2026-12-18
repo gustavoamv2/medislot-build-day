@@ -63,3 +63,11 @@ tbody th { font-weight: 700; color: var(--azul-profundo); }
   .espacio.con-panel { grid-template-columns: minmax(0, 1fr); }
   app-panel-cita { position: static; order: -1; }
 }
+
+/* FE-07: nombre ficticio del paciente en modo clínico */
+.cita .nombre {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  line-height: 1.25;
+}

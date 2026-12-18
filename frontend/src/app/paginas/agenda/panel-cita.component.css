@@ -26,3 +26,13 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .riesgo p { margin: 0 0 .25rem; }
 .acciones { display: grid; gap: .5rem; }
 .acciones p { margin: 0; }
+
+.codigo {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+.ver-paciente {
+  margin: 0.25rem 0 1rem;
+  font-weight: 600;
+}

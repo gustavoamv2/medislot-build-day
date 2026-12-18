@@ -4973,5 +4973,1987 @@
     "alias": "Dermatología"
    }
   }
+ ],
+ "historial": [
+  {
+   "pacienteId": "PAC-068",
+   "fecha": "2026-06-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-144",
+   "fecha": "2026-06-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-134",
+   "fecha": "2026-06-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-148",
+   "fecha": "2026-06-18",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-170",
+   "fecha": "2026-06-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-020",
+   "fecha": "2026-06-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-033",
+   "fecha": "2026-06-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-056",
+   "fecha": "2026-06-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-128",
+   "fecha": "2026-06-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-220",
+   "fecha": "2026-06-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-017",
+   "fecha": "2026-06-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-114",
+   "fecha": "2026-06-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-125",
+   "fecha": "2026-06-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-139",
+   "fecha": "2026-06-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-110",
+   "fecha": "2026-06-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-111",
+   "fecha": "2026-06-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-176",
+   "fecha": "2026-06-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-128",
+   "fecha": "2026-06-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-219",
+   "fecha": "2026-06-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-229",
+   "fecha": "2026-06-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-128",
+   "fecha": "2026-06-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-151",
+   "fecha": "2026-06-29",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-219",
+   "fecha": "2026-06-29",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-014",
+   "fecha": "2026-06-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-026",
+   "fecha": "2026-06-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-131",
+   "fecha": "2026-07-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-136",
+   "fecha": "2026-07-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-148",
+   "fecha": "2026-07-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-144",
+   "fecha": "2026-07-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-229",
+   "fecha": "2026-07-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-013",
+   "fecha": "2026-07-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-020",
+   "fecha": "2026-07-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-057",
+   "fecha": "2026-07-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-175",
+   "fecha": "2026-07-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-021",
+   "fecha": "2026-07-05",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-142",
+   "fecha": "2026-07-05",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-033",
+   "fecha": "2026-07-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-144",
+   "fecha": "2026-07-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-170",
+   "fecha": "2026-07-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-016",
+   "fecha": "2026-07-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-130",
+   "fecha": "2026-07-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-173",
+   "fecha": "2026-07-07",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-028",
+   "fecha": "2026-07-08",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-042",
+   "fecha": "2026-07-08",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-104",
+   "fecha": "2026-07-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-188",
+   "fecha": "2026-07-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-206",
+   "fecha": "2026-07-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-056",
+   "fecha": "2026-07-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-184",
+   "fecha": "2026-07-12",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-196",
+   "fecha": "2026-07-12",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-207",
+   "fecha": "2026-07-12",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-031",
+   "fecha": "2026-07-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-219",
+   "fecha": "2026-07-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-052",
+   "fecha": "2026-07-14",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-128",
+   "fecha": "2026-07-14",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-152",
+   "fecha": "2026-07-14",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-037",
+   "fecha": "2026-07-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-063",
+   "fecha": "2026-07-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-110",
+   "fecha": "2026-07-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-208",
+   "fecha": "2026-07-15",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-040",
+   "fecha": "2026-07-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-178",
+   "fecha": "2026-07-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-007",
+   "fecha": "2026-07-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-038",
+   "fecha": "2026-07-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-212",
+   "fecha": "2026-07-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-238",
+   "fecha": "2026-07-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-026",
+   "fecha": "2026-07-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-055",
+   "fecha": "2026-07-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-161",
+   "fecha": "2026-07-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-007",
+   "fecha": "2026-07-19",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-061",
+   "fecha": "2026-07-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-126",
+   "fecha": "2026-07-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-236",
+   "fecha": "2026-07-20",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-011",
+   "fecha": "2026-07-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-038",
+   "fecha": "2026-07-21",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-127",
+   "fecha": "2026-07-21",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-217",
+   "fecha": "2026-07-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-222",
+   "fecha": "2026-07-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-003",
+   "fecha": "2026-07-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-151",
+   "fecha": "2026-07-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-191",
+   "fecha": "2026-07-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-200",
+   "fecha": "2026-07-22",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-011",
+   "fecha": "2026-07-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-136",
+   "fecha": "2026-07-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-153",
+   "fecha": "2026-07-23",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-218",
+   "fecha": "2026-07-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-152",
+   "fecha": "2026-07-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-191",
+   "fecha": "2026-07-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-007",
+   "fecha": "2026-07-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-021",
+   "fecha": "2026-07-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-152",
+   "fecha": "2026-07-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-115",
+   "fecha": "2026-07-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-231",
+   "fecha": "2026-07-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-212",
+   "fecha": "2026-07-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-101",
+   "fecha": "2026-07-31",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-067",
+   "fecha": "2026-08-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-140",
+   "fecha": "2026-08-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-160",
+   "fecha": "2026-08-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-158",
+   "fecha": "2026-08-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-191",
+   "fecha": "2026-08-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-213",
+   "fecha": "2026-08-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-018",
+   "fecha": "2026-08-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-033",
+   "fecha": "2026-08-04",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-055",
+   "fecha": "2026-08-04",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-067",
+   "fecha": "2026-08-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-145",
+   "fecha": "2026-08-04",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-152",
+   "fecha": "2026-08-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-184",
+   "fecha": "2026-08-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-022",
+   "fecha": "2026-08-05",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-127",
+   "fecha": "2026-08-05",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-195",
+   "fecha": "2026-08-05",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-153",
+   "fecha": "2026-08-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-196",
+   "fecha": "2026-08-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-226",
+   "fecha": "2026-08-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-070",
+   "fecha": "2026-08-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-228",
+   "fecha": "2026-08-08",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-240",
+   "fecha": "2026-08-08",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-198",
+   "fecha": "2026-08-09",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-026",
+   "fecha": "2026-08-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-043",
+   "fecha": "2026-08-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-140",
+   "fecha": "2026-08-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-155",
+   "fecha": "2026-08-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-151",
+   "fecha": "2026-08-12",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-181",
+   "fecha": "2026-08-12",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-101",
+   "fecha": "2026-08-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-203",
+   "fecha": "2026-08-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-051",
+   "fecha": "2026-08-14",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-228",
+   "fecha": "2026-08-14",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-172",
+   "fecha": "2026-08-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-199",
+   "fecha": "2026-08-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-022",
+   "fecha": "2026-08-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-101",
+   "fecha": "2026-08-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-127",
+   "fecha": "2026-08-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-210",
+   "fecha": "2026-08-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-130",
+   "fecha": "2026-08-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-196",
+   "fecha": "2026-08-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-211",
+   "fecha": "2026-08-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-013",
+   "fecha": "2026-08-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-126",
+   "fecha": "2026-08-19",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-141",
+   "fecha": "2026-08-19",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-173",
+   "fecha": "2026-08-20",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-201",
+   "fecha": "2026-08-20",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-218",
+   "fecha": "2026-08-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-235",
+   "fecha": "2026-08-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-236",
+   "fecha": "2026-08-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-178",
+   "fecha": "2026-08-21",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-043",
+   "fecha": "2026-08-22",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-218",
+   "fecha": "2026-08-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-051",
+   "fecha": "2026-08-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-175",
+   "fecha": "2026-08-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-038",
+   "fecha": "2026-08-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-158",
+   "fecha": "2026-08-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-212",
+   "fecha": "2026-08-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-057",
+   "fecha": "2026-08-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-213",
+   "fecha": "2026-08-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-220",
+   "fecha": "2026-08-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-016",
+   "fecha": "2026-08-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-202",
+   "fecha": "2026-08-27",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-003",
+   "fecha": "2026-08-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-022",
+   "fecha": "2026-08-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-202",
+   "fecha": "2026-08-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-020",
+   "fecha": "2026-08-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-112",
+   "fecha": "2026-08-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-148",
+   "fecha": "2026-08-29",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-152",
+   "fecha": "2026-08-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-194",
+   "fecha": "2026-08-30",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-210",
+   "fecha": "2026-08-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-130",
+   "fecha": "2026-08-31",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-203",
+   "fecha": "2026-09-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-229",
+   "fecha": "2026-09-01",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-014",
+   "fecha": "2026-09-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-188",
+   "fecha": "2026-09-02",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-013",
+   "fecha": "2026-09-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-017",
+   "fecha": "2026-09-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-176",
+   "fecha": "2026-09-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-002",
+   "fecha": "2026-09-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-056",
+   "fecha": "2026-09-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-231",
+   "fecha": "2026-09-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-048",
+   "fecha": "2026-09-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-150",
+   "fecha": "2026-09-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-231",
+   "fecha": "2026-09-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-070",
+   "fecha": "2026-09-08",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-101",
+   "fecha": "2026-09-08",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-013",
+   "fecha": "2026-09-09",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-113",
+   "fecha": "2026-09-09",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-190",
+   "fecha": "2026-09-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-240",
+   "fecha": "2026-09-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-042",
+   "fecha": "2026-09-10",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-048",
+   "fecha": "2026-09-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-104",
+   "fecha": "2026-09-10",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-170",
+   "fecha": "2026-09-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-220",
+   "fecha": "2026-09-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-028",
+   "fecha": "2026-09-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-105",
+   "fecha": "2026-09-13",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-170",
+   "fecha": "2026-09-13",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-175",
+   "fecha": "2026-09-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-229",
+   "fecha": "2026-09-13",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-148",
+   "fecha": "2026-09-14",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-110",
+   "fecha": "2026-09-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-198",
+   "fecha": "2026-09-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-191",
+   "fecha": "2026-09-17",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-126",
+   "fecha": "2026-09-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-198",
+   "fecha": "2026-09-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-009",
+   "fecha": "2026-09-19",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-173",
+   "fecha": "2026-09-19",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-181",
+   "fecha": "2026-09-19",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-028",
+   "fecha": "2026-09-20",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-198",
+   "fecha": "2026-09-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-042",
+   "fecha": "2026-09-21",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-070",
+   "fecha": "2026-09-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-131",
+   "fecha": "2026-09-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-209",
+   "fecha": "2026-09-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-156",
+   "fecha": "2026-09-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-158",
+   "fecha": "2026-09-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-053",
+   "fecha": "2026-09-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-178",
+   "fecha": "2026-09-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-119",
+   "fecha": "2026-09-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-014",
+   "fecha": "2026-09-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-051",
+   "fecha": "2026-09-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-178",
+   "fecha": "2026-09-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-211",
+   "fecha": "2026-09-25",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-038",
+   "fecha": "2026-09-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-061",
+   "fecha": "2026-09-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-136",
+   "fecha": "2026-09-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-195",
+   "fecha": "2026-09-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-111",
+   "fecha": "2026-09-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-200",
+   "fecha": "2026-09-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-201",
+   "fecha": "2026-09-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-222",
+   "fecha": "2026-09-29",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-048",
+   "fecha": "2026-10-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-142",
+   "fecha": "2026-10-01",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-139",
+   "fecha": "2026-10-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-190",
+   "fecha": "2026-10-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-240",
+   "fecha": "2026-10-02",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-001",
+   "fecha": "2026-10-03",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-155",
+   "fecha": "2026-10-03",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-067",
+   "fecha": "2026-10-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-168",
+   "fecha": "2026-10-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-052",
+   "fecha": "2026-10-05",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-191",
+   "fecha": "2026-10-05",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-217",
+   "fecha": "2026-10-05",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-031",
+   "fecha": "2026-10-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-053",
+   "fecha": "2026-10-07",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-130",
+   "fecha": "2026-10-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-103",
+   "fecha": "2026-10-08",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-126",
+   "fecha": "2026-10-08",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-231",
+   "fecha": "2026-10-08",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-070",
+   "fecha": "2026-10-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-124",
+   "fecha": "2026-10-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-208",
+   "fecha": "2026-10-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-212",
+   "fecha": "2026-10-09",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-184",
+   "fecha": "2026-10-10",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-203",
+   "fecha": "2026-10-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-230",
+   "fecha": "2026-10-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-053",
+   "fecha": "2026-10-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-056",
+   "fecha": "2026-10-11",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-060",
+   "fecha": "2026-10-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-139",
+   "fecha": "2026-10-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-142",
+   "fecha": "2026-10-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-194",
+   "fecha": "2026-10-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-230",
+   "fecha": "2026-10-11",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-219",
+   "fecha": "2026-10-12",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-032",
+   "fecha": "2026-10-13",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-140",
+   "fecha": "2026-10-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-141",
+   "fecha": "2026-10-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-158",
+   "fecha": "2026-10-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-226",
+   "fecha": "2026-10-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-211",
+   "fecha": "2026-10-14",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-060",
+   "fecha": "2026-10-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-166",
+   "fecha": "2026-10-16",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-209",
+   "fecha": "2026-10-16",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-018",
+   "fecha": "2026-10-17",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-184",
+   "fecha": "2026-10-17",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-216",
+   "fecha": "2026-10-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-028",
+   "fecha": "2026-10-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-065",
+   "fecha": "2026-10-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-124",
+   "fecha": "2026-10-20",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-184",
+   "fecha": "2026-10-20",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-221",
+   "fecha": "2026-10-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-011",
+   "fecha": "2026-10-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-014",
+   "fecha": "2026-10-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-122",
+   "fecha": "2026-10-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-209",
+   "fecha": "2026-10-21",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-230",
+   "fecha": "2026-10-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-201",
+   "fecha": "2026-10-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-021",
+   "fecha": "2026-10-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-060",
+   "fecha": "2026-10-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-178",
+   "fecha": "2026-10-24",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-195",
+   "fecha": "2026-10-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-220",
+   "fecha": "2026-10-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-011",
+   "fecha": "2026-10-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-068",
+   "fecha": "2026-10-25",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-193",
+   "fecha": "2026-10-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-134",
+   "fecha": "2026-10-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-166",
+   "fecha": "2026-10-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-190",
+   "fecha": "2026-10-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-195",
+   "fecha": "2026-10-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-176",
+   "fecha": "2026-10-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-194",
+   "fecha": "2026-10-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-212",
+   "fecha": "2026-10-28",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-219",
+   "fecha": "2026-10-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-043",
+   "fecha": "2026-10-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-235",
+   "fecha": "2026-10-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-028",
+   "fecha": "2026-11-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-106",
+   "fecha": "2026-11-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-156",
+   "fecha": "2026-11-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-164",
+   "fecha": "2026-11-02",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-206",
+   "fecha": "2026-11-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-206",
+   "fecha": "2026-11-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-218",
+   "fecha": "2026-11-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-181",
+   "fecha": "2026-11-03",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-011",
+   "fecha": "2026-11-04",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-236",
+   "fecha": "2026-11-04",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-140",
+   "fecha": "2026-11-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-164",
+   "fecha": "2026-11-06",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-201",
+   "fecha": "2026-11-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-031",
+   "fecha": "2026-11-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-032",
+   "fecha": "2026-11-07",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-153",
+   "fecha": "2026-11-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-161",
+   "fecha": "2026-11-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-010",
+   "fecha": "2026-11-08",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-048",
+   "fecha": "2026-11-08",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-238",
+   "fecha": "2026-11-08",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-148",
+   "fecha": "2026-11-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-217",
+   "fecha": "2026-11-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-001",
+   "fecha": "2026-11-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-200",
+   "fecha": "2026-11-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-202",
+   "fecha": "2026-11-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-067",
+   "fecha": "2026-11-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-180",
+   "fecha": "2026-11-11",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-002",
+   "fecha": "2026-11-12",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-181",
+   "fecha": "2026-11-12",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-070",
+   "fecha": "2026-11-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-108",
+   "fecha": "2026-11-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-155",
+   "fecha": "2026-11-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-103",
+   "fecha": "2026-11-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-128",
+   "fecha": "2026-11-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-184",
+   "fecha": "2026-11-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-198",
+   "fecha": "2026-11-17",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-055",
+   "fecha": "2026-11-18",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-144",
+   "fecha": "2026-11-18",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-196",
+   "fecha": "2026-11-19",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-002",
+   "fecha": "2026-11-20",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-013",
+   "fecha": "2026-11-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-017",
+   "fecha": "2026-11-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-052",
+   "fecha": "2026-11-20",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-202",
+   "fecha": "2026-11-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-222",
+   "fecha": "2026-11-20",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-240",
+   "fecha": "2026-11-20",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-166",
+   "fecha": "2026-11-21",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-206",
+   "fecha": "2026-11-21",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-018",
+   "fecha": "2026-11-22",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-100",
+   "fecha": "2026-11-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-127",
+   "fecha": "2026-11-22",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-155",
+   "fecha": "2026-11-23",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-036",
+   "fecha": "2026-11-24",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-002",
+   "fecha": "2026-11-26",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-009",
+   "fecha": "2026-11-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-063",
+   "fecha": "2026-11-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-105",
+   "fecha": "2026-11-26",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-136",
+   "fecha": "2026-11-26",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-017",
+   "fecha": "2026-11-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-217",
+   "fecha": "2026-11-27",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-060",
+   "fecha": "2026-11-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-211",
+   "fecha": "2026-11-28",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-014",
+   "fecha": "2026-11-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-018",
+   "fecha": "2026-11-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-125",
+   "fecha": "2026-11-30",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-018",
+   "fecha": "2026-12-01",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-105",
+   "fecha": "2026-12-01",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-057",
+   "fecha": "2026-12-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-210",
+   "fecha": "2026-12-02",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-069",
+   "fecha": "2026-12-03",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-067",
+   "fecha": "2026-12-04",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-141",
+   "fecha": "2026-12-05",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-164",
+   "fecha": "2026-12-05",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-061",
+   "fecha": "2026-12-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-138",
+   "fecha": "2026-12-06",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-239",
+   "fecha": "2026-12-06",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-009",
+   "fecha": "2026-12-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-026",
+   "fecha": "2026-12-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-130",
+   "fecha": "2026-12-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-209",
+   "fecha": "2026-12-07",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-218",
+   "fecha": "2026-12-07",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-142",
+   "fecha": "2026-12-08",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-122",
+   "fecha": "2026-12-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-208",
+   "fecha": "2026-12-09",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-001",
+   "fecha": "2026-12-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-196",
+   "fecha": "2026-12-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-230",
+   "fecha": "2026-12-10",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-220",
+   "fecha": "2026-12-11",
+   "estado": "no_asistio"
+  },
+  {
+   "pacienteId": "PAC-020",
+   "fecha": "2026-12-13",
+   "estado": "cancelada"
+  },
+  {
+   "pacienteId": "PAC-231",
+   "fecha": "2026-12-13",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-208",
+   "fecha": "2026-12-14",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-164",
+   "fecha": "2026-12-15",
+   "estado": "asistio"
+  },
+  {
+   "pacienteId": "PAC-236",
+   "fecha": "2026-12-15",
+   "estado": "asistio"
+  }
  ]
 }

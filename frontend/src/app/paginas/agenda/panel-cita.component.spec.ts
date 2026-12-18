@@ -143,6 +143,54 @@ describe('PanelCitaComponent', () => {
     expect(raiz.querySelector('[role=alert] button')).toBeNull();
   });
 
+  describe('modo clínico (FE-07)', () => {
+    const dato = (etiqueta: string) =>
+      Array.from(raiz.querySelectorAll('dl > div')).find((d) => d.querySelector('dt')?.textContent?.trim() === etiqueta)
+        ?.querySelector('dd')?.textContent?.replace(/\s+/g, ' ').trim();
+    const clinica: Partial<Cita> = {
+      paciente: {
+        pacienteId: 'PAC-001', nombres: 'Camila', apellidoPaterno: 'Araya', apellidoMaterno: 'Bustos',
+        nombreCompleto: 'Camila Araya Bustos', edad: 45,
+      },
+      profesional: { profesionalId: 'PROF-01', nombreCompleto: 'Andrea Solís Becerra' },
+      origen: { tipo: 'importada', creadaEn: null, creadaPor: null },
+    };
+
+    it('identifica al paciente, al médico tratante y el origen, sin inventar lo que falta', () => {
+      montar(clinica);
+      expect(dato('Paciente')).toBe('Camila Araya Bustos, 45 años PAC-001');
+      expect(dato('Médico tratante')).toBe('Andrea Solís Becerra PROF-01');
+      expect(dato('Origen')).toBe('Importada del registro original');
+      expect(dato('Agendada el')).toBe('No disponible');
+      expect(dato('Agendada por')).toBe('No disponible');
+      const enlace = raiz.querySelector<HTMLAnchorElement>('a[data-testid=ver-paciente]');
+      expect(enlace?.getAttribute('href')).toBe('/pacientes/PAC-001');
+    });
+
+    it('muestra quién y cuándo agendó una cita recuperada', () => {
+      montar({
+        ...clinica,
+        paciente: { ...clinica.paciente!, nombreCompleto: null, edad: null },
+        origen: {
+          tipo: 'recuperada', creadaEn: '2026-12-16T11:05:00-03:00',
+          creadaPor: { usuarioId: 'SEC-DEMO-01', nombreCompleto: 'Daniela Montes Rojas' },
+        },
+      });
+      expect(dato('Paciente')).toBe('No disponible PAC-001');
+      expect(dato('Origen')).toBe('Recuperada desde un cupo liberado');
+      expect(dato('Agendada el')).toBe('16-12-2026 11:05');
+      expect(dato('Agendada por')).toBe('Daniela Montes Rojas');
+    });
+
+    it('sin datos clínicos (contrato v1.0.1) conserva la vista anterior', () => {
+      montar();
+      expect(dato('Paciente')).toBe('PAC-001');
+      expect(dato('Profesional')).toBe('PROF-01');
+      expect(dato('Origen')).toBeUndefined();
+      expect(raiz.querySelector('a[data-testid=ver-paciente]')).toBeNull();
+    });
+  });
+
   it('se cierra con Escape', () => {
     montar();
     let cierres = 0;
