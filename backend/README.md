@@ -72,3 +72,27 @@ Usar `.\backend\start-demo.ps1` desde el worktree backend para arrancar la insta
 - Reporte añade citasPorEstado: seis estados y los conteos de la cohorte. Contrato 1.0.1; el frontend puede quitar consultas de agenda por día.
 
 Ejecutar `.\backend\verify-be05.ps1` (proyecto de prueba independiente, puerto 5084). Tras confirmar, ejecutar `.\backend\start-demo.ps1` para actualizar el servidor demo de integración, sin borrar su volumen. Pruebas todavía pendientes de ejecución desde PowerShell de Gustavo; no se ha modificado frontend ni main.
+
+# Clinical Demo v1.1.0 — BE-06 a BE-10
+
+**Evidencia del 18-12-2026:** Gustavo ejecutó BE-06, BE-07/08/09 y `verify-be10-regression.ps1` contra Docker y PostgreSQL. La ejecución final terminó con `PASS: BE-10 complete backend regression; CA1-CA5, concurrency, accounting and authenticated clinical workflow.` Se volvieron a ejecutar los bloques BE-02 a BE-09, incluyendo las 34 comprobaciones autenticadas e integradas. No representa una prueba de seguridad productiva ni una validación de software clínico real.
+
+## Ejecución local
+
+```powershell
+# Desde la raíz del worktree backend; contraseña exclusivamente de demostración.
+$env:MEDISLOT_DEMO_PASSWORD='MediSlotDemo-2026!'
+.\backend\start-clinical-demo.ps1
+```
+
+API clínica: `http://127.0.0.1:5088`, health en `/health`, proyecto Compose `medislot-clinical`, base de datos aislada. La aplicación se publica en loopback. Usuarios demo: `secretaria.demo`, `secretaria2.demo`, `medico.demo` (PROF-01), `medico.prof-02.demo` a `medico.prof-08.demo`, `jefatura.demo`. No reutilizar contraseñas reales. Los perfiles, datos de contacto y contenidos clínicos son artificiales. La ficha clínica es de lectura y su acceso está limitado por relación asistencial y auditado.
+
+Para la versión inicial sin sesiones, `start-demo.ps1` mantiene 5083 en modo legacy local. No mezclar los dos modos ni usar legacy como API de la versión clínica. No publicar la instancia de desarrollo.
+
+## Regresión reproducible
+
+```powershell
+.\backend\verify-be10-regression.ps1
+```
+
+Cada suite crea proyectos Compose aislados, sin borrar volúmenes ni modificar las demos 5083/5088. BE-06 verifica los conteos originales y perfiles deterministas; BE-07 ejecuta autenticación, ámbito por centro/profesional, sesión, CSRF y actor real; BE-08/09 comprueba datos administrativos, ficha ficticia, trazabilidad y auditoría. La API se documenta en `contracts/openapi.yaml` v1.1.0; consultar `backend/HANDOFF-CLINICAL.md` para la integración frontend. La regresión backend está aprobada; falta registrar la aceptación de navegador FE-08 con API clínica real.

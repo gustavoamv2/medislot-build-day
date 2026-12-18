@@ -1,4 +1,27 @@
-# Contrato v1 aprobado
+# Contrato v1.2 - MediSlot Clinical Demo
+
+## Revisión 1.2.0 (FE-09 / BE-11)
+
+- GET y POST `/api/citas/{id}/atencion`: consulta y registro de nota final para el médico asignado. POST requiere versión, motivo, hallazgos, resultado, sesión, CSRF e idempotencia; observaciones opcionales.
+- Nota final y transición `llego -> atendida` en una transacción; reintentos idénticos no duplican notas. Secretaría no puede cerrar directamente en modo clínico; legacy conserva R1.
+- La ficha agrega `visitasRegistradas` (opcional en contrato por compatibilidad v1.1), separada del historial simulado. No se inventan notas para citas importadas atendidas.
+- Esquemas `AtencionRegistrada`, `EstadoAtencion`, `RegistroAtencion`. Generación TypeScript validada con openapi-typescript 7.13.0. Docker BE-11 y E2E real FE-09 pendientes; el contrato no certifica publicación en 5088.
+- Frontend: `npm run gen:api`, `npm run typecheck`, y E2E real después del arranque de BE-11.
+
+
+## Revisión 1.1.0 (FE-05–FE-08 / BE-06–BE-10)
+
+Aprobada por Gustavo el 18-12-2026. `openapi.yaml` es la fuente canónica compartida, en JSON válido como YAML. Conserva todas las operaciones y los campos requeridos de v1.0.1.
+
+- Clínica local, puerto 5088: autenticar con `POST /api/auth/login`, consultar `GET /api/auth/me` y cerrar con `POST /api/auth/logout`. La cookie `medislot_session` es HTTP-only; usar el proxy del frontend del mismo origen. Enviar `X-MediSlot-CSRF: 1` en todas las mutaciones. Los endpoints existentes conservan `Idempotency-Key`; el servidor ignora `X-Usuario-Id` como identidad autenticada.
+- Regresión local legacy, puerto 5083: conserva las operaciones anteriores con `X-Usuario-Id`. No permite autenticación, agendas médicas privadas ni endpoints de paciente/ficha. Las alternativas de seguridad de las operaciones antiguas existen solo por este modo explícito local. No es un modo de producción.
+- Roles clínicos: `secretaria`, `medico`, `jefatura`; la entidad antigua `Usuario` conserva el rol `jefa` para compatibilidad. `SesionUsuario` describe la sesión nueva. Las decisiones de acceso son del servidor, no de los guards de Angular.
+- `GET /api/lista-espera?centroId=` lista entradas activas del centro en orden clínico; la identidad de paciente es mínima y nullable en legacy. `GET /api/medicos/me/agenda` filtra el profesional de sesión.
+- `GET /api/pacientes/{id}/resumen`, `/asistencias` y `/ficha` devuelven respectivamente datos administrativos, asistencia original y antecedentes clínicos simulados. Solo el médico con relación asistencial puede consultar la ficha. El acceso se audita y la ficha es de solo lectura.
+- `Cita` agrega `paciente`, `profesional` y `origen`; `Oferta`, `Candidato` y `Profesional` incorporan identidad administrativa mínima cuando corresponde. Son campos opcionales para conservar las respuestas legacy. Autor desconocido de una cita importada permanece null; la cita recuperada usa el evento de creación real.
+- Los campos clínicos simulados están marcados como tales; no constituyen indicaciones médicas reales. No hay datos reales, login corporativo ni RCE integrado.
+
+En frontend, después de recibir esta revisión, ejecutar `npm run gen:api` y `npm run typecheck`; revisar los tipos locales duplicados y mantener los mocks explícitos. El contrato fue parseado, se verificó que las operaciones y propiedades requeridas originales no desaparecieron y se generó TypeScript con `openapi-typescript` 7.13.0 en un archivo temporal. Las 34 pruebas de BE-07/08/09 pasaron sobre el servidor antes de formalizar este archivo; regresión BE-10 y aceptación FE-08 aún pendientes.
 
 ## Revisión 1.0.1 (integración FE-02–FE-04)
 

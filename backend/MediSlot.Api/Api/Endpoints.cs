@@ -16,27 +16,39 @@ public static partial class Endpoints
     public static IEndpointRouteBuilder MapAgenda(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/sistema/reloj",(DemoClock clock)=>Results.Ok(clock.Status()));
-        app.MapGet("/api/secretarias",async (MediSlotDbContext db,CancellationToken ct)=>
-            Results.Ok(await db.Actors.AsNoTracking().OrderBy(x=>x.Id).Select(x=>new{id=x.Id,nombre=x.Name,rol=x.Role,centroId=x.CenterId}).ToListAsync(ct)));
-        app.MapGet("/api/catalogos",async (MediSlotDbContext db,CancellationToken ct)=>Results.Ok(new {
-            centros=await db.Centers.AsNoTracking().OrderBy(x=>x.Id).Select(x=>new{id=x.Id,nombre=x.Name,codigoDeis=x.DeisCode,regionCodigo=x.RegionCode,comunaCodigo=x.CommuneCode}).ToListAsync(ct),
-            profesionales=await db.Professionals.AsNoTracking().OrderBy(x=>x.Id).Select(x=>new{id=x.Id,centroId=x.CenterId,especialidadCodigo=x.SpecialtyCode}).ToListAsync(ct),
-            boxes=await db.Boxes.AsNoTracking().OrderBy(x=>x.Id).Select(x=>new{id=x.Id,centroId=x.CenterId}).ToListAsync(ct),
+        app.MapGet("/api/secretarias",async (MediSlotDbContext db,HttpContext http,CancellationToken ct)=>{
+            var user=DemoAuth.Current(http);var actorId=user?.Id;var userName=user?.Name;
+            return Results.Ok(await db.Actors.AsNoTracking().Where(x=>x.Role!="medico"&&(actorId==null||x.Id==actorId)).OrderBy(x=>x.Id)
+                .Select(x=>new{id=x.Id,nombre=userName??x.Name,rol=x.Role,centroId=x.CenterId}).ToListAsync(ct));
+        });
+        app.MapGet("/api/catalogos",async (MediSlotDbContext db,HttpContext http,CancellationToken ct)=>{
+            var center=DemoAuth.Current(http)?.CenterId;
+            var professionals=await db.Professionals.AsNoTracking().Where(x=>center==null||x.CenterId==center).OrderBy(x=>x.Id).ToListAsync(ct);
+            var profiles=center is null?new Dictionary<string,ProfessionalProfile>():await db.ProfessionalProfiles.AsNoTracking().ToDictionaryAsync(p=>p.ProfessionalId,ct);
+            return Results.Ok(new {
+            centros=await db.Centers.AsNoTracking().Where(x=>center==null||x.Id==center).OrderBy(x=>x.Id).Select(x=>new{id=x.Id,nombre=x.Name,codigoDeis=x.DeisCode,regionCodigo=x.RegionCode,comunaCodigo=x.CommuneCode}).ToListAsync(ct),
+            profesionales=professionals.Select(x=>new ProfesionalCatalogoDto(x.Id,x.CenterId,x.SpecialtyCode,Views.ProfessionalIdentity(x.Id,profiles.GetValueOrDefault(x.Id)).NombreCompleto)),
+            boxes=await db.Boxes.AsNoTracking().Where(x=>center==null||x.CenterId==center).OrderBy(x=>x.Id).Select(x=>new{id=x.Id,centroId=x.CenterId}).ToListAsync(ct),
             especialidades=(await db.Specialties.AsNoTracking().OrderBy(x=>x.Value).ToListAsync(ct)).Select(Views.Specialty),
             estados=new[]{"agendada","confirmada","llego","atendida","cancelada","no_asistio"},
             tiposConsulta=await db.ConsultationTypes.AsNoTracking().Select(x=>new{codigo=x.Code,valor=x.Value}).ToListAsync(ct),
             tiposIdentificador=await db.IdentifierTypes.AsNoTracking().Select(x=>new{codigo=x.Code,valor=x.Value}).ToListAsync(ct)
-        }));
+        });});
         app.MapGet("/api/agenda",Agenda);
+        app.MapGet("/api/medicos/me/agenda",Agenda);
+        app.MapGet("/api/lista-espera",WaitList);
         app.MapPost("/api/citas/{id}/transiciones",Transition);
         app.MapGet("/api/cupos",ListSlots);
         app.MapGet("/api/cupos/{id}/candidatos",async (string id,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)=>{
             var slot=await db.Slots.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
-            return slot is null?Error(http,404,"CUPO_NO_ENCONTRADO","Cupo inexistente."):Results.Ok(await views.Candidates(slot,clock.UtcNow,ct));
+            if(slot is null) return Error(http,404,"CUPO_NO_ENCONTRADO","Cupo inexistente.");
+            var candidates=await views.Candidates(slot,clock.UtcNow,ct);
+            if(DemoAuth.Current(http) is not null) candidates=candidates with {Excluidos=candidates.Excluidos.Where(x=>x.CodigoExclusion!="CENTRO_DISTINTO").ToArray()};
+            return Results.Ok(candidates);
         });
-        app.MapGet("/api/cupos/{id}/ofertas",async(string id,MediSlotDbContext db,HttpContext http,CancellationToken ct)=>{
+        app.MapGet("/api/cupos/{id}/ofertas",async(string id,MediSlotDbContext db,Views views,HttpContext http,CancellationToken ct)=>{
             if(!await db.Slots.AnyAsync(x=>x.Id==id,ct)) return Error(http,404,"CUPO_NO_ENCONTRADO","Cupo inexistente.");
-            return Results.Ok((await db.Offers.AsNoTracking().Where(x=>x.SlotId==id).OrderBy(x=>x.CreatedAtUtc).ThenBy(x=>x.Id).ToListAsync(ct)).Select(Views.Offer));
+            return Results.Ok(await views.Offers(await db.Offers.AsNoTracking().Where(x=>x.SlotId==id).OrderBy(x=>x.CreatedAtUtc).ThenBy(x=>x.Id).ToListAsync(ct),ct));
         });
         app.MapPost("/api/demo/reloj",AdvanceClock);
         return app;
@@ -44,6 +56,12 @@ public static partial class Endpoints
     private static async Task<IResult> Agenda(DateOnly fecha,string centroId,string? profesionalId,string? boxId,string? especialidadCodigo,string? estado,
         MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)
     {
+        var user=DemoAuth.Current(http);
+        if(user?.Role=="medico")
+        {
+            if(profesionalId is not null&&profesionalId!=user.ProfessionalId) return Error(http,403,"ACCESO_DENEGADO","Agenda ajena no autorizada.");
+            profesionalId=user.ProfessionalId;
+        }
         if(!await db.Centers.AnyAsync(x=>x.Id==centroId,ct)) return Error(http,404,"CENTRO_NO_ENCONTRADO","Centro inexistente.");
         var start=DemoClock.StartOfDayUtc(fecha); var end=DemoClock.StartOfDayUtc(fecha.AddDays(1));
         var q=db.Appointments.AsNoTracking().Where(x=>x.CenterId==centroId&&x.StartUtc>=start&&x.StartUtc<end);
@@ -56,6 +74,15 @@ public static partial class Endpoints
         var apps=await q.OrderBy(x=>x.StartUtc).ThenBy(x=>x.BoxId).ToListAsync(ct);
         var totals=Policies.States.ToDictionary(s=>s,s=>apps.Count(x=>x.State==s));
         return Results.Ok(new{ahora=DemoClock.Local(now),citas=await views.Appointments(apps,now,ct),totales=totals});
+    }
+    private static async Task<IResult> WaitList(string centroId,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)
+    {
+        if(!await db.Centers.AnyAsync(c=>c.Id==centroId,ct)) return Error(http,404,"CENTRO_NO_ENCONTRADO","Centro inexistente.");
+        var entries=await db.WaitEntries.AsNoTracking().Where(w=>w.CenterId==centroId&&w.Active).ToListAsync(ct);
+        var specs=await db.Specialties.AsNoTracking().ToDictionaryAsync(s=>s.Code,ct);
+        var identities=await views.PatientIdentities(entries.Select(w=>w.PatientId),clock.UtcNow,ct);
+        return Results.Ok(new{centroId,pacientes=entries.OrderBy(w=>Policies.PriorityRank(w.Priority)).ThenBy(w=>w.EntryDate).ThenBy(w=>w.PatientId,StringComparer.Ordinal)
+            .Select(w=>new{pacienteId=w.PatientId,prioridad=w.Priority,fechaIngreso=w.EntryDate,centroId=w.CenterId,especialidad=Views.Specialty(specs[w.SpecialtyCode]),paciente=identities.GetValueOrDefault(w.PatientId)})});
     }
     private static async Task<IResult> ListSlots(DateOnly fecha,string centroId,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)
     {
@@ -73,6 +100,8 @@ public static partial class Endpoints
         var key=http.Request.Headers["Idempotency-Key"].ToString();
         if(actor is null||string.IsNullOrWhiteSpace(key)) return Error(http,400,"ACTOR_O_CLAVE_INVALIDOS","Se requiere actor demo e Idempotency-Key.");
         if(actor.Role!="secretaria") return Error(http,409,"ACTOR_NO_PERMITIDO","Solo la secretaria puede modificar citas.");
+        if(DemoAuth.Current(http) is not null&&request.Destino=="atendida")
+            return Error(http,403,"ATENCION_MEDICA_REQUERIDA","El médico tratante debe registrar y cerrar la atención.");
         if(string.IsNullOrWhiteSpace(request.Destino)||request.Version<1) return Error(http,400,"ENTRADA_INVALIDA","Destino y versión son obligatorios.");
         if(!Policies.IsKnownState(request.Destino)) return Error(http,400,"ESTADO_INVALIDO","El estado de cita no existe.");
         var scope=$"transition:{id}:{actor.Id}";
@@ -117,7 +146,7 @@ public static partial class Endpoints
     }
     internal static async Task<DemoActor?> Actor(MediSlotDbContext db,HttpContext http,CancellationToken ct)
     {
-        var id=http.Request.Headers["X-Usuario-Id"].ToString();
+        var id=DemoAuth.Current(http)?.Id??http.Request.Headers["X-Usuario-Id"].ToString();
         return string.IsNullOrWhiteSpace(id)?null:await db.Actors.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
     }
     internal static Task Lock(MediSlotDbContext db,string key,CancellationToken ct)

@@ -19,7 +19,7 @@ public static partial class Endpoints
         app.MapGet("/api/ofertas",GlobalOffers);
         return app;
     }
-    private static async Task<IResult> GlobalOffers(DateOnly desde,DateOnly hasta,string centroId,MediSlotDbContext db,HttpContext http,CancellationToken ct)
+    private static async Task<IResult> GlobalOffers(DateOnly desde,DateOnly hasta,string centroId,MediSlotDbContext db,Views views,HttpContext http,CancellationToken ct)
     {
         if(desde>hasta) return Error(http,400,"PERIODO_INVALIDO","La fecha inicial debe ser anterior o igual a la final.");
         if(!await db.Centers.AnyAsync(x=>x.Id==centroId,ct)) return Error(http,404,"CENTRO_NO_ENCONTRADO","Centro inexistente.");
@@ -28,7 +28,7 @@ public static partial class Endpoints
             join a in db.Appointments.AsNoTracking() on s.OriginAppointmentId equals a.Id
             where a.CenterId==centroId&&o.CreatedAtUtc>=start&&o.CreatedAtUtc<end
             orderby o.CreatedAtUtc,o.Id select o).ToListAsync(ct);
-        return Results.Ok(list.Select(Views.Offer));
+        return Results.Ok(await views.Offers(list,ct));
     }
 
     private static async Task<IResult> StartOffer(string id,StartOfferRequest request,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)
@@ -61,7 +61,7 @@ public static partial class Endpoints
         if(ranking.Recomendado?.PacienteId!=request.PacienteId)
             return Error(http,409,"CANDIDATO_NO_ELEGIBLE","Debe ofrecerse al primer candidato elegible.");
         var offer=await CreateOffer(db,slot,request.PacienteId,actor.Id,now,ct);
-        var json=JsonSerializer.Serialize(Views.Offer(offer),JsonOptions);
+        var json=JsonSerializer.Serialize(await views.OfferView(offer,ct),JsonOptions);
         db.OperationReceipts.Add(new(){Scope=scope,Key=key,PayloadHash=hash,ResultJson=json,CreatedAtUtc=now});
         try { await db.SaveChangesAsync(ct);await tx.CommitAsync(ct); }
         catch(DbUpdateException ex) when(IsConflicting(ex)) { await tx.RollbackAsync(ct);return Error(http,409,"OFERTA_PENDIENTE_EXISTE","Otro operador inició una oferta. Actualiza el cupo."); }
@@ -129,7 +129,7 @@ public static partial class Endpoints
                 if(candidate is not null) next=await CreateOffer(db,slot,candidate.PacienteId,actor.Id,now,ct);
                 await db.SaveChangesAsync(ct);
             }
-            var result=new {oferta=Views.Offer(offer),cupo=await views.Slot(slot,now,ct),siguienteOferta=next is null?null:Views.Offer(next),
+            var result=new {oferta=await views.OfferView(offer,ct),cupo=await views.Slot(slot,now,ct),siguienteOferta=next is null?null:await views.OfferView(next,ct),
                 citaCreada=replacement is null?null:(await views.Appointments([replacement],now,ct))[0]};
             var json=JsonSerializer.Serialize(result,JsonOptions);
             db.OperationReceipts.Add(new(){Scope=scope,Key=key,PayloadHash=hash,ResultJson=json,CreatedAtUtc=now});

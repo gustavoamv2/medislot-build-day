@@ -1,9 +1,10 @@
 $ErrorActionPreference = 'Stop'
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$oldPort=$env:MEDISLOT_API_PORT;$oldDb=$env:MEDISLOT_DB_NAME;$oldReset=$env:MEDISLOT_ALLOW_DEMO_RESET
+$oldPort=$env:MEDISLOT_API_PORT;$oldDb=$env:MEDISLOT_DB_NAME;$oldReset=$env:MEDISLOT_ALLOW_DEMO_RESET;$oldMode=$env:MEDISLOT_AUTH_MODE
 $env:MEDISLOT_API_PORT='5083'
 $env:MEDISLOT_DB_NAME='medislot_demo'
 $env:MEDISLOT_ALLOW_DEMO_RESET='true'
+$env:MEDISLOT_AUTH_MODE='legacy'
 Push-Location $root
 try{
     docker compose -p medislot-demo -f backend/compose.yml up --build -d
@@ -21,6 +22,6 @@ try{
     Write-Host 'Database: medislot_demo (project medislot-demo).'
     Write-Host 'Frontend command: $env:MEDISLOT_API_URL="http://127.0.0.1:5083"; npm run start:api'
 } finally{
-    $env:MEDISLOT_API_PORT=$oldPort;$env:MEDISLOT_DB_NAME=$oldDb;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset
+    $env:MEDISLOT_API_PORT=$oldPort;$env:MEDISLOT_DB_NAME=$oldDb;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset;$env:MEDISLOT_AUTH_MODE=$oldMode
     Pop-Location
 }

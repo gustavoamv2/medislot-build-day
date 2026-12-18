@@ -1,8 +1,9 @@
+param([int]$ApiPort=5083)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $oldPort=$env:MEDISLOT_API_PORT;$oldReset=$env:MEDISLOT_ALLOW_DEMO_RESET;$oldDb=$env:MEDISLOT_DB_NAME
-$env:MEDISLOT_API_PORT='5083';$env:MEDISLOT_ALLOW_DEMO_RESET='true';$env:MEDISLOT_DB_NAME='medislot_demo'
-$base='http://127.0.0.1:5083'
+$env:MEDISLOT_API_PORT=[string]$ApiPort;$env:MEDISLOT_ALLOW_DEMO_RESET='true';$env:MEDISLOT_DB_NAME='medislot_demo'
+$base="http://127.0.0.1:$ApiPort"
 $project="medislot-be04-$([guid]::NewGuid().ToString('N').Substring(0,8))"
 function Check($condition,[string]$message){if(-not $condition){throw "FAIL: $message"};Write-Host "PASS: $message" -ForegroundColor Green}
 function Get-Api([string]$path){Invoke-RestMethod -Uri "$base$path" -TimeoutSec 20}

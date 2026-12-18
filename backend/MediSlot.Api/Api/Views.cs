@@ -1,28 +1,64 @@
 using MediSlot.Api.Data;
 using MediSlot.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 namespace MediSlot.Api.Api;
 
 public sealed record SpecialtyDto(string Codigo,string Valor,string Alias);
 public sealed record RiskDto(bool Riesgo,int Conteo,DateOnly[] Fechas);
+public sealed record PacienteIdentidadDto(string PacienteId,string? Nombres,string? ApellidoPaterno,string? ApellidoMaterno,string? NombreCompleto,int? Edad);
+public sealed record ProfesionalIdentidadDto(string ProfesionalId,string? NombreCompleto);
+public sealed record ProfesionalCatalogoDto(string Id,string CentroId,string EspecialidadCodigo,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? NombreCompleto=null);
+public sealed record ActorIdentidadDto(string UsuarioId,string NombreCompleto);
+public sealed record OrigenCitaDto(string Tipo,DateTimeOffset? CreadaEn,ActorIdentidadDto? CreadaPor);
 public sealed record CitaDto(string Id,DateTimeOffset Inicio,DateTimeOffset Fin,string PacienteId,string ProfesionalId,string BoxId,
     string CentroId,SpecialtyDto Especialidad,string TipoConsultaCodigo,string TipoIdentificador,string Estado,
-    RiskDto RiesgoInasistencia,string[] AccionesPermitidas,int Version,string? CupoId);
+    RiskDto RiesgoInasistencia,string[] AccionesPermitidas,int Version,string? CupoId,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] PacienteIdentidadDto? Paciente=null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] ProfesionalIdentidadDto? Profesional=null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] OrigenCitaDto? Origen=null);
 public sealed record OfertaDto(string Id,string CupoId,string PacienteId,string ActorId,DateTimeOffset CreadaEn,
-    string? Respuesta,DateTimeOffset? RespondidaEn,string? ActorRespuestaId);
+    string? Respuesta,DateTimeOffset? RespondidaEn,string? ActorRespuestaId,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] PacienteIdentidadDto? Paciente=null);
 public sealed record CupoDto(string Id,string CitaOrigenId,DateTimeOffset Inicio,DateTimeOffset Fin,string CentroId,
     SpecialtyDto Especialidad,string ProfesionalId,string BoxId,string EstadoGestion,DateTimeOffset LiberadoEn,
     OfertaDto? OfertaPendiente,string? CitaRecuperadaId);
-public sealed record CandidatoDto(string PacienteId,string Prioridad,DateOnly FechaIngreso,string CentroId,string Motivo);
+public sealed record CandidatoDto(string PacienteId,string Prioridad,DateOnly FechaIngreso,string CentroId,string Motivo,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] PacienteIdentidadDto? Paciente=null);
 public sealed record ExcluidoDto(string PacienteId,string CodigoExclusion,string Detalle);
 public sealed record CandidatosDto(CandidatoDto? Recomendado,CandidatoDto[] Siguientes,ExcluidoDto[] Excluidos);
 
-public sealed class Views(MediSlotDbContext db,DemoClock clock)
+public sealed class Views(MediSlotDbContext db,DemoClock clock,IHttpContextAccessor accessor)
 {
     public static SpecialtyDto Specialty(Specialty s) => new(s.Code,s.Value,s.Alias);
+    private DemoUser? User => accessor.HttpContext is HttpContext http?DemoAuth.Current(http):null;
+    private bool Enriched => User?.Role is "secretaria" or "medico";
+    internal static PacienteIdentidadDto Identity(string id,PatientProfile? p,DateOnly reference)
+    {
+        if(p is null) return new(id,null,null,null,null,null);
+        var age=reference.Year-p.BirthDate.Year;
+        if(reference<p.BirthDate.AddYears(age)) age--;
+        return new(id,p.GivenNames,p.FamilyName,p.SecondFamilyName,$"{p.GivenNames} {p.FamilyName} {p.SecondFamilyName}",age);
+    }
+    internal static ProfesionalIdentidadDto ProfessionalIdentity(string id,ProfessionalProfile? p)=>new(id,p is null?null:$"{p.GivenNames} {p.FamilyName} {p.SecondFamilyName}");
+    internal async Task<Dictionary<string,PacienteIdentidadDto>> PatientIdentities(IEnumerable<string> source,DateTime now,CancellationToken ct)
+    {
+        if(!Enriched) return new();
+        var ids=source.Distinct().ToArray();
+        var profiles=await db.PatientProfiles.AsNoTracking().Where(p=>ids.Contains(p.PatientId)).ToDictionaryAsync(p=>p.PatientId,ct);
+        return ids.ToDictionary(id=>id,id=>Identity(id,profiles.GetValueOrDefault(id),DemoClock.LocalDate(now)));
+    }
     public static OfertaDto Offer(Offer o) => new(o.Id,o.SlotId,o.PatientId,o.ActorId,DemoClock.Local(o.CreatedAtUtc),
         o.Response,o.RespondedAtUtc is DateTime d ? DemoClock.Local(d) : null,o.ResponseActorId);
+    public async Task<OfertaDto[]> Offers(IEnumerable<Offer> source,CancellationToken ct)
+    {
+        var offers=source.ToArray();
+        var identities=await PatientIdentities(offers.Select(o=>o.PatientId),clock.UtcNow,ct);
+        return offers.Select(o=>Offer(o) with {Paciente=identities.GetValueOrDefault(o.PatientId)}).ToArray();
+    }
+    public async Task<OfertaDto> OfferView(Offer o,CancellationToken ct)=>(await Offers([o],ct))[0];
 
     public async Task<Dictionary<string,RiskDto>> Risks(IEnumerable<string> ids,DateTime now,CancellationToken ct)
     {
@@ -49,9 +85,29 @@ public sealed class Views(MediSlotDbContext db,DemoClock clock)
         var specs=await db.Specialties.AsNoTracking().ToDictionaryAsync(x=>x.Code,ct);
         var slots=await db.Slots.AsNoTracking().Where(x=>ids.Contains(x.OriginAppointmentId)|| (x.RecoveredAppointmentId!=null&&ids.Contains(x.RecoveredAppointmentId))).ToListAsync(ct);
         var risks=await Risks(app.Select(x=>x.PatientId),now,ct);
+        var identities=await PatientIdentities(app.Select(x=>x.PatientId),now,ct);
+        var professionals=new Dictionary<string,ProfessionalProfile>();
+        var origins=new Dictionary<string,OrigenCitaDto>();
+        if(Enriched)
+        {
+            var professionalIds=app.Select(x=>x.ProfessionalId).Distinct().ToArray();
+            professionals=await db.ProfessionalProfiles.AsNoTracking().Where(p=>professionalIds.Contains(p.ProfessionalId)).ToDictionaryAsync(p=>p.ProfessionalId,ct);
+            var recovered=slots.Where(s=>s.RecoveredAppointmentId!=null).Select(s=>s.RecoveredAppointmentId!).ToHashSet();
+            var events=await db.AppointmentEvents.AsNoTracking().Where(e=>ids.Contains(e.AppointmentId)&&e.FromState=="creada").ToListAsync(ct);
+            var actorIds=events.Select(e=>e.ActorId).Distinct().ToArray();
+            var actors=await db.DemoUsers.AsNoTracking().Where(u=>actorIds.Contains(u.Id)).ToDictionaryAsync(u=>u.Id,u=>u.Name,ct);
+            var legacyActors=await db.Actors.AsNoTracking().Where(u=>actorIds.Contains(u.Id)).ToDictionaryAsync(u=>u.Id,u=>u.Name,ct);
+            foreach(var a in app)
+            {
+                var e=events.FirstOrDefault(e=>e.AppointmentId==a.Id);
+                origins[a.Id]=new(recovered.Contains(a.Id)?"recuperada":"importada",e is null?null:DemoClock.Local(e.OccurredAtUtc),
+                    e is null?null:new ActorIdentidadDto(e.ActorId,actors.GetValueOrDefault(e.ActorId)??legacyActors.GetValueOrDefault(e.ActorId)??e.ActorId));
+            }
+        }
         return app.Select(x=>new CitaDto(x.Id,DemoClock.Local(x.StartUtc),DemoClock.Local(x.EndUtc),x.PatientId,x.ProfessionalId,x.BoxId,x.CenterId,
             Specialty(specs[x.SpecialtyCode]),x.ConsultationTypeCode,x.IdentifierTypeCode,x.State,risks[x.PatientId],
-            Policies.Actions(x.State),x.Version,slots.FirstOrDefault(s=>s.OriginAppointmentId==x.Id||s.RecoveredAppointmentId==x.Id)?.Id)).ToArray();
+            User?.Role=="medico"?[]:User?.Role=="secretaria"?Policies.Actions(x.State).Where(a=>a!="atendida").ToArray():Policies.Actions(x.State),x.Version,slots.FirstOrDefault(s=>s.OriginAppointmentId==x.Id||s.RecoveredAppointmentId==x.Id)?.Id,
+            identities.GetValueOrDefault(x.PatientId),Enriched?ProfessionalIdentity(x.ProfessionalId,professionals.GetValueOrDefault(x.ProfessionalId)):null,origins.GetValueOrDefault(x.Id))).ToArray();
     }
     public async Task<CupoDto> Slot(Slot s,DateTime now,CancellationToken ct)
     {
@@ -61,7 +117,7 @@ public sealed class Views(MediSlotDbContext db,DemoClock clock)
         // Expired offers retain the original response (null if never answered); no response is fabricated.
         var state=(s.State=="libre"||s.State=="ofrecido")&&a.StartUtc<=now ? "perdido":s.State;
         return new(s.Id,a.Id,DemoClock.Local(a.StartUtc),DemoClock.Local(a.EndUtc),a.CenterId,Specialty(spec),
-            a.ProfessionalId,a.BoxId,state,DemoClock.Local(s.ReleasedAtUtc),pending is null||state=="perdido"?null:Offer(pending),s.RecoveredAppointmentId);
+            a.ProfessionalId,a.BoxId,state,DemoClock.Local(s.ReleasedAtUtc),pending is null||state=="perdido"?null:await OfferView(pending,ct),s.RecoveredAppointmentId);
     }
     public async Task<CandidatosDto> Candidates(Slot slot,DateTime now,CancellationToken ct)
     {
@@ -83,6 +139,8 @@ public sealed class Views(MediSlotDbContext db,DemoClock clock)
             else if(conflict!=null) excluded.Add(new(entry.PatientId,"CONFLICTO_HORARIO",$"Tiene la cita {conflict.Id} a las {DemoClock.Local(conflict.StartUtc):HH:mm}."));
             else candidates.Add(new(entry.PatientId,entry.Priority,entry.EntryDate,entry.CenterId,$"Prioridad {entry.Priority}, en espera desde {entry.EntryDate:dd-MM-yyyy}; mismo centro y especialidad, sin conflicto horario."));
         }
-        return new(candidates.FirstOrDefault(),candidates.Skip(1).ToArray(),excluded.ToArray());
+        var identities=await PatientIdentities(candidates.Select(c=>c.PacienteId),now,ct);
+        var detailed=candidates.Select(c=>c with {Paciente=identities.GetValueOrDefault(c.PacienteId)}).ToArray();
+        return new(detailed.FirstOrDefault(),detailed.Skip(1).ToArray(),excluded.ToArray());
     }
 }

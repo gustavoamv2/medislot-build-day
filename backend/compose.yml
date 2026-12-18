@@ -21,6 +21,8 @@ services:
       ConnectionStrings__MediSlot: Host=db;Port=5432;Database=${MEDISLOT_DB_NAME:-medislot};Username=medislot;Password=${MEDISLOT_DEV_DB_PASSWORD:-medislot-local-dev-only}
       ASPNETCORE_ENVIRONMENT: Development
       DemoMode: 'true'
+      Auth__Mode: '${MEDISLOT_AUTH_MODE:-legacy}'
+      Auth__DemoPassword: '${MEDISLOT_DEMO_PASSWORD:-}'
       AllowDemoReset: '${MEDISLOT_ALLOW_DEMO_RESET:-false}'
     depends_on:
       db:

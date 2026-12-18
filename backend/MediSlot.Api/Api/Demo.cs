@@ -80,7 +80,7 @@ public static partial class Endpoints
         return app;
     }
     private static string DataPath(IConfiguration config,IWebHostEnvironment env)=>Path.GetFullPath(config["DataPath"]??Path.Combine(env.ContentRootPath,"../../data"));
-    private static string DemoReceiptKey(HttpContext http,string scope)=>scope+":"+http.Request.Headers["X-Usuario-Id"].ToString()+":"+http.Request.Headers["Idempotency-Key"].ToString();
+    private static string DemoReceiptKey(HttpContext http,string scope)=>scope+":"+(DemoAuth.Current(http)?.Id??http.Request.Headers["X-Usuario-Id"].ToString())+":"+http.Request.Headers["Idempotency-Key"].ToString();
     private static async Task<IResult?> ValidateReset(DemoClock clock,IConfiguration config,IWebHostEnvironment env,MediSlotDbContext db,HttpContext http,CancellationToken ct)
     {
         if(!clock.Enabled) return Error(http,404,"DEMO_DESHABILITADA","Modo demo no habilitado.");

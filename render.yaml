@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: medislot-build-day
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: release/render
+    dockerfilePath: ./Dockerfile.hosted
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: HostedDemo
+        value: "true"
+      - key: DemoMode
+        value: "true"
+      - key: Auth__Mode
+        value: clinical
+      - key: AllowDemoReset
+        value: "false"
+      - key: Auth__DemoPassword
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medislot-build-day-db
+          property: connectionString
+databases:
+  - name: medislot-build-day-db
+    databaseName: medislot_demo
+    user: medislot
+    region: oregon
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []

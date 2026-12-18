@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MediSlot API",
-    "version": "1.0.1",
-    "description": "Contrato v1 aprobado para desarrollo paralelo. Datos ficticios. Los instantes son ISO 8601 con offset; zona America/Santiago. Las reglas viven en el backend. Las escrituras requieren actor demo e idempotencia; no sustituye autenticación. Claves de idempotencia deben asociarse a operación, actor y payload; clave repetida con payload diferente es conflicto. Rutas demo deshabilitadas fuera de entorno aislado."
+    "version": "1.2.0",
+    "description": "MediSlot Clinical Demo: datos 100 % ficticios. Modo clínico local (5088): cookie HTTP-only, sesión obligatoria salvo login/health, X-MediSlot-CSRF: 1 en mutaciones, permisos por rol y centro. Modo legacy local (5083) solo para regresión del desafío: actor X-Usuario-Id en mutaciones, sin acceso a perfiles ni ficha. Los campos nuevos son opcionales cuando se conservan respuestas legacy. R1–R7 y CA1–CA5 siguen siendo autoridad del backend. Instantes ISO 8601 con offset; zona America/Santiago. BE-11 agrega registro de atención médica de demostración, idempotente y auditado; no es ficha clínica productiva ni prescripción."
   },
   "servers": [
     {
@@ -59,8 +59,38 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       }
     },
     "/api/catalogos": {
@@ -108,8 +138,40 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria",
+          "medico",
+          "jefatura"
+        ]
       }
     },
     "/api/sistema/reloj": {
@@ -157,8 +219,40 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria",
+          "medico",
+          "jefatura"
+        ]
       }
     },
     "/api/agenda": {
@@ -256,14 +350,45 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria",
+          "medico"
+        ]
       }
     },
     "/api/citas/{id}/transiciones": {
       "post": {
         "operationId": "transicionarCita",
-        "description": "Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera.",
+        "description": "Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales.",
         "parameters": [
           {
             "name": "id",
@@ -276,11 +401,11 @@
           {
             "name": "X-Usuario-Id",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Actor simulado, no autenticación."
+            "description": "Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico."
           },
           {
             "name": "Idempotency-Key",
@@ -290,6 +415,18 @@
               "type": "string"
             },
             "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Obligatorio en modo clínico; no requerido en modo legacy."
           }
         ],
         "responses": {
@@ -332,6 +469,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -343,7 +500,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       }
     },
     "/api/cupos": {
@@ -412,8 +579,38 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       }
     },
     "/api/cupos/{id}/candidatos": {
@@ -470,8 +667,38 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       }
     },
     "/api/cupos/{id}/ofertas": {
@@ -490,11 +717,11 @@
           {
             "name": "X-Usuario-Id",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Actor simulado, no autenticación."
+            "description": "Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico."
           },
           {
             "name": "Idempotency-Key",
@@ -504,6 +731,18 @@
               "type": "string"
             },
             "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Obligatorio en modo clínico; no requerido en modo legacy."
           }
         ],
         "responses": {
@@ -546,6 +785,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -557,7 +816,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       },
       "get": {
         "operationId": "historialCupo",
@@ -615,8 +884,39 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria",
+          "jefatura"
+        ]
       }
     },
     "/api/ofertas/{id}/respuesta": {
@@ -635,11 +935,11 @@
           {
             "name": "X-Usuario-Id",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Actor simulado, no autenticación."
+            "description": "Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico."
           },
           {
             "name": "Idempotency-Key",
@@ -649,6 +949,18 @@
               "type": "string"
             },
             "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Obligatorio en modo clínico; no requerido en modo legacy."
           }
         ],
         "responses": {
@@ -691,6 +1003,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -702,7 +1034,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       }
     },
     "/api/ofertas": {
@@ -780,8 +1122,39 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria",
+          "jefatura"
+        ]
       }
     },
     "/api/reportes/cupos": {
@@ -864,8 +1237,38 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "jefatura"
+        ]
       }
     },
     "/api/recordatorios": {
@@ -934,8 +1337,38 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       }
     },
     "/api/recordatorios/{citaId}": {
@@ -954,11 +1387,11 @@
           {
             "name": "X-Usuario-Id",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Actor simulado, no autenticación."
+            "description": "Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico."
           },
           {
             "name": "Idempotency-Key",
@@ -968,6 +1401,18 @@
               "type": "string"
             },
             "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Obligatorio en modo clínico; no requerido en modo legacy."
           }
         ],
         "responses": {
@@ -1010,6 +1455,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1021,7 +1486,17 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ]
       }
     },
     "/api/demo/escenarios": {
@@ -1072,9 +1547,40 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
-        "x-demo-only": true
+        "x-demo-only": true,
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ],
+        "x-clinical-permission": "demo:reset"
       }
     },
     "/api/demo/escenarios/{id}": {
@@ -1093,11 +1599,11 @@
           {
             "name": "X-Usuario-Id",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Actor simulado, no autenticación."
+            "description": "Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico."
           },
           {
             "name": "Idempotency-Key",
@@ -1107,6 +1613,18 @@
               "type": "string"
             },
             "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Obligatorio en modo clínico; no requerido en modo legacy."
           }
         ],
         "responses": {
@@ -1149,9 +1667,40 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
-        "x-demo-only": true
+        "x-demo-only": true,
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ],
+        "x-clinical-permission": "demo:reset"
       }
     },
     "/api/demo/reiniciar": {
@@ -1162,11 +1711,11 @@
           {
             "name": "X-Usuario-Id",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Actor simulado, no autenticación."
+            "description": "Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico."
           },
           {
             "name": "Idempotency-Key",
@@ -1176,6 +1725,18 @@
               "type": "string"
             },
             "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Obligatorio en modo clínico; no requerido en modo legacy."
           }
         ],
         "responses": {
@@ -1218,9 +1779,40 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
-        "x-demo-only": true
+        "x-demo-only": true,
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ],
+        "x-clinical-permission": "demo:reset"
       }
     },
     "/api/demo/reloj": {
@@ -1231,11 +1823,11 @@
           {
             "name": "X-Usuario-Id",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Actor simulado, no autenticación."
+            "description": "Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico."
           },
           {
             "name": "Idempotency-Key",
@@ -1245,6 +1837,18 @@
               "type": "string"
             },
             "description": "Una clave por acción; reintento conserva la misma clave y el mismo body."
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Obligatorio en modo clínico; no requerido en modo legacy."
           }
         ],
         "responses": {
@@ -1287,6 +1891,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1299,7 +1923,18 @@
             }
           }
         },
-        "x-demo-only": true
+        "x-demo-only": true,
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-legacy-local-only": true,
+        "x-clinical-roles": [
+          "secretaria"
+        ],
+        "x-clinical-permission": "demo:reset"
       }
     },
     "/health": {
@@ -1357,6 +1992,877 @@
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login",
+        "description": "Inicia sesión y emite cookie HTTP-only. No retorna token en JSON.",
+        "parameters": [
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "security": [],
+        "x-clinical-roles": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SesionUsuario"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie de sesión HTTP-only",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiados intentos de acceso",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "obtenerSesion",
+        "description": "Obtiene usuario autenticado y permisos.",
+        "parameters": [],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "secretaria",
+          "medico",
+          "jefatura"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SesionUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "description": "Invalida sesión de servidor y elimina cookie.",
+        "parameters": [
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "secretaria",
+          "medico",
+          "jefatura"
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Sesión cerrada sin cuerpo"
+          }
+        }
+      }
+    },
+    "/api/lista-espera": {
+      "get": {
+        "operationId": "obtenerListaEspera",
+        "description": "Lista activa ordenada por prioridad clínica, antigüedad e ID; centro obligatorio. Identidad mínima solo en modo clínico.",
+        "parameters": [
+          {
+            "name": "centroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          },
+          {}
+        ],
+        "x-clinical-roles": [
+          "secretaria"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaEspera"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-legacy-local-only": true
+      }
+    },
+    "/api/medicos/me/agenda": {
+      "get": {
+        "operationId": "obtenerMiAgendaMedica",
+        "description": "Agenda exclusiva del profesional de sesión; nunca permite solicitar otro profesional.",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "centroId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profesionalId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "boxId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "especialidadCodigo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/EstadoCita"
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "medico"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agenda"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pacientes/{id}/resumen": {
+      "get": {
+        "operationId": "obtenerPacienteResumen",
+        "description": "Perfil administrativo; secretaría en su centro o médico con relación asistencial.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "secretaria",
+          "medico"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PacienteResumen"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pacientes/{id}/asistencias": {
+      "get": {
+        "operationId": "obtenerPacienteAsistencias",
+        "description": "Historial original de asistencia separado de datos clínicos simulados.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "secretaria",
+          "medico"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistorialAsistencia"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pacientes/{id}/ficha": {
+      "get": {
+        "operationId": "obtenerFichaClinicaDemo",
+        "description": "Solo médico con relación asistencial; acceso auditado; datos ficticios; solo lectura.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "medico"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaClinicaDemo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida o credenciales inválidas",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado o protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado o modo clínico deshabilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}/atencion": {
+      "get": {
+        "operationId": "obtenerEstadoAtencion",
+        "description": "Solo médico de la cita y centro; la nota final es de solo lectura. Puede registrar si el estado es llego y no existe nota.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "medico"
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado de la cita y nota final, si existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoAtencion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cita ajena, rol no autorizado o falta de CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Modo clínico no habilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de versión, estado o atención finalizada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "registrarAtencion",
+        "description": "Solo médico asignado: guarda una nota ficticia final y la transición llego -> atendida en una única transacción. Reintento idéntico conserva la nota; no sobrescribir.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-MediSlot-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "x-clinical-roles": [
+          "medico"
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado de la cita y nota final, si existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoAtencion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cita ajena, rol no autorizado o falta de CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Modo clínico no habilitado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de versión, estado o atención finalizada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroAtencion"
               }
             }
           }
@@ -1481,6 +2987,9 @@
           },
           "especialidadCodigo": {
             "type": "string"
+          },
+          "nombreCompleto": {
+            "type": "string"
           }
         },
         "required": [
@@ -1589,6 +3098,15 @@
                 "type": "null"
               }
             ]
+          },
+          "paciente": {
+            "$ref": "#/components/schemas/PacienteIdentidad"
+          },
+          "profesional": {
+            "$ref": "#/components/schemas/ProfesionalIdentidad"
+          },
+          "origen": {
+            "$ref": "#/components/schemas/OrigenCita"
           }
         },
         "required": [
@@ -1659,6 +3177,9 @@
                 "type": "null"
               }
             ]
+          },
+          "paciente": {
+            "$ref": "#/components/schemas/PacienteIdentidad"
           }
         },
         "required": [
@@ -1769,6 +3290,9 @@
           },
           "motivo": {
             "type": "string"
+          },
+          "paciente": {
+            "$ref": "#/components/schemas/PacienteIdentidad"
           }
         },
         "required": [
@@ -2201,14 +3725,39 @@
             "type": "object",
             "description": "Conteo de citas de la cohorte solicitada, por estado. Incluye los seis estados aunque tengan cero.",
             "properties": {
-              "agendada": {"type": "integer", "minimum": 0},
-              "confirmada": {"type": "integer", "minimum": 0},
-              "llego": {"type": "integer", "minimum": 0},
-              "atendida": {"type": "integer", "minimum": 0},
-              "cancelada": {"type": "integer", "minimum": 0},
-              "no_asistio": {"type": "integer", "minimum": 0}
+              "agendada": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "confirmada": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "llego": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "atendida": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cancelada": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "no_asistio": {
+                "type": "integer",
+                "minimum": 0
+              }
             },
-            "required": ["agendada","confirmada","llego","atendida","cancelada","no_asistio"],
+            "required": [
+              "agendada",
+              "confirmada",
+              "llego",
+              "atendida",
+              "cancelada",
+              "no_asistio"
+            ],
             "additionalProperties": false
           }
         },
@@ -2398,7 +3947,878 @@
           "correlationId"
         ],
         "additionalProperties": false
+      },
+      "PacienteIdentidad": {
+        "type": "object",
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          },
+          "nombres": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "apellidoPaterno": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "apellidoMaterno": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nombreCompleto": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "edad": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pacienteId",
+          "nombres",
+          "apellidoPaterno",
+          "apellidoMaterno",
+          "nombreCompleto",
+          "edad"
+        ],
+        "additionalProperties": false
+      },
+      "ProfesionalIdentidad": {
+        "type": "object",
+        "properties": {
+          "profesionalId": {
+            "type": "string"
+          },
+          "nombreCompleto": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profesionalId",
+          "nombreCompleto"
+        ],
+        "additionalProperties": false
+      },
+      "ActorIdentidad": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "string"
+          },
+          "nombreCompleto": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "usuarioId",
+          "nombreCompleto"
+        ],
+        "additionalProperties": false
+      },
+      "OrigenCita": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "importada",
+              "recuperada"
+            ]
+          },
+          "creadaEn": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "creadaPor": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActorIdentidad"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tipo",
+          "creadaEn",
+          "creadaPor"
+        ],
+        "additionalProperties": false
+      },
+      "RolClinico": {
+        "type": "string",
+        "enum": [
+          "secretaria",
+          "medico",
+          "jefatura"
+        ]
+      },
+      "CentroSesion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "additionalProperties": false
+      },
+      "SesionUsuario": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "string"
+          },
+          "nombreCompleto": {
+            "type": "string"
+          },
+          "rol": {
+            "$ref": "#/components/schemas/RolClinico"
+          },
+          "centros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CentroSesion"
+            }
+          },
+          "profesionalId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permisos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "usuarioId",
+          "nombreCompleto",
+          "rol",
+          "centros",
+          "profesionalId",
+          "permisos"
+        ],
+        "additionalProperties": false
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "contrasena": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "usuario",
+          "contrasena"
+        ],
+        "additionalProperties": false
+      },
+      "PacienteEnEspera": {
+        "type": "object",
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          },
+          "prioridad": {
+            "type": "string",
+            "enum": [
+              "Alta",
+              "Media",
+              "Baja"
+            ]
+          },
+          "fechaIngreso": {
+            "type": "string",
+            "format": "date"
+          },
+          "centroId": {
+            "type": "string"
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
+          },
+          "paciente": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PacienteIdentidad"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pacienteId",
+          "prioridad",
+          "fechaIngreso",
+          "centroId",
+          "especialidad",
+          "paciente"
+        ],
+        "additionalProperties": false
+      },
+      "ListaEspera": {
+        "type": "object",
+        "properties": {
+          "centroId": {
+            "type": "string"
+          },
+          "pacientes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PacienteEnEspera"
+            }
+          }
+        },
+        "required": [
+          "centroId",
+          "pacientes"
+        ],
+        "additionalProperties": false
+      },
+      "ContactoPaciente": {
+        "type": "object",
+        "properties": {
+          "telefono": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correo": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preferencia": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "telefono",
+          "correo",
+          "preferencia"
+        ],
+        "additionalProperties": false
+      },
+      "PacienteResumen": {
+        "type": "object",
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          },
+          "nombres": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "apellidoPaterno": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "apellidoMaterno": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nombreCompleto": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "edad": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fechaNacimiento": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identificadorFicha": {
+            "type": "string"
+          },
+          "tipoIdentificadorCodigo": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contacto": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ContactoPaciente"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comuna": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prevision": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "datosFicticios": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "pacienteId",
+          "nombres",
+          "apellidoPaterno",
+          "apellidoMaterno",
+          "nombreCompleto",
+          "edad",
+          "fechaNacimiento",
+          "identificadorFicha",
+          "tipoIdentificadorCodigo",
+          "contacto",
+          "comuna",
+          "prevision",
+          "datosFicticios"
+        ],
+        "additionalProperties": false
+      },
+      "AsistenciaOriginal": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "asistio",
+              "no_asistio",
+              "cancelada"
+            ]
+          },
+          "fuente": {
+            "type": "string",
+            "const": "original"
+          }
+        },
+        "required": [
+          "fecha",
+          "estado",
+          "fuente"
+        ],
+        "additionalProperties": false
+      },
+      "HistorialAsistencia": {
+        "type": "object",
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          },
+          "asistencias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AsistenciaOriginal"
+            }
+          }
+        },
+        "required": [
+          "pacienteId",
+          "asistencias"
+        ],
+        "additionalProperties": false
+      },
+      "ObservacionClinica": {
+        "type": "object",
+        "properties": {
+          "descripcion": {
+            "type": "string"
+          },
+          "fecha": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuente": {
+            "type": "string",
+            "const": "simulada"
+          }
+        },
+        "required": [
+          "descripcion",
+          "fecha",
+          "fuente"
+        ],
+        "additionalProperties": false
+      },
+      "AtencionClinica": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "profesionalNombre": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "especialidad": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resumen": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuente": {
+            "type": "string",
+            "const": "simulada"
+          }
+        },
+        "required": [
+          "id",
+          "fecha",
+          "profesionalNombre",
+          "especialidad",
+          "resumen",
+          "fuente"
+        ],
+        "additionalProperties": false
+      },
+      "ResultadoClinico": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "valor": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unidad": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "fuente": {
+            "type": "string",
+            "const": "simulada"
+          }
+        },
+        "required": [
+          "nombre",
+          "valor",
+          "unidad",
+          "fecha",
+          "fuente"
+        ],
+        "additionalProperties": false
+      },
+      "FichaClinicaDemo": {
+        "type": "object",
+        "properties": {
+          "paciente": {
+            "$ref": "#/components/schemas/PacienteIdentidad"
+          },
+          "datosFicticios": {
+            "type": "boolean",
+            "const": true
+          },
+          "resumen": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "antecedentes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservacionClinica"
+            }
+          },
+          "alergias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservacionClinica"
+            }
+          },
+          "medicamentosRegistrados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservacionClinica"
+            }
+          },
+          "atenciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AtencionClinica"
+            }
+          },
+          "resultados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultadoClinico"
+            }
+          },
+          "visitasRegistradas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AtencionRegistrada"
+            },
+            "description": "Notas finales ficticias registradas en MediSlot. Campo agregado en BE-11; ausente en servidores anteriores."
+          }
+        },
+        "required": [
+          "paciente",
+          "datosFicticios",
+          "resumen",
+          "antecedentes",
+          "alergias",
+          "medicamentosRegistrados",
+          "atenciones",
+          "resultados"
+        ],
+        "additionalProperties": false
+      },
+      "AtencionRegistrada": {
+        "type": "object",
+        "properties": {
+          "citaId": {
+            "type": "string"
+          },
+          "profesionalId": {
+            "type": "string"
+          },
+          "profesionalNombre": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          },
+          "registradaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "hallazgos": {
+            "type": "string"
+          },
+          "resultado": {
+            "type": "string"
+          },
+          "observaciones": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "datosFicticios": {
+            "type": "boolean",
+            "const": true
+          },
+          "fuente": {
+            "type": "string",
+            "const": "simulada"
+          }
+        },
+        "required": [
+          "citaId",
+          "profesionalId",
+          "profesionalNombre",
+          "actorId",
+          "registradaEn",
+          "motivo",
+          "hallazgos",
+          "resultado",
+          "observaciones",
+          "datosFicticios",
+          "fuente"
+        ],
+        "additionalProperties": false
+      },
+      "EstadoAtencion": {
+        "type": "object",
+        "properties": {
+          "citaId": {
+            "type": "string"
+          },
+          "pacienteId": {
+            "type": "string"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoCita"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "puedeRegistrar": {
+            "type": "boolean"
+          },
+          "atencion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AtencionRegistrada"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "citaId",
+          "pacienteId",
+          "estado",
+          "version",
+          "puedeRegistrar",
+          "atencion"
+        ],
+        "additionalProperties": false
+      },
+      "RegistroAtencion": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "hallazgos": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "resultado": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "observaciones": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "motivo",
+          "hallazgos",
+          "resultado"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "DemoSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "medislot_session",
+        "description": "Sesión opaca HTTP-only, SameSite Strict, expira en 8 horas reales. Solo modo clínico de demostración. No almacenar tokens en cliente."
       }
     }
-  }
+  },
+  "security": [
+    {
+      "DemoSession": []
+    }
+  ]
 }

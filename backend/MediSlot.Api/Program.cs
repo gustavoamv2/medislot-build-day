@@ -4,18 +4,41 @@ using MediSlot.Api.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
-var connection = builder.Configuration.GetConnectionString("MediSlot")
-    ?? throw new InvalidOperationException("Configure ConnectionStrings__MediSlot.");
+DemoAuth.ValidateMode(builder.Configuration,builder.Environment);
+var hosted = DemoAuth.Hosted(builder.Configuration);
+var connection = hosted
+    ? HostedDatabase.ConnectionString(builder.Configuration["DATABASE_URL"])
+    : builder.Configuration.GetConnectionString("MediSlot")
+      ?? throw new InvalidOperationException("Configure ConnectionStrings__MediSlot.");
 builder.Services.AddDbContext<MediSlotDbContext>(options => options.UseNpgsql(connection));
 builder.Services.AddScoped<SeedImporter>();
 builder.Services.AddSingleton<DemoClock>();
 builder.Services.AddScoped<Views>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<DemoBarrier>();
+builder.Services.AddRateLimiter(options=>{
+    options.AddFixedWindowLimiter("demo-login",limit=>{limit.PermitLimit=30;limit.Window=TimeSpan.FromMinutes(1);limit.QueueLimit=0;});
+    options.OnRejected=async (context,ct)=>await Endpoints.Error(context.HttpContext,429,"DEMASIADOS_INTENTOS","Espera un minuto antes de intentar nuevamente.").ExecuteAsync(context.HttpContext);
+});
 // Convert binding errors (missing query, invalid date/JSON, wrong media type) into our API error contract.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest=true);
 var app = builder.Build();
+if(hosted)
+{
+    app.Use(async (context,next)=>{
+        context.Response.Headers["X-Robots-Tag"]="noindex, nofollow";
+        context.Response.Headers["X-Content-Type-Options"]="nosniff";
+        context.Response.Headers["Referrer-Policy"]="no-referrer";
+        await next(context);
+    });
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
 app.UseExceptionHandler(errorApp=>errorApp.Run(async context=>{
     var exception=context.Features.Get<IExceptionHandlerFeature>()?.Error;
     if(exception is BadHttpRequestException bad)
@@ -40,13 +63,21 @@ await using (var scope = app.Services.CreateAsyncScope())
     await db.Database.MigrateAsync();
     var dataPath = builder.Configuration["DataPath"] ?? Path.Combine(app.Environment.ContentRootPath, "../../data");
     await scope.ServiceProvider.GetRequiredService<SeedImporter>().ImportAsync(Path.GetFullPath(dataPath));
+    if(DemoAuth.Clinical(builder.Configuration)) await DemoIdentitySeed.EnsureAsync(db,builder.Configuration);
 }
+app.UseRouting();
+app.UseRateLimiter();
+app.Use(async (context,next)=>await DemoAuth.Gate(context,next,app.Configuration));
+app.MapAuth();
 app.MapGet("/health", async (MediSlotDbContext db, CancellationToken ct) =>
     await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "ok" }) : Results.StatusCode(503));
 app.MapAgenda();
+app.MapPatientProfiles();
+app.MapClinicalVisits();
 app.MapOffers();
 app.MapDashboard();
 app.MapDemo();
+if(hosted) app.MapFallbackToFile("index.html");
 if (Endpoints.ResetAllowed(app.Configuration,app.Environment,app.Services.GetRequiredService<DemoClock>()))
 {
     var barrier=app.Services.GetRequiredService<DemoBarrier>();
@@ -60,3 +91,21 @@ if (Endpoints.ResetAllowed(app.Configuration,app.Environment,app.Services.GetReq
 app.Run();
 
 public partial class Program { }
+
+internal static class HostedDatabase
+{
+    internal static string ConnectionString(string? url)
+    {
+        if (!Uri.TryCreate(url,UriKind.Absolute,out var uri) || uri.Scheme is not ("postgres" or "postgresql") ||
+            string.IsNullOrWhiteSpace(uri.Host) || string.IsNullOrWhiteSpace(uri.AbsolutePath.Trim('/')))
+            throw new InvalidOperationException("Supply the managed internal PostgreSQL DATABASE_URL.");
+        var credentials=uri.UserInfo.Split(':',2);
+        if(credentials.Length!=2 || credentials.Any(string.IsNullOrWhiteSpace))
+            throw new InvalidOperationException("DATABASE_URL must include database credentials.");
+        return new NpgsqlConnectionStringBuilder {
+            Host=uri.Host,Port=uri.Port>0?uri.Port:5432,Database=Uri.UnescapeDataString(uri.AbsolutePath.Trim('/')),
+            Username=Uri.UnescapeDataString(credentials[0]),Password=Uri.UnescapeDataString(credentials[1]),
+            SslMode=SslMode.Require,MaxPoolSize=15,IncludeErrorDetail=false
+        }.ConnectionString;
+    }
+}

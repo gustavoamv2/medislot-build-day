@@ -6,7 +6,7 @@ using Microsoft.VisualBasic.FileIO;
 
 namespace MediSlot.Api.Data;
 
-public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> logger)
+public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> logger,IConfiguration config)
 {
     private const string CenterId = "CEN-01"; // Explicitly given in LEEME.txt.
     private const string SeedId = "P1-initial-v1";
@@ -38,13 +38,16 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
             if (receipt.Digest != digest) throw new InvalidOperationException("Los archivos de origen cambiaron. No se sobrescribirán datos existentes.");
             if(!reset)
             {
+                await SyntheticProfiles.EnsureAsync(db,ct);
+                await SyntheticClinicalRecords.EnsureAsync(db,ct);
+                await EnsureDoctorActors(ct);
                 await tx.CommitAsync(ct);
                 logger.LogInformation("Seed ya aplicado; sin cambios.");
                 return;
             }
             // Reset is callable only from an explicitly enabled isolated demo. No CASCADE or wildcard.
             await db.Database.ExecuteSqlRawAsync("""
-                TRUNCATE TABLE "Reminders", "OperationReceipts", "AppointmentEvents", "OfferEvents", "Offers", "Slots",
+                TRUNCATE TABLE "ClinicalVisits", "ClinicalEncounters", "ClinicalObservations", "PatientProfiles", "ProfessionalProfiles", "Reminders", "OperationReceipts", "AppointmentEvents", "OfferEvents", "Offers", "Slots",
                   "SeedReceipts", "Actors", "AttendanceHistory", "WaitEntries", "Appointments", "Boxes", "Professionals",
                   "Patients", "Centers", "Communes", "Regions", "IdentifierTypes", "ConsultationTypes", "Specialties";
                 """,ct);
@@ -94,8 +97,27 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
         db.SeedReceipts.Add(new SeedReceipt{Id=SeedId,Digest=digest,ImportedAtUtc=DateTime.UtcNow});
         // Database foreign keys and exclusions validate imported rows; no slot is fabricated for imported cancellations.
         await db.SaveChangesAsync(ct);
+        await SyntheticProfiles.EnsureAsync(db,ct);
+        await SyntheticClinicalRecords.EnsureAsync(db,ct);
+        await EnsureDoctorActors(ct);
         await tx.CommitAsync(ct);
         logger.LogInformation("Seed aplicado. Agenda={Agenda}, Espera={Espera}, Historial={Historial}, Pacientes={Pacientes}.",agenda.Count,waiting.Count,history.Count,patientIds.Count);
+    }
+
+    private async Task EnsureDoctorActors(CancellationToken ct)
+    {
+        if(config["Auth:Mode"]!="clinical") return;
+        var doctors=await db.Professionals.AsNoTracking().ToListAsync(ct);
+        var profiles=await db.ProfessionalProfiles.AsNoTracking().ToDictionaryAsync(p=>p.ProfessionalId,ct);
+        var actorIds=(await db.Actors.AsNoTracking().Select(a=>a.Id).ToListAsync(ct)).ToHashSet();
+        foreach(var p in doctors)
+        {
+            var id="MED-"+p.Id;
+            if(actorIds.Contains(id)) continue;
+            var profile=profiles[p.Id];
+            db.Actors.Add(new DemoActor{Id=id,Name=$"{profile.GivenNames} {profile.FamilyName} {profile.SecondFamilyName}",Role="medico",CenterId=p.CenterId});
+        }
+        await db.SaveChangesAsync(ct);
     }
 
     private static DateOnly ParseDate(string s) => DateOnly.ParseExact(s,"yyyy-MM-dd",CultureInfo.InvariantCulture);
