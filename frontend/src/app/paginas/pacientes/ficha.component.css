@@ -66,3 +66,6 @@
 .registro .suave {
   display: block;
 }
+
+.registradas { margin-bottom: 1.5rem; }
+.separador { font-size: 1rem; margin: 1rem 0 .75rem; color: var(--texto-suave); }

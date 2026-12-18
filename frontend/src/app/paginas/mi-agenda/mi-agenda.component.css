@@ -60,3 +60,24 @@
     justify-self: start;
   }
 }
+
+/* FE-09: acción principal de la cita en «Llegó» */
+.enlaces {
+  align-items: center;
+  flex-wrap: wrap;
+}
+a.boton.principal {
+  display: inline-flex;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radio-chico);
+  background: var(--violeta);
+  color: #fff;
+  text-decoration: none;
+}
+a.boton.principal:hover {
+  background: var(--violeta-oscuro);
+}
+a.boton.principal:focus-visible {
+  outline: var(--foco);
+  outline-offset: 2px;
+}

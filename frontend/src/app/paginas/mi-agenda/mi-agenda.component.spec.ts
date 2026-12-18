@@ -48,6 +48,21 @@ describe('MiAgendaComponent', () => {
     expect(ficha(filas()[1])).toBeNull();
   });
 
+  it('ofrece registrar la atención solo en Llegó y ver la atención de una cita atendida', async () => {
+    p = await montarPagina(MiAgendaComponent);
+    await responder([
+      cita('CIT-001', '2026-12-17T09:00:00-03:00', { estado: 'llego' }),
+      cita('CIT-002', '2026-12-17T10:00:00-03:00', { estado: 'atendida' }),
+      cita('CIT-003', '2026-12-17T11:00:00-03:00', { estado: 'confirmada' }),
+    ]);
+    const enlace = (f: HTMLElement) => f.querySelector<HTMLAnchorElement>('a[data-testid=atencion]');
+    const [llego, atendida, confirmada] = filas();
+    expect(enlace(llego)?.textContent?.trim()).toBe('Registrar atención');
+    expect(enlace(llego)?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-001/atencion');
+    expect(enlace(atendida)?.textContent?.trim()).toBe('Ver atención');
+    expect(enlace(confirmada)).toBeNull();
+  });
+
   it('avanza de día con el reloj del servidor y avisa si no hay citas', async () => {
     p = await montarPagina(MiAgendaComponent);
     await responder([]);

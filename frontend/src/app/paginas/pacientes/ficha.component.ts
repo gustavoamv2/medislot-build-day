@@ -5,7 +5,8 @@ import { ApiService } from '../../api/api.service';
 import { describirError } from '../../api/errores';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { nombrePaciente, texto } from '../../core/clinica';
-import { fechaCorta } from '../../core/fechas';
+import { fechaCorta, fechaHora } from '../../core/fechas';
+import { SesionService } from '../../core/sesion.service';
 import { HistorialOriginalComponent } from './historial-original.component';
 
 type Pestana = 'resumen' | 'atenciones' | 'asistencia' | 'antecedentes';
@@ -28,12 +29,18 @@ const PESTANAS: { id: Pestana; texto: string }[] = [
 })
 export class FichaComponent {
   private readonly api = inject(ApiService);
+  private readonly sesion = inject(SesionService);
   private readonly botones = viewChildren<ElementRef<HTMLButtonElement>>('pestana');
 
   readonly id = input('');
+  /** Pestaña inicial desde ?pestana= (por ejemplo, "Ver antecedentes" desde el registro de atención). */
+  readonly pestana = input<string>();
 
   protected readonly pestanas = PESTANAS;
-  protected readonly activa = signal<Pestana>('resumen');
+  private readonly elegida = signal<Pestana | null>(null);
+  protected readonly activa = computed<Pestana>(() =>
+    this.elegida() ?? PESTANAS.find((p) => p.id === this.pestana())?.id ?? 'resumen',
+  );
 
   protected readonly ficha = rxResource({
     request: () => this.id() || undefined,
@@ -57,12 +64,16 @@ export class FichaComponent {
   protected readonly fechaCorta = fechaCorta;
   protected readonly texto = texto;
 
+  protected fechaHoraNota(instante: string): string {
+    return fechaHora(instante, this.sesion.reloj()?.zona ?? 'America/Santiago');
+  }
+
   protected fecha(valor: string | null): string {
     return valor ? fechaCorta(valor) : texto(null);
   }
 
   protected elegir(id: Pestana): void {
-    this.activa.set(id);
+    this.elegida.set(id);
   }
 
   /** Patrón de pestañas WAI-ARIA: flechas, Inicio y Fin, con activación automática. */
@@ -72,7 +83,7 @@ export class FichaComponent {
     if (destino === undefined) return;
     evento.preventDefault();
     const siguiente = destino % total;
-    this.activa.set(PESTANAS[siguiente].id);
+    this.elegida.set(PESTANAS[siguiente].id);
     this.botones()[siguiente]?.nativeElement.focus();
   }
 }

@@ -123,3 +123,24 @@ npx playwright test -c playwright.clinica.config.ts
 ```
 
 Las capturas contra el API real (puerto 5088) están en `docs/capturas/fe-08/`.
+
+## Registro de atención (FE-09)
+
+Implementa la propuesta BE-11 de `backend/HANDOFF-CLINICAL.md`. **Aún no está en `contracts/openapi.yaml` (v1.1.0)**:
+los tipos `EstadoAtencion`, `AtencionRegistrada` y `RegistroAtencion` viven en `src/app/api/modelos.ts`, marcados
+como propuesta, hasta que el contrato se versione y se regeneren con `npm run gen:api`.
+
+- **Mi agenda:** una cita en «Llegó» muestra «Registrar atención»; una cita atendida muestra «Ver atención».
+- **`/mi-agenda/citas/:id/atencion` (solo médico):** identificación del paciente, el médico y la cita; accesos a la
+  ficha y a sus antecedentes (`?pestana=antecedentes`); formulario con motivo de consulta, hallazgos, resultado
+  (obligatorios) y observaciones (opcional), con contador y los límites del handoff (1000/4000/2000/2000).
+- **Guardar y finalizar atención:** pide confirmación y hace `POST /api/citas/{id}/atencion` con `version`,
+  `Idempotency-Key` y CSRF. El servidor guarda una sola nota y deja la cita atendida en la misma operación.
+  Un reintento tras perder la conexión usa la misma clave; un 409 se explica y se vuelve a leer el estado.
+- **Después:** confirmación anunciada al lector de pantalla y la nota en modo lectura. No hay borradores ni edición.
+- **Ficha:** la pestaña de atenciones muestra «Registradas en MediSlot» (`visitasRegistradas`) aparte del historial simulado.
+- Una cita atendida importada sin nota dice que no hay nota; nunca se inventa una.
+
+El mock de desarrollo simula BE-11 (solo el médico de la cita, 400 por largo, 409 por versión, estado o segunda nota).
+Contra el API real, `tests/e2e/atencion.spec.ts` se omite y lo dice mientras el servidor no publique el endpoint.
+Capturas con el mock en `docs/capturas/fe-09/`.

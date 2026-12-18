@@ -2,8 +2,9 @@ import { HttpErrorResponse, HttpResponse, type HttpInterceptorFn, type HttpReque
 import { delay, of, switchMap, throwError, timer } from 'rxjs';
 import type {
   Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
-  TransicionResponse, Usuario, ListaEspera, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
+  TransicionResponse, Usuario, ListaEspera, AtencionRegistrada, EstadoAtencion, RegistroAtencion, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
 } from '../api/modelos';
+import { LIMITES_ATENCION } from '../api/modelos';
 import * as clinica from './clinica-simulada';
 import datos from './fixtures.json';
 
@@ -38,6 +39,7 @@ let cupos: Cupo[] = [];
 let cancelacionesTardias = new Set<string>();
 let respuestas = new Map<string, { huella: string; respuesta: unknown }>();
 let sesionActiva: SesionUsuario | null = null;
+let atenciones = new Map<string, AtencionRegistrada>();
 
 /** Vuelve a los datos originales. Recargar la página tiene el mismo efecto. */
 export function reiniciarMocks(): void {
@@ -46,6 +48,7 @@ export function reiniciarMocks(): void {
   cancelacionesTardias = new Set();
   respuestas = new Map();
   sesionActiva = null;
+  atenciones = new Map();
 }
 reiniciarMocks();
 
@@ -137,7 +140,11 @@ function paciente(id: string, recurso: string): unknown {
   if (!accesoPaciente(id) || (recurso === 'ficha' && sesionActiva?.rol !== 'medico')) {
     throw new Problema(403, 'ACCESO_DENEGADO', 'Sin permiso', 'Paciente fuera del ámbito de atención autorizado.');
   }
-  if (recurso === 'ficha') return clinica.ficha(id);
+  if (recurso === 'ficha') {
+    const visitasRegistradas = [...atenciones.values()]
+      .filter((a) => citas.some((c) => c.id === a.citaId && c.pacienteId === id));
+    return { ...clinica.ficha(id), visitasRegistradas };
+  }
   if (recurso === 'resumen') {
     return clinica.resumen(id, citas.find((c) => c.pacienteId === id)?.tipoIdentificador ?? null);
   }
@@ -145,6 +152,49 @@ function paciente(id: string, recurso: string): unknown {
     .sort((a, b) => b.fecha.localeCompare(a.fecha))
     .map((h) => ({ fecha: h.fecha, estado: h.estado, fuente: 'original' as const }));
   return { pacienteId: id, asistencias };
+}
+
+/* ---- Registro de atención (FE-09): propuesta BE-11 de HANDOFF-CLINICAL.md, aún fuera del contrato ---- */
+
+function citaDelMedico(id: string): Cita {
+  const cita = citas.find((c) => c.id === id);
+  if (!cita || sesionActiva?.rol !== 'medico' || cita.profesionalId !== sesionActiva.profesionalId) {
+    throw new Problema(403, 'ACCESO_DENEGADO', 'Sin permiso', 'Solo el médico de la cita puede registrar su atención.');
+  }
+  return cita;
+}
+
+function estadoAtencion(cita: Cita): EstadoAtencion {
+  const atencion = atenciones.get(cita.id) ?? null;
+  return {
+    citaId: cita.id, pacienteId: cita.pacienteId, estado: cita.estado, version: cita.version,
+    puedeRegistrar: cita.estado === 'llego' && !atencion, atencion,
+  };
+}
+
+function registrarAtencion(id: string, cuerpo: Partial<RegistroAtencion>): EstadoAtencion {
+  const cita = citaDelMedico(id);
+  for (const campo of ['motivo', 'hallazgos', 'resultado'] as const) {
+    const valor = cuerpo[campo]?.trim() ?? '';
+    if (!valor || valor.length > LIMITES_ATENCION[campo]) {
+      throw new Problema(400, 'ENTRADA_INVALIDA', 'Entrada inválida', `Revisa el campo ${campo}.`);
+    }
+  }
+  if ((cuerpo.observaciones?.length ?? 0) > LIMITES_ATENCION.observaciones) {
+    throw new Problema(400, 'ENTRADA_INVALIDA', 'Entrada inválida', 'Revisa el campo observaciones.');
+  }
+  if (atenciones.has(id) || cita.estado !== 'llego' || cita.version !== cuerpo.version) {
+    throw new Problema(409, 'ATENCION_NO_REGISTRABLE', 'La cita cambió', 'Esta cita ya no admite registrar la atención. Revisa su estado actual.');
+  }
+  const cerrada: Cita = { ...cita, estado: 'atendida', accionesPermitidas: ACCIONES.atendida, version: cita.version + 1 };
+  citas = citas.map((c) => (c.id === id ? cerrada : c));
+  atenciones.set(id, {
+    citaId: id, profesionalId: cita.profesionalId, profesionalNombre: clinica.profesional(cita.profesionalId).nombreCompleto ?? '',
+    actorId: sesionActiva!.usuarioId, registradaEn: fixtures.reloj.ahora,
+    motivo: cuerpo.motivo!.trim(), hallazgos: cuerpo.hallazgos!.trim(), resultado: cuerpo.resultado!.trim(),
+    observaciones: cuerpo.observaciones?.trim() || null, datosFicticios: true, fuente: 'simulada',
+  });
+  return estadoAtencion(cerrada);
 }
 
 function periodo(req: HttpRequest<unknown>): [string, string, string] {
@@ -282,6 +332,12 @@ function resolver(req: HttpRequest<unknown>): unknown {
       transicionar(decodeURIComponent(transicion[1]), req.body as TransicionRequest),
     );
   }
+  const atencion = /^\/api\/citas\/([^/]+)\/atencion$/.exec(req.url);
+  if (atencion) {
+    const id = decodeURIComponent(atencion[1]);
+    if (req.method === 'GET') return estadoAtencion(citaDelMedico(id));
+    if (req.method === 'POST') return idempotente(req, () => registrarAtencion(id, req.body as Partial<RegistroAtencion>));
+  }
   const dePaciente = /^\/api\/pacientes\/([^/]+)\/(resumen|asistencias|ficha)$/.exec(req.url);
   if (req.method === 'GET' && dePaciente) return paciente(decodeURIComponent(dePaciente[1]), dePaciente[2]);
   switch (`${req.method} ${req.url}`) {
@@ -350,6 +406,7 @@ const ACCESO: [RegExp, Rol[]][] = [
   [/^\/api\/agenda$/, ['secretaria', 'medico']],
   [/^\/api\/medicos\/me\/agenda$/, ['medico']],
   [/^\/api\/pacientes\//, ['secretaria', 'medico']],
+  [/^\/api\/citas\/[^/]+\/atencion$/, ['medico']],
   [/^\/api\/reportes\//, ['jefatura']],
   [/^\/api\/ofertas$/, ['jefatura', 'secretaria']],
 ];

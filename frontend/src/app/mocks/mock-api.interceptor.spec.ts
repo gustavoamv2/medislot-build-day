@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import type {
-  Agenda, Asistencias, Cita, Cupo, FichaClinicaDemo, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
+  Agenda, Asistencias, Cita, Cupo, EstadoAtencion, FichaClinicaDemo, FichaConVisitas, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
   TransicionResponse,
 } from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
@@ -302,6 +302,70 @@ describe('mockApiInterceptor', () => {
     it('rechaza con 400 un período invertido', async () => {
       const e = await fallo(reporte({ desde: '2026-12-20' }));
       expect([e.status, e.error.codigo]).toEqual([400, 'PERIODO_INVALIDO']);
+    });
+  });
+
+  describe('registro de atención (FE-09, propuesta BE-11, solo desarrollo)', () => {
+    const NOTA = { motivo: 'Control ficticio', hallazgos: 'Sin hallazgos (ejemplo)', resultado: 'Alta (ejemplo)', observaciones: null };
+    const estado = (id: string) => firstValueFrom(http.get<EstadoAtencion>(`/api/citas/${id}/atencion`));
+    const registrar = (id: string, cuerpo: object, clave = crypto.randomUUID() as string) =>
+      firstValueFrom(http.post<EstadoAtencion>(`/api/citas/${id}/atencion`, cuerpo, {
+        headers: { 'X-Usuario-Id': 'USR-MED-01', 'Idempotency-Key': clave },
+      }));
+    /** CIT-0050 (PROF-01, confirmada): secretaría registra la llegada y entra el médico. */
+    const llegaPaciente = async () => {
+      await mover('CIT-0050', 'llego');
+      await entrar('medico');
+    };
+
+    it('solo una cita en Llegó y sin nota puede registrarse', async () => {
+      await entrar('medico');
+      expect(await estado('CIT-0050')).toEqual(jasmine.objectContaining({ estado: 'confirmada', puedeRegistrar: false, atencion: null }));
+      await entrar('secretaria');
+      await llegaPaciente();
+      expect(await estado('CIT-0050')).toEqual(jasmine.objectContaining({
+        citaId: 'CIT-0050', pacienteId: jasmine.any(String), estado: 'llego', version: 2, puedeRegistrar: true, atencion: null,
+      }));
+    });
+
+    it('guardar cierra la cita como atendida, deja la nota y la suma a la ficha', async () => {
+      await llegaPaciente();
+      const r = await registrar('CIT-0050', { version: 2, ...NOTA });
+      expect(r.estado).toBe('atendida');
+      expect(r.puedeRegistrar).toBeFalse();
+      expect(r.atencion).toEqual(jasmine.objectContaining({
+        citaId: 'CIT-0050', profesionalId: 'PROF-01', ...NOTA, datosFicticios: true, fuente: 'simulada',
+      }));
+      const ag = await firstValueFrom(http.get<Agenda>('/api/medicos/me/agenda', { params: { fecha: '2026-12-16', centroId: 'CEN-01' } }));
+      expect(ag.citas.find((c) => c.id === 'CIT-0050')?.estado).toBe('atendida');
+      const ficha = await firstValueFrom(http.get<FichaConVisitas>(`/api/pacientes/${r.pacienteId}/ficha`));
+      expect(ficha.visitasRegistradas?.map((v) => v.citaId)).toEqual(['CIT-0050']);
+    });
+
+    it('el reintento con la misma clave devuelve la misma nota; una segunda nota es 409', async () => {
+      await llegaPaciente();
+      const clave = crypto.randomUUID();
+      const primera = await registrar('CIT-0050', { version: 2, ...NOTA }, clave);
+      expect(await registrar('CIT-0050', { version: 2, ...NOTA }, clave)).toEqual(primera);
+      const e = await fallo(registrar('CIT-0050', { version: 3, ...NOTA }));
+      expect(e.status).toBe(409);
+    });
+
+    it('valida versión y campos obligatorios', async () => {
+      await llegaPaciente();
+      expect((await fallo(registrar('CIT-0050', { version: 1, ...NOTA }))).status).toBe(409);
+      expect((await fallo(registrar('CIT-0050', { version: 2, ...NOTA, hallazgos: '  ' }))).status).toBe(400);
+      expect((await fallo(registrar('CIT-0050', { version: 2, ...NOTA, motivo: 'x'.repeat(1001) }))).status).toBe(400);
+    });
+
+    it('secretaría, jefatura y otro médico reciben 403', async () => {
+      await mover('CIT-0050', 'llego');
+      expect((await fallo(estado('CIT-0050'))).status).toBe(403);
+      await entrar('jefatura');
+      expect((await fallo(estado('CIT-0050'))).status).toBe(403);
+      await entrar('medico');
+      // CIT-0002 es de PROF-02.
+      expect((await fallo(estado('CIT-0002'))).status).toBe(403);
     });
   });
 });

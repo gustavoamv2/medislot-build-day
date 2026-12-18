@@ -63,6 +63,14 @@ export const routes: Routes = [
     ...protegida(['medico']),
   },
   {
+    // FE-09 (propuesta BE-11): solo el médico de la cita; el servidor también lo exige.
+    path: 'mi-agenda/citas/:id/atencion',
+    title: 'Registrar atención · MediSlot',
+    // Carga diferida: solo la usa el médico al cerrar una atención.
+    loadComponent: () => import('./paginas/atencion/atencion.component').then((m) => m.AtencionComponent),
+    ...protegida(['medico']),
+  },
+  {
     path: 'pacientes/:id',
     title: 'Paciente · MediSlot',
     component: PacienteComponent,

@@ -74,6 +74,32 @@ describe('FichaComponent', () => {
     expect(texto).not.toMatch(/sin alergias/i);
   });
 
+  it('abre directamente la pestaña pedida en la dirección (?pestana=antecedentes)', async () => {
+    p = await montarPagina(FichaComponent);
+    p.fixture.componentRef.setInput('id', 'PAC-191');
+    p.fixture.componentRef.setInput('pestana', 'antecedentes');
+    await p.asentar();
+    p.servidor.expectOne('/api/pacientes/PAC-191/ficha').flush(FICHA);
+    await p.asentar();
+    expect(pestanas()[3].getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('las atenciones registradas en MediSlot van aparte de las históricas simuladas', async () => {
+    await abrir({
+      ...FICHA,
+      visitasRegistradas: [{
+        citaId: 'CIT-0050', profesionalId: 'PROF-01', profesionalNombre: 'Andrea Solís Becerra', actorId: 'USR-MED-01',
+        registradaEn: '2026-12-16T12:10:00-03:00', motivo: 'Control ficticio', hallazgos: 'Sin hallazgos (ejemplo)',
+        resultado: 'Alta (ejemplo)', observaciones: null, datosFicticios: true, fuente: 'simulada',
+      }],
+    } as FichaClinicaDemo);
+    await elegir('Atenciones clínicas (simuladas)');
+    const registradas = p.raiz.querySelector('[data-testid=visitas-registradas]')!;
+    expect(registradas.querySelector('h2')?.textContent).toContain('Registradas en MediSlot');
+    expect(registradas.textContent).toContain('Control ficticio');
+    expect(registradas.querySelector('a')?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-0050/atencion');
+  });
+
   it('se recorre con las flechas del teclado', async () => {
     await abrir();
     pestanas()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));

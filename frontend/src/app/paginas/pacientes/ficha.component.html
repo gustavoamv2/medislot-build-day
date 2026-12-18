@@ -43,6 +43,20 @@
           </dl>
         }
         @case ('atenciones') {
+          @if (f.visitasRegistradas?.length) {
+            <section class="registradas" data-testid="visitas-registradas" aria-labelledby="titulo-registradas">
+              <h2 id="titulo-registradas">Registradas en MediSlot <span class="insignia insignia-marca">Ficticias</span></h2>
+              @for (v of f.visitasRegistradas; track v.citaId) {
+                <article class="atencion">
+                  <h3>{{ fechaHoraNota(v.registradaEn) }} · {{ v.profesionalNombre }}</h3>
+                  <p><strong>Motivo:</strong> {{ v.motivo }}</p>
+                  <p><strong>Resultado:</strong> {{ v.resultado }}</p>
+                  <a [routerLink]="['/mi-agenda/citas', v.citaId, 'atencion']">Ver nota completa</a>
+                </article>
+              }
+            </section>
+            <h2 class="separador">Historial simulado</h2>
+          }
           @for (a of f.atenciones; track a.id) {
             <article class="atencion">
               <h2>{{ fechaCorta(a.fecha) }} · {{ texto(a.especialidad) }} <span class="insignia insignia-marca">Simulada</span></h2>
