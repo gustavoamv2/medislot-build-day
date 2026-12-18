@@ -101,7 +101,27 @@ jobs:
         run: npm run typecheck --prefix tests/e2e
       - name: CA1 a CA5, errores y accesibilidad
         if: steps.backend.outputs.presente
-        run: npm test --prefix tests/e2e -- --reporter=list,github
+        run: |
+          # Cada fichero dispone de un proceso API nuevo en la instancia desechable de CI.
+          # Así el contador global de 30 logins/minuto no se comparte entre suites.
+          # El límite de seguridad, el PostgreSQL real y todas las aserciones se conservan.
+          resultado=0
+          for archivo in tests/e2e/*.spec.ts; do
+            suite="$(basename "$archivo")"
+            echo "::group::E2E $suite"
+            docker compose -f backend/compose.yml restart api
+            curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors "$MEDISLOT_API_URL/health"
+            estado="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$MEDISLOT_API_URL/api/auth/me")"
+            if [ "$estado" != '401' ]; then
+              echo "::error::El API reiniciado no está en modo clínico (HTTP $estado)."
+              exit 1
+            fi
+            if ! npm test --prefix tests/e2e -- "$suite" --reporter=list,github --output="test-results/${suite%.spec.ts}"; then
+              resultado=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$resultado"
       - name: Registro del API
         if: failure() && steps.backend.outputs.presente
         run: docker compose -f backend/compose.yml logs --tail 200 api
