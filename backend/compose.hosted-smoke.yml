@@ -1,0 +1,32 @@
+# Isolated local reproduction of the hosted image. No external database access.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: medislot_demo
+      POSTGRES_USER: medislot
+      POSTGRES_PASSWORD: ${MEDISLOT_SMOKE_DB_PASSWORD:?required}
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        mkdir -p /tmp/medislot-tls
+        openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj '/CN=db' -keyout /tmp/medislot-tls/server.key -out /tmp/medislot-tls/server.crt >/dev/null 2>&1
+        chown postgres:postgres /tmp/medislot-tls/server.key /tmp/medislot-tls/server.crt
+        chmod 600 /tmp/medislot-tls/server.key
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/medislot-tls/server.crt -c ssl_key_file=/tmp/medislot-tls/server.key
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "medislot", "-d", "medislot_demo"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  api:
+    image: medislot-hosted:local
+    environment:
+      DATABASE_URL: postgresql://medislot:${MEDISLOT_SMOKE_DB_PASSWORD:?required}@db:5432/medislot_demo
+      Auth__DemoPassword: ${MEDISLOT_SMOKE_LOGIN_PASSWORD:?required}
+      PORT: '8080'
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:5097:8080'

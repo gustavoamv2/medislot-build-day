@@ -9,12 +9,22 @@ using System.Threading.RateLimiting;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
-DemoAuth.ValidateMode(builder.Configuration,builder.Environment);
 var hosted = DemoAuth.Hosted(builder.Configuration);
+if(hosted) Console.WriteLine("[MediSlot startup] Hosted process started.");
+DemoAuth.ValidateMode(builder.Configuration,builder.Environment);
+if(hosted)
+{
+    var portValue=builder.Configuration["PORT"]??"8080";
+    if(!int.TryParse(portValue,out var port)||port is <1 or >65535)
+        throw new InvalidOperationException("Invalid hosted PORT configuration.");
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    Console.WriteLine($"[MediSlot startup] Clinical configuration validated; binding to port {port}.");
+}
 var connection = hosted
     ? HostedDatabase.ConnectionString(builder.Configuration["DATABASE_URL"])
     : builder.Configuration.GetConnectionString("MediSlot")
       ?? throw new InvalidOperationException("Configure ConnectionStrings__MediSlot.");
+if(hosted) Console.WriteLine("[MediSlot startup] Database configuration parsed (credentials omitted).");
 builder.Services.AddDbContext<MediSlotDbContext>(options => options.UseNpgsql(connection));
 builder.Services.AddScoped<SeedImporter>();
 builder.Services.AddSingleton<DemoClock>();
@@ -60,10 +70,14 @@ app.UseStatusCodePages(async status=>{
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<MediSlotDbContext>();
+    if(hosted) Console.WriteLine("[MediSlot startup] Applying database migrations.");
     await db.Database.MigrateAsync();
+    if(hosted) Console.WriteLine("[MediSlot startup] Migrations complete; importing demo data.");
     var dataPath = builder.Configuration["DataPath"] ?? Path.Combine(app.Environment.ContentRootPath, "../../data");
     await scope.ServiceProvider.GetRequiredService<SeedImporter>().ImportAsync(Path.GetFullPath(dataPath));
+    if(hosted) Console.WriteLine("[MediSlot startup] Demo data ready; preparing demo users.");
     if(DemoAuth.Clinical(builder.Configuration)) await DemoIdentitySeed.EnsureAsync(db,builder.Configuration);
+    if(hosted) Console.WriteLine("[MediSlot startup] Demo users ready.");
 }
 app.UseRouting();
 app.UseRateLimiter();
@@ -88,6 +102,7 @@ if (Endpoints.ResetAllowed(app.Configuration,app.Environment,app.Services.GetReq
         try { await next(context); } finally { await barrier.Exit(exclusive); }
     });
 }
+if(hosted) Console.WriteLine("[MediSlot startup] Initialization complete; starting HTTP listener.");
 app.Run();
 
 public partial class Program { }
