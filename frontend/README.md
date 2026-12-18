@@ -68,7 +68,7 @@ El servidor es la autoridad. La app pregunta `GET /api/auth/me` al iniciar y act
 | 404 | Contrato v1.0.1 (puerto 5083) | Conserva el selector "Usuario demo" y lo declara: "Servidor sin autenticación (contrato v1.0.1)". |
 | Red o 5xx | — | Muestra el error con "Reintentar". Nunca inventa una sesión ni cae a datos simulados. |
 
-- **Perfiles y menú:** Secretaría ve Agenda, Lista de espera, Cupos liberados y Recordatorios. Médico ve Mi agenda (se completa en FE-07). Jefatura ve el Panel de jefatura. "Escenarios demo" aparece solo con el permiso `demo:reset`.
+- **Perfiles y menú:** Secretaría ve Agenda, Lista de espera, Cupos liberados y Recordatorios. Médico ve Mi agenda. Jefatura ve el Panel de jefatura. "Escenarios demo" aparece solo con el permiso `demo:reset`.
 - **Guardas** (`core/acceso.ts`): ordenan la navegación. Una sección ajena lleva a `/sin-permiso`. El servidor sigue respondiendo 403 en cada endpoint.
 - **401 del API** con la sesión abierta: la sesión local se olvida y la app vuelve al ingreso con "Tu sesión terminó". **403**: la sesión se mantiene y la pantalla explica que falta permiso.
 - **Mutaciones:** llevan `X-MediSlot-CSRF: 1`, que es lo que exige el API clínico de Codex.
@@ -83,6 +83,28 @@ $env:MEDISLOT_DEMO_PASSWORD = '<contraseña de prueba configurada al levantar el
 npx playwright test -c playwright.clinica.config.ts
 ```
 
-Esto corre `sesion.spec.ts` contra el puerto 5088, o el que indique `MEDISLOT_API_URL`. No reinicia datos. Sin `MEDISLOT_DEMO_PASSWORD`, las pruebas que necesitan ingresar se omiten y lo dicen. La suite de criterios (`npx playwright test`) sigue apuntando al API legado de 5083.
+Esto corre `sesion.spec.ts` y `clinica.spec.ts` contra el puerto 5088, o el que indique `MEDISLOT_API_URL`. No reinicia datos. Sin `MEDISLOT_DEMO_PASSWORD`, las pruebas que necesitan ingresar se omiten y lo dicen. La suite de criterios (`npx playwright test`) sigue apuntando al API legado de 5083.
 
 Las capturas están en `docs/capturas/fe-06/`.
+
+## Gestión clínica (FE-07)
+
+Toda la información de pacientes es ficticia. La app separa dos fuentes y siempre dice cuál muestra:
+
+- **Historial original del desafío:** solo fecha y resultado de asistencia (`fuente: original`). Nunca se le atribuye médico ni diagnóstico.
+- **Información clínica simulada:** antecedentes, alergias, medicamentos, atenciones y exámenes (`fuente: simulada`). Cada elemento lleva la marca "Simulada".
+
+| Ruta | Perfiles | Endpoint | Qué muestra |
+|---|---|---|---|
+| Panel de cita en `/agenda` | Secretaría | `GET /api/agenda` | Paciente, médico tratante, origen de la cita, fecha y autor del agendamiento. Si falta un dato dice "No disponible". |
+| `/pacientes/:id` | Secretaría, médico | `/api/pacientes/{id}/resumen` y `/asistencias` | Datos personales y administrativos e historial original. |
+| `/mi-agenda` | Médico | `GET /api/medicos/me/agenda` | Agenda propia, solo lectura. El servidor filtra por el profesional de la sesión. |
+| `/pacientes/:id/ficha` | Solo médico | `/api/pacientes/{id}/ficha` | Ficha demostrativa en pestañas: resumen, atenciones simuladas, asistencia original, y antecedentes y resultados. |
+
+- **El servidor decide el acceso.** Un 403 (paciente o ficha fuera del ámbito) se explica sin mostrar datos. La guarda de Angular solo evita navegar a secciones ajenas.
+- **Una lista vacía no es un dato clínico.** La ficha dice "Sin registros simulados en este ejemplo" y nunca "sin alergias".
+- **Compatibilidad:** si la cita no trae `paciente`, el panel conserva la vista del contrato v1.0.1.
+- **Pestañas accesibles:** siguen el patrón WAI-ARIA (flechas, Inicio y Fin). La asistencia original se pide solo al abrir su pestaña.
+- **Mock de desarrollo** (`mocks/clinica-simulada.ts`): genera nombres, contacto (`example.invalid`) y fichas deterministas a partir del código del paciente. Imita las reglas de acceso del servidor solo para usar la pantalla; no sirve como evidencia.
+
+Las capturas están en `docs/capturas/fe-07/`.
