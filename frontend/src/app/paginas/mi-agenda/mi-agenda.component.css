@@ -81,3 +81,19 @@ a.boton.principal:focus-visible {
   outline: var(--foco);
   outline-offset: 2px;
 }
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+/* Cita abierta desde un aviso (FE-15). */
+.cita.destacada {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+.cita:focus-visible {
+  outline: var(--foco);
+  outline-offset: 2px;
+}

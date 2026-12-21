@@ -156,3 +156,14 @@ Capturas contra el API real (5088) en `docs/capturas/fe-09/`.
 - **FE-15, avisos de citas:** `core/avisos-citas.component.ts` muestra el contador de citas nuevas o reasignadas, las pendientes de revisión y el enlace a cada cita en su fecha. **No está montado** y no hay datos simulados: espera BE-18 (persistencia y endpoints de notificaciones).
 - **FE-16, cambios de estado:** el panel de la cita solo ofrece lo que el servidor permite en `accionesPermitidas` y, para secretaría, solo confirmar, cancelar, registrar llegada y registrar inasistencia. Finalizar la atención es del médico (`puedeRegistrar`, en «Registrar atención»). Si el servidor rechaza un cambio, el panel muestra su motivo. No hay un selector libre de estados.
 - Verificado contra el API clínico 5088 en el commit de backend 7904066 (BE-12 a BE-15): búsqueda y especialidad reales. Todas las capturas de `docs/capturas/fe-10-12/` son contra ese API.
+
+## Notificaciones del médico (FE-15)
+
+Campana en Mi agenda conectada a BE-18 (propuesta v1.4 de Codex; tipos en `src/app/api/esquema-v14.ts`, que reemplaza a `esquema-v13.ts` e incluye v1.3).
+
+- **Contador:** `GET /api/notificaciones/resumen` al abrir Mi agenda, cada 60 s mientras la vista está abierta y después de cada lectura. El número siempre es el del servidor.
+- **Listado:** `GET /api/notificaciones` con filtro «Todas» / «No leídas» (lo filtra el servidor) y paginación de 20. Cada aviso muestra motivo, paciente, fecha de atención, centro y box, especialidad, estado actual (y el estado al avisar si cambió) y la hora del aviso. Hay estados de carga, vacío y error con reintento.
+- **Lectura:** `PATCH /api/notificaciones/{id}/leer`, con el encabezado CSRF del interceptor. La marca «Leída» sale de la respuesta real.
+- **Ir a la cita:** «Ver cita» abre `/mi-agenda?fecha=<día de cita.inicio>&cita=<id>`, resalta la cita, le da el foco y marca el aviso como leído. El día se toma de `cita.inicio`, nunca de `creadaEn`.
+- La seguridad es del servidor: secretaría y jefatura reciben 403 y un aviso ajeno da 404. Angular no filtra avisos. Los mocks de desarrollo solo responden listas vacías, no inventan avisos.
+- Pruebas: 201 unitarias. `tests/e2e/notificaciones.spec.ts` corre contra el API real 5088 sin mocks: genera avisos con cambios de secretaría, revisa contador, listado, lectura, persistencia, filtro y navegación, además del aislamiento por médico y el 403 de secretaría. Capturas reales en `docs/capturas/fe-15/`; axe no encontró violaciones y no hay desborde a 375 px.

@@ -476,6 +476,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notificaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notificaciones persistentes del medico de la sesion
+         * @description Orden descendente por fecha de creacion, luego id. No expone contactos ni ficha clinica. soloNoLeidas filtra lista y total; el resumen conserva todos los estados de lectura.
+         */
+        get: operations["listarNotificacionesMedicas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contador de avisos totales y sin leer */
+        get: operations["resumenNotificacionesMedicas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones/{id}/leer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Marcar aviso como leido de forma idempotente
+         * @description Solo propietario de la notificacion. 404 tanto para aviso inexistente como ajeno. No requiere body ni idempotency key.
+         */
+        patch: operations["marcarNotificacionLeida"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -895,6 +952,52 @@ export interface components {
             tamanoPagina: number;
             total: number;
             citas: components["schemas"]["CitaBusqueda"][];
+        };
+        CitaNotificacion: {
+            pacienteId: string;
+            pacienteNombreCompleto: string | null;
+            /** Format: date-time */
+            inicio: string;
+            /** Format: date-time */
+            fin: string;
+            estado: components["schemas"]["EstadoCita"];
+            boxId: string;
+            centro: {
+                id: string;
+                nombre: string;
+            };
+            especialidad: components["schemas"]["Especialidad"];
+        };
+        NotificacionMedica: {
+            id: string;
+            /** @enum {string} */
+            tipo: "cita_creada" | "cita_recuperada" | "cita_reasignada" | "cita_actualizada" | "cita_cancelada";
+            profesionalId: string;
+            citaId: string;
+            /** Format: date-time */
+            creadaEn: string;
+            leida: boolean;
+            /** Format: date-time */
+            leidaEn: string | null;
+            estadoEvento: components["schemas"]["EstadoCita"];
+            cita: components["schemas"]["CitaNotificacion"];
+        };
+        PaginaNotificaciones: {
+            pagina: number;
+            tamanoPagina: number;
+            total: number;
+            notificaciones: components["schemas"]["NotificacionMedica"][];
+        };
+        ResumenNotificaciones: {
+            total: number;
+            noLeidas: number;
+        };
+        LecturaNotificacion: {
+            id: string;
+            /** @constant */
+            leida: true;
+            /** Format: date-time */
+            leidaEn: string;
         };
     };
     responses: never;
@@ -2876,6 +2979,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginaCitas"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listarNotificacionesMedicas: {
+        parameters: {
+            query?: {
+                soloNoLeidas?: boolean;
+                pagina?: number;
+                tamanoPagina?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pagina de notificaciones del profesional */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaNotificaciones"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    resumenNotificacionesMedicas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conteos del profesional autenticado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenNotificaciones"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    marcarNotificacionLeida: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-MediSlot-CSRF": "1";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado de lectura persistido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LecturaNotificacion"];
                 };
             };
             /** @description Entrada inválida */

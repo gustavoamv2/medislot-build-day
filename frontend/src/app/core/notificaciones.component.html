@@ -1,0 +1,88 @@
+<div class="notificaciones">
+  <button
+    type="button" class="campana" aria-controls="panel-notificaciones"
+    [attr.aria-expanded]="abierto()" (click)="alternar()"
+  >
+    <app-icono nombre="recordatorio" />
+    <span>Notificaciones</span>
+    @if (noLeidas(); as n) {
+      <span class="contador" aria-hidden="true">{{ n }}</span>
+    }
+    <span class="solo-lectores">{{ sinLeer() }}</span>
+  </button>
+
+  @if (abierto()) {
+    <section id="panel-notificaciones" class="panel tarjeta" aria-labelledby="titulo-notificaciones" (keydown.escape)="alternar()">
+      <h2 id="titulo-notificaciones">Notificaciones</h2>
+      <fieldset class="filtro">
+        <legend class="solo-lectores">Mostrar</legend>
+        <label><input type="radio" name="filtro-notificaciones" value="todas" [checked]="!soloNoLeidas()" (change)="filtrar(false)" /> Todas</label>
+        <label><input type="radio" name="filtro-notificaciones" value="no-leidas" [checked]="soloNoLeidas()" (change)="filtrar(true)" /> No leídas</label>
+      </fieldset>
+
+      @let r = lista.value();
+      <div aria-live="polite">
+        @if (lista.isLoading()) {
+          <p role="status">Cargando notificaciones…</p>
+        } @else if (r && r.total === 0) {
+          <p role="status">{{ soloNoLeidas() ? 'No tienes notificaciones sin leer.' : 'No tienes notificaciones.' }}</p>
+        }
+      </div>
+
+      @if (errorLista(); as e) {
+        <app-aviso-error [error]="e" (reintentar)="lista.reload()" />
+      } @else if (r && r.notificaciones.length) {
+        <ul>
+          @for (n of r.notificaciones; track n.id) {
+            @let yaLeida = leida(n);
+            <li [class.sin-leer]="!yaLeida">
+              <p class="cabecera">
+                <strong>{{ motivo[n.tipo] }}</strong>
+                <span class="marca">{{ yaLeida ? 'Leída' : 'Sin leer' }}</span>
+              </p>
+              <p>
+                {{ n.cita.pacienteNombreCompleto ?? 'Paciente sin nombre disponible' }}
+                <span class="suave">{{ n.cita.pacienteId }}</span>
+              </p>
+              <dl>
+                <div><dt>Atención</dt><dd>{{ fechaCita(n) }}</dd></div>
+                <div><dt>Lugar</dt><dd>{{ n.cita.centro.nombre }} · Box {{ n.cita.boxId }}</dd></div>
+                <div><dt>Especialidad</dt><dd>{{ n.cita.especialidad.valor }}</dd></div>
+                <div>
+                  <dt>Estado</dt>
+                  <dd>
+                    <span [class]="'estado estado-' + n.cita.estado">{{ etiquetaEstado(n.cita.estado) }}</span>
+                    @if (n.estadoEvento !== n.cita.estado) {
+                      <span class="suave"> (al avisar: {{ etiquetaEstado(n.estadoEvento) }})</span>
+                    }
+                  </dd>
+                </div>
+                <div><dt>Avisado</dt><dd>{{ avisadaEn(n) }}</dd></div>
+              </dl>
+              @if (errorLectura()?.id === n.id) {
+                <p role="alert" class="error">{{ errorLectura()!.mensaje }}</p>
+              }
+              <p class="acciones">
+                <a [routerLink]="['/mi-agenda']" [queryParams]="destino(n)" (click)="abrir(n)">
+                  Ver cita<span class="solo-lectores"> {{ n.citaId }}</span>
+                </a>
+                @if (!yaLeida) {
+                  <button type="button" [disabled]="enviando() === n.id" (click)="marcar(n)">
+                    Marcar como leída<span class="solo-lectores"> {{ n.citaId }}</span>
+                  </button>
+                }
+              </p>
+            </li>
+          }
+        </ul>
+        @if (paginas() > 1) {
+          <nav class="paginacion" aria-label="Páginas de notificaciones">
+            <button type="button" [disabled]="r.pagina <= 1" (click)="pagina.set(r.pagina - 1)">Anterior</button>
+            <span>Página {{ r.pagina }} de {{ paginas() }}</span>
+            <button type="button" [disabled]="r.pagina >= paginas()" (click)="pagina.set(r.pagina + 1)">Siguiente</button>
+          </nav>
+        }
+      }
+    </section>
+  }
+</div>

@@ -372,6 +372,11 @@ function resolver(req: HttpRequest<unknown>): unknown {
   const dePaciente = /^\/api\/pacientes\/([^/]+)\/(resumen|asistencias|ficha)$/.exec(req.url);
   if (req.method === 'GET' && dePaciente) return paciente(decodeURIComponent(dePaciente[1]), dePaciente[2]);
   switch (`${req.method} ${req.url}`) {
+    // BE-18: el mock no inventa avisos; solo responde vacío para que la campana funcione sin servidor.
+    case 'GET /api/notificaciones/resumen':
+      return { total: 0, noLeidas: 0 };
+    case 'GET /api/notificaciones':
+      return { pagina: Number(req.params.get('pagina') ?? 1), tamanoPagina: Number(req.params.get('tamanoPagina') ?? 20), total: 0, notificaciones: [] };
     case 'GET /api/citas/buscar':
       return buscarCitas(req);
     case 'GET /api/secretarias':
@@ -440,6 +445,7 @@ const ACCESO: [RegExp, Rol[]][] = [
   [/^\/api\/medicos\/me\/agenda$/, ['medico']],
   [/^\/api\/pacientes\//, ['secretaria', 'medico']],
   [/^\/api\/citas\/buscar$/, ['secretaria', 'medico']],
+  [/^\/api\/notificaciones/, ['medico']],
   [/^\/api\/citas\/[^/]+\/atencion$/, ['medico']],
   [/^\/api\/reportes\//, ['jefatura']],
   [/^\/api\/ofertas$/, ['jefatura', 'secretaria']],

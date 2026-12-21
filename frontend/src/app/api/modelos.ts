@@ -1,8 +1,9 @@
 import type { components, operations } from './esquema';
-import type { components as componentsV13 } from './esquema-v13';
+import type { components as componentsPropuesta } from './esquema-v14';
 
 type Esquemas = components['schemas'];
-type EsquemasV13 = componentsV13['schemas'];
+/** Propuesta v1.4 de Codex (incluye v1.3): BE-12 a BE-15 y BE-18. contracts/ sigue en v1.2 hasta su aprobación. */
+type EsquemasPropuesta = componentsPropuesta['schemas'];
 
 export type Agenda = Esquemas['Agenda'];
 export type Candidatos = Esquemas['Candidatos'];
@@ -67,8 +68,14 @@ export const LIMITES_ATENCION = { motivo: 1000, hallazgos: 4000, resultado: 2000
 
 /**
  * FE-11 (BE-12): GET /api/citas/buscar de la propuesta de contrato v1.3, aún no aprobada en contracts/.
- * Tipos generados de backend/openapi-v1.3.proposed.json en esquema-v13.ts. Solo lectura: no trae version
+ * Tipos generados de backend/openapi-v1.3.proposed.json en esquema-v14.ts. Solo lectura: no trae version
  * ni accionesPermitidas, así que nunca sirve para cambiar una cita.
  */
-export type CitaBusqueda = EsquemasV13['CitaBusqueda'];
-export type PaginaCitas = EsquemasV13['PaginaCitas'];
+export type CitaBusqueda = EsquemasPropuesta['CitaBusqueda'];
+export type PaginaCitas = EsquemasPropuesta['PaginaCitas'];
+
+/** FE-15 (BE-18, propuesta v1.4): avisos persistentes del médico. creadaEn es hora real; cita.inicio, la de la agenda. */
+export type NotificacionMedica = EsquemasPropuesta['NotificacionMedica'];
+export type PaginaNotificaciones = EsquemasPropuesta['PaginaNotificaciones'];
+export type ResumenNotificaciones = EsquemasPropuesta['ResumenNotificaciones'];
+export type LecturaNotificacion = EsquemasPropuesta['LecturaNotificacion'];
