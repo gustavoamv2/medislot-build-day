@@ -1,7 +1,13 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $oldPort = $env:MEDISLOT_API_PORT
+$oldMode = $env:MEDISLOT_AUTH_MODE
+$oldDatabase = $env:MEDISLOT_DB_NAME
+$oldReset = $env:MEDISLOT_ALLOW_DEMO_RESET
 $env:MEDISLOT_API_PORT = '5082'
+$env:MEDISLOT_AUTH_MODE = 'legacy'
+$env:MEDISLOT_DB_NAME = 'medislot'
+$env:MEDISLOT_ALLOW_DEMO_RESET = 'false'
 $base = 'http://127.0.0.1:5082'
 $project = "medislot-be03-$([guid]::NewGuid().ToString('N').Substring(0,8))"
 function Check($condition,[string]$message) {
@@ -26,6 +32,35 @@ try {
     docker compose -p $project -f backend/compose.yml up --build -d
     if($LASTEXITCODE-ne 0){throw 'Falló Compose.'}
     Wait-Api
+    # R6 is also enforced when a different patient attempts to reserve an occupied box.
+    # Exercise the actual PostgreSQL constraint in this isolated Compose database;
+    # the nested exception block rolls back the attempted row and checks the exact constraint.
+    $r6Sql=@'
+DO $r6$
+DECLARE constraint_hit text; inserted_rows integer;
+BEGIN
+  BEGIN
+    INSERT INTO "Appointments" ("Id","PatientId","CenterId","ProfessionalId","BoxId","SpecialtyCode","SpecialtySourceLabel","ConsultationTypeCode","IdentifierTypeCode","StartUtc","EndUtc","State","Version")
+    SELECT 'CIT-R6-TEST', p."Id", a."CenterId", a."ProfessionalId", a."BoxId", a."SpecialtyCode", a."SpecialtySourceLabel",
+      a."ConsultationTypeCode", a."IdentifierTypeCode", a."StartUtc", a."EndUtc", 'agendada', 1
+    FROM "Appointments" a CROSS JOIN LATERAL (
+      SELECT p."Id" FROM "Patients" p WHERE p."Id"<>a."PatientId" AND NOT EXISTS (
+        SELECT 1 FROM "Appointments" b WHERE b."PatientId"=p."Id" AND b."State" NOT IN ('cancelada','no_asistio')
+          AND b."StartUtc"<a."EndUtc" AND a."StartUtc"<b."EndUtc"
+      ) ORDER BY p."Id" LIMIT 1
+    ) p WHERE a."Id"='CIT-0068' AND a."State" NOT IN ('cancelada','no_asistio');
+    GET DIAGNOSTICS inserted_rows = ROW_COUNT;
+    RAISE EXCEPTION 'R6 did not reject overlap (rows inserted: %)', inserted_rows;
+  EXCEPTION WHEN exclusion_violation THEN
+    GET STACKED DIAGNOSTICS constraint_hit = CONSTRAINT_NAME;
+    IF constraint_hit IS DISTINCT FROM 'no_box_overlap' THEN RAISE EXCEPTION 'Unexpected constraint: %', constraint_hit; END IF;
+  END;
+  IF EXISTS (SELECT 1 FROM "Appointments" WHERE "Id"='CIT-R6-TEST') THEN RAISE EXCEPTION 'R6 test left a row'; END IF;
+END;
+$r6$;
+'@
+    $r6Sql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot
+    Check ($LASTEXITCODE-eq 0) 'R6: PostgreSQL rejects different patient in occupied box (no_box_overlap), no row persists'
     Post-Api '/api/demo/reloj' @{ahora='2026-12-17T09:00:00-03:00'}|Out-Null
     $a=Read-Cita 'CIT-0068'
     $s=Post-Api '/api/citas/CIT-0068/transiciones' @{destino='cancelada';version=$a.version}
@@ -88,5 +123,8 @@ SELECT (SELECT count(*) FROM "Appointments" WHERE "Id"='CIT-R-CIT-0068') || ',' 
 } finally {
     docker compose -p $project -f backend/compose.yml down
     $env:MEDISLOT_API_PORT=$oldPort
+    $env:MEDISLOT_AUTH_MODE=$oldMode
+    $env:MEDISLOT_DB_NAME=$oldDatabase
+    $env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset
     Pop-Location
 }
