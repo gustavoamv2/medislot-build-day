@@ -12,6 +12,10 @@ public static class Policies
         _ => []
     };
     public static bool CanTransition(string from, string to) => Actions(from).Contains(to, StringComparer.Ordinal);
+    // Admission/outcome states cannot be recorded for a future local calendar day.
+    // Confirmation and cancellation remain valid before the appointment date.
+    public static bool CanRecordStateOnDate(string state,DateTime startUtc,DateTime nowUtc) =>
+        state is not ("llego" or "atendida" or "no_asistio") || DemoClock.LocalDate(startUtc)<=DemoClock.LocalDate(nowUtc);
     public static bool ReleasesSlot(string state, DateTime startUtc, DateTime nowUtc)
         => state == "cancelada" && startUtc - nowUtc >= TimeSpan.FromMinutes(60);
     public static int PriorityRank(string priority) => priority switch
@@ -29,7 +33,13 @@ public sealed class DemoClock(IConfiguration config)
     public bool Enabled => config.GetValue<bool>("DemoMode");
     public DateTime UtcNow { get { lock(gate) return Enabled ? nowUtc : DateTime.UtcNow; } }
     public static DateTimeOffset Local(DateTime utc) => TimeZoneInfo.ConvertTime(new DateTimeOffset(utc,TimeSpan.Zero),Zone);
-    public static DateTime StartOfDayUtc(DateOnly day) => TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(TimeOnly.MinValue),Zone);
+    public static DateTime StartOfDayUtc(DateOnly day)
+    {
+        var start=day.ToDateTime(TimeOnly.MinValue);
+        // Santiago can skip midnight at the start of daylight saving time.
+        while(Zone.IsInvalidTime(start)) start=start.AddMinutes(1);
+        return TimeZoneInfo.ConvertTimeToUtc(start,Zone);
+    }
     public static DateOnly LocalDate(DateTime utc) => DateOnly.FromDateTime(Local(utc).DateTime);
     public bool Advance(DateTime utc)
     {

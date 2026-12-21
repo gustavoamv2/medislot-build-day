@@ -4,6 +4,9 @@ namespace MediSlot.Api.Data;
 
 public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> options) : DbContext(options)
 {
+    [DbFunction("medislot_fold", IsBuiltIn=true)]
+    public static string Fold(string text) => throw new NotSupportedException();
+
     public DbSet<Specialty> Specialties => Set<Specialty>();
     public DbSet<ConsultationType> ConsultationTypes => Set<ConsultationType>();
     public DbSet<IdentifierType> IdentifierTypes => Set<IdentifierType>();
@@ -16,6 +19,7 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
     public DbSet<ProfessionalProfile> ProfessionalProfiles => Set<ProfessionalProfile>();
     public DbSet<DemoUser> DemoUsers => Set<DemoUser>();
     public DbSet<DemoSession> DemoSessions => Set<DemoSession>();
+    public DbSet<SecretaryCenterGrant> SecretaryCenterGrants => Set<SecretaryCenterGrant>();
     public DbSet<ClinicalEncounter> ClinicalEncounters => Set<ClinicalEncounter>();
     public DbSet<ClinicalObservation> ClinicalObservations => Set<ClinicalObservation>();
     public DbSet<ClinicalAccessEvent> ClinicalAccessEvents => Set<ClinicalAccessEvent>();
@@ -30,6 +34,7 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
     public DbSet<Offer> Offers => Set<Offer>();
     public DbSet<OfferEvent> OfferEvents => Set<OfferEvent>();
     public DbSet<AppointmentEvent> AppointmentEvents => Set<AppointmentEvent>();
+    public DbSet<DoctorNotification> DoctorNotifications => Set<DoctorNotification>();
     public DbSet<OperationReceipt> OperationReceipts => Set<OperationReceipt>();
     public DbSet<Reminder> Reminders => Set<Reminder>();
 
@@ -54,8 +59,12 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
         b.Entity<ProfessionalProfile>().HasOne<Professional>().WithOne().HasForeignKey<ProfessionalProfile>(x => x.ProfessionalId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<DemoUser>().ToTable("DemoUsers").HasKey(x=>x.Id);
         b.Entity<DemoUser>().HasIndex(x=>x.Login).IsUnique();
+        b.Entity<DemoUser>().HasIndex(x=>x.ProfessionalId).IsUnique()
+            .HasFilter("\"ProfessionalId\" IS NOT NULL").HasDatabaseName("ux_demo_user_professional");
         b.Entity<DemoSession>().ToTable("DemoSessions").HasKey(x=>x.TokenHash);
         b.Entity<DemoSession>().HasOne<DemoUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<SecretaryCenterGrant>().ToTable("SecretaryCenterGrants").HasKey(x=>new{x.UserId,x.CenterId});
+        b.Entity<SecretaryCenterGrant>().HasOne<DemoUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<ClinicalEncounter>().ToTable("ClinicalEncounters").HasKey(x=>x.Id);
         b.Entity<ClinicalEncounter>().HasOne<Patient>().WithMany().HasForeignKey(x=>x.PatientId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<ClinicalEncounter>().HasOne<Professional>().WithMany().HasForeignKey(x=>x.ProfessionalId).OnDelete(DeleteBehavior.Restrict);
@@ -105,6 +114,13 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
         b.Entity<AppointmentEvent>().ToTable("AppointmentEvents").HasKey(x => x.Id);
         b.Entity<AppointmentEvent>().HasOne<Appointment>().WithMany().HasForeignKey(x => x.AppointmentId);
         b.Entity<AppointmentEvent>().HasOne<DemoActor>().WithMany().HasForeignKey(x => x.ActorId);
+        b.Entity<DoctorNotification>().ToTable("DoctorNotifications").HasKey(x=>x.Id);
+        b.Entity<DoctorNotification>().HasIndex(x=>new{x.AppointmentEventId,x.ProfessionalId}).IsUnique();
+        b.Entity<DoctorNotification>().HasIndex(x=>new{x.ProfessionalId,x.CenterId,x.CreatedAtUtc,x.Id}).HasDatabaseName("ix_doctor_notifications_recipient");
+        b.Entity<DoctorNotification>().HasOne<AppointmentEvent>().WithMany().HasForeignKey(x=>x.AppointmentEventId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<DoctorNotification>().HasOne<Appointment>().WithMany().HasForeignKey(x=>x.AppointmentId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<DoctorNotification>().HasOne<Professional>().WithMany().HasForeignKey(x=>x.ProfessionalId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<DoctorNotification>().HasOne<Center>().WithMany().HasForeignKey(x=>x.CenterId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<OperationReceipt>().ToTable("OperationReceipts").HasKey(x => new { x.Scope, x.Key });
         b.Entity<Reminder>().ToTable("Reminders").HasKey(x => x.AppointmentId);
         b.Entity<Reminder>().HasOne<Appointment>().WithMany().HasForeignKey(x => x.AppointmentId);

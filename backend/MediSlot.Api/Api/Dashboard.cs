@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using MediSlot.Api.Data;
 using MediSlot.Api.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,8 @@ public static partial class Endpoints
 {
     public sealed record ReminderRequest(string Resultado);
     public sealed record ReminderDto(string CitaId,string PacienteId,DateTimeOffset Inicio,RiskDto RiesgoInasistencia,
-        string Estado,string? Resultado,DateTimeOffset? RegistradoEn);
+        string Estado,string? Resultado,DateTimeOffset? RegistradoEn,
+        [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] ActorIdentidadDto? Actor=null);
     public static IEndpointRouteBuilder MapDashboard(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/reportes/cupos",Reports);
@@ -54,8 +56,8 @@ public static partial class Endpoints
             cancelacionesTardias=late,inasistencias=apps.Count(a=>a.State=="no_asistio"),cuposVencidos=expired,recuperacionPorEspecialidad=bySpec,
             citasPorEstado=Policies.States.ToDictionary(state=>state,state=>apps.Count(a=>a.State==state))});
     }
-    private static ReminderDto ReminderView(Appointment a,RiskDto risk,Reminder? r)=>
-        new(a.Id,a.PatientId,DemoClock.Local(a.StartUtc),risk,r is null?"pendiente":"realizado",r?.Result,r is null?null:DemoClock.Local(r.RecordedAtUtc));
+    private static ReminderDto ReminderView(Appointment a,RiskDto risk,Reminder? r,ActorIdentidadDto? actor=null)=>
+        new(a.Id,a.PatientId,DemoClock.Local(a.StartUtc),risk,r is null?"pendiente":"realizado",r?.Result,r is null?null:DemoClock.Local(r.RecordedAtUtc),actor);
     private static async Task<IResult> Reminders(DateOnly fecha,string centroId,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)
     {
         if(!await db.Centers.AnyAsync(x=>x.Id==centroId,ct)) return Error(http,404,"CENTRO_NO_ENCONTRADO","Centro inexistente.");
@@ -65,8 +67,12 @@ public static partial class Endpoints
         var risks=await views.Risks(apps.Select(a=>a.PatientId),now,ct);
         var ids=apps.Select(a=>a.Id).ToArray();
         var reminders=await db.Reminders.AsNoTracking().Where(r=>ids.Contains(r.AppointmentId)).ToDictionaryAsync(r=>r.AppointmentId,ct);
+        var actors=await views.ActorIdentities(reminders.Values.Select(r=>r.ActorId),ct);
         return Results.Ok(apps.Where(a=>risks[a.PatientId].Riesgo).OrderBy(a=>a.StartUtc).ThenByDescending(a=>risks[a.PatientId].Conteo)
-            .ThenBy(a=>a.Id).Select(a=>ReminderView(a,risks[a.PatientId],reminders.GetValueOrDefault(a.Id))));
+            .ThenBy(a=>a.Id).Select(a=>{
+                var r=reminders.GetValueOrDefault(a.Id);
+                return ReminderView(a,risks[a.PatientId],r,r is not null&&DemoAuth.Current(http) is not null?Views.ResolveActor(r.ActorId,actors):null);
+            }));
     }
     private static async Task<IResult> RecordReminder(string citaId,ReminderRequest request,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)
     {
@@ -90,7 +96,8 @@ public static partial class Endpoints
         if(await db.Reminders.AnyAsync(r=>r.AppointmentId==citaId,ct)) return Error(http,409,"RECORDATORIO_EXISTE","Ya se registró un recordatorio para esta cita.");
         var r=new Reminder{AppointmentId=citaId,ActorId=actor.Id,Result=request.Resultado,RecordedAtUtc=now};
         db.Reminders.Add(r);
-        var json=JsonSerializer.Serialize(ReminderView(a,risk,r),JsonOptions);
+        var identity=DemoAuth.Current(http) is DemoUser user?Views.ActorIdentity(user):null;
+        var json=JsonSerializer.Serialize(ReminderView(a,risk,r,identity),JsonOptions);
         db.OperationReceipts.Add(new(){Scope=scope,Key=key,PayloadHash=hash,ResultJson=json,CreatedAtUtc=now});
         await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);
         return Results.Text(json,"application/json",Encoding.UTF8,200);

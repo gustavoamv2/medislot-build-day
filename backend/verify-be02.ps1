@@ -29,8 +29,8 @@ function Start-Scenario([string]$name) {
 }
 function Stop-Scenario {
     if ($script:project) {
-        # Preserve named volume; never reset the regular demo database.
-        docker compose -p $script:project -f backend/compose.yml stop
+        # Release the isolated network; preserve named volume and built image.
+        docker compose -p $script:project -f backend/compose.yml down
         $script:project=$null
     }
 }

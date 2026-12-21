@@ -12,11 +12,19 @@ public static class DemoAuth
 {
     private const string Cookie = "medislot_session";
     private const string UserKey = "medislot.auth.user";
+    private const string CentersKey = "medislot.auth.centers";
+    private const string CenterKey = "medislot.auth.center";
     private static string Digest(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     private static readonly PasswordHasher<DemoUser> Hasher = new();
     private static readonly DemoUser Dummy = new();
     private static readonly string DummyHash = Hasher.HashPassword(Dummy, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
     public static DemoUser? Current(HttpContext http) => http.Items[UserKey] as DemoUser;
+    internal static string[] AuthorizedCenters(HttpContext http) => http.Items[CentersKey] as string[] ?? [];
+    internal static string? EffectiveCenter(HttpContext http) => http.Items[CenterKey] as string;
+    private static Task<string[]> LoadCenters(DemoUser user,MediSlotDbContext db,CancellationToken ct)=>
+        db.Centers.AsNoTracking().Where(c=>c.Id==user.CenterId||
+            (user.Role=="secretaria"&&db.SecretaryCenterGrants.Any(g=>g.UserId==user.Id&&g.CenterId==c.Id)))
+            .OrderBy(c=>c.Id).Select(c=>c.Id).ToArrayAsync(ct);
     public static bool Clinical(IConfiguration config) => config["Auth:Mode"] != "legacy";
     public static bool Hosted(IConfiguration config) => config.GetValue<bool>("HostedDemo");
     public static void ValidateMode(IConfiguration config, IWebHostEnvironment env)
@@ -48,7 +56,8 @@ public static class DemoAuth
     private static bool HostedRequest(HttpContext http)=>Hosted(http.RequestServices.GetRequiredService<IConfiguration>());
     private static async Task<object> SessionDto(DemoUser user,MediSlotDbContext db,CancellationToken ct,HttpContext http)
     {
-        var centers=await db.Centers.AsNoTracking().Where(c=>c.Id==user.CenterId).Select(c=>new{id=c.Id,nombre=c.Name}).ToListAsync(ct);
+        var ids=await LoadCenters(user,db,ct);
+        var centers=await db.Centers.AsNoTracking().Where(c=>ids.Contains(c.Id)).OrderBy(c=>c.Id).Select(c=>new{id=c.Id,nombre=c.Name}).ToListAsync(ct);
         var permissions=user.Role switch {
             "secretaria" => new[]{"agenda:read","agenda:write","ofertas:write","recordatorios:write","paciente:read"},
             "medico" => new[]{"agenda:read","paciente:read","ficha:read"},
@@ -64,6 +73,8 @@ public static class DemoAuth
             return Endpoints.Error(http,401,"CREDENCIALES_INVALIDAS","Usuario o contraseña incorrectos.");
         var login=request.Usuario.Trim().ToLowerInvariant();
         var user=await db.DemoUsers.AsNoTracking().SingleOrDefaultAsync(u=>u.Login==login,ct);
+        if(user is null&&DemoIdentitySeed.LegacyProfessionalId(login) is string legacyProf)
+            user=await db.DemoUsers.AsNoTracking().SingleOrDefaultAsync(u=>u.Role=="medico"&&u.ProfessionalId==legacyProf,ct);
         var valid=Hasher.VerifyHashedPassword(user??Dummy,user?.PasswordHash??DummyHash,request.Contrasena)!=PasswordVerificationResult.Failed;
         if(user is null||!valid) return Endpoints.Error(http,401,"CREDENCIALES_INVALIDAS","Usuario o contraseña incorrectos.");
         if(http.Request.Cookies.TryGetValue(Cookie,out var previous)&&previous.Length<=256)
@@ -97,7 +108,7 @@ public static class DemoAuth
         var route=(http.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText?.ToLowerInvariant();
         if(!Clinical(config))
         {
-            if(http.Request.Path.StartsWithSegments("/api/auth")||http.Request.Path.StartsWithSegments("/api/pacientes")||http.Request.Path.StartsWithSegments("/api/medicos")||route=="/api/citas/{id}/atencion")
+            if(http.Request.Path.StartsWithSegments("/api/auth")||http.Request.Path.StartsWithSegments("/api/pacientes")||http.Request.Path.StartsWithSegments("/api/medicos")||http.Request.Path.StartsWithSegments("/api/notificaciones")||route is "/api/citas/{id}/atencion" or "/api/citas/buscar")
             {await Endpoints.Error(http,404,"MODO_CLINICO_DESHABILITADO","Modo clínico no habilitado.").ExecuteAsync(http);return;}
             await next(http);return;
         }
@@ -125,8 +136,8 @@ public static class DemoAuth
         http.User=new ClaimsPrincipal(new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,user.Id),new Claim(ClaimTypes.Role,user.Role)},"medislot-demo"));
         var allowed=route switch {
             "/api/auth/me" or "/api/auth/logout" or "/api/sistema/reloj" or "/api/catalogos" => true,
-            "/api/agenda" => user.Role is "secretaria" or "medico",
-            "/api/medicos/me/agenda" => user.Role=="medico",
+            "/api/agenda" or "/api/citas/buscar" => user.Role is "secretaria" or "medico",
+            "/api/medicos/me/agenda" or "/api/notificaciones" or "/api/notificaciones/resumen" or "/api/notificaciones/{id}/leer" => user.Role=="medico",
             "/api/citas/{id}/atencion" => user.Role=="medico",
             "/api/pacientes/{id}/resumen" or "/api/pacientes/{id}/asistencias" => user.Role is "secretaria" or "medico",
             // The handler audits access decisions for every authenticated role, and permits physicians only.
@@ -139,8 +150,15 @@ public static class DemoAuth
             _ => false
         };
         if(!allowed){await Denied(http);return;}
-        if(http.Request.Query.TryGetValue("centroId",out var center)&&(center.Count!=1||center[0]!=user.CenterId))
-        {await Denied(http);return;}
+        var centers=await LoadCenters(user,db,ct);
+        if(!centers.Contains(user.CenterId)){await Denied(http);return;}
+        http.Items[CentersKey]=centers;
+        string? requestedCenter=null;
+        if(http.Request.Query.TryGetValue("centroId",out var center))
+        {
+            if(center.Count!=1||!centers.Contains(center[0])){await Denied(http);return;}
+            requestedCenter=center[0];
+        }
         var id=http.Request.RouteValues.GetValueOrDefault("id")?.ToString();
         string? resourceCenter=null;
         if(route is "/api/cupos/{id}/candidatos" or "/api/cupos/{id}/ofertas")
@@ -152,7 +170,12 @@ public static class DemoAuth
             var citaId=id??http.Request.RouteValues.GetValueOrDefault("citaId")?.ToString();
             resourceCenter=await db.Appointments.Where(a=>a.Id==citaId).Select(a=>a.CenterId).SingleOrDefaultAsync(ct);
         }
-        if(resourceCenter is not null&&resourceCenter!=user.CenterId){await Denied(http);return;}
+        // Center inferred from the stored resource, not the client. Explicit
+        // query and resource must agree. Do not change the persisted session's
+        // primary center or share active selection across tabs.
+        if(resourceCenter is not null&&(!centers.Contains(resourceCenter)||
+            (requestedCenter is not null&&requestedCenter!=resourceCenter))){await Denied(http);return;}
+        http.Items[CenterKey]=resourceCenter??requestedCenter??user.CenterId;
         await next(http);
     }
     private static Task Denied(HttpContext http)=>Endpoints.Error(http,403,"ACCESO_DENEGADO","No tienes permiso para acceder a este recurso.").ExecuteAsync(http);

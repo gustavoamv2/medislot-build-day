@@ -38,6 +38,7 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
             if (receipt.Digest != digest) throw new InvalidOperationException("Los archivos de origen cambiaron. No se sobrescribirán datos existentes.");
             if(!reset)
             {
+                if(config["Auth:Mode"]=="clinical") await SecondaryCenterDemo.EnsureAsync(db,ct);
                 await SyntheticProfiles.EnsureAsync(db,ct);
                 await SyntheticClinicalRecords.EnsureAsync(db,ct);
                 await EnsureDoctorActors(ct);
@@ -47,7 +48,7 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
             }
             // Reset is callable only from an explicitly enabled isolated demo. No CASCADE or wildcard.
             await db.Database.ExecuteSqlRawAsync("""
-                TRUNCATE TABLE "ClinicalVisits", "ClinicalEncounters", "ClinicalObservations", "PatientProfiles", "ProfessionalProfiles", "Reminders", "OperationReceipts", "AppointmentEvents", "OfferEvents", "Offers", "Slots",
+                TRUNCATE TABLE "DoctorNotifications", "ClinicalVisits", "ClinicalEncounters", "ClinicalObservations", "PatientProfiles", "ProfessionalProfiles", "Reminders", "OperationReceipts", "AppointmentEvents", "OfferEvents", "Offers", "Slots",
                   "SeedReceipts", "Actors", "AttendanceHistory", "WaitEntries", "Appointments", "Boxes", "Professionals",
                   "Patients", "Centers", "Communes", "Regions", "IdentifierTypes", "ConsultationTypes", "Specialties";
                 """,ct);
@@ -97,6 +98,7 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
         db.SeedReceipts.Add(new SeedReceipt{Id=SeedId,Digest=digest,ImportedAtUtc=DateTime.UtcNow});
         // Database foreign keys and exclusions validate imported rows; no slot is fabricated for imported cancellations.
         await db.SaveChangesAsync(ct);
+        if(config["Auth:Mode"]=="clinical") await SecondaryCenterDemo.EnsureAsync(db,ct);
         await SyntheticProfiles.EnsureAsync(db,ct);
         await SyntheticClinicalRecords.EnsureAsync(db,ct);
         await EnsureDoctorActors(ct);

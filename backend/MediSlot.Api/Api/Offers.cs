@@ -115,7 +115,9 @@ public static partial class Endpoints
                     IdentifierTypeCode=wait.IdentifierTypeCode,StartUtc=origin.StartUtc,EndUtc=origin.EndUtc,State="agendada",Version=1};
                 db.Appointments.Add(replacement);
                 wait.Active=false;slot.State="recuperado";slot.RecoveredAppointmentId=replacement.Id;
-                db.AppointmentEvents.Add(new(){Id=Guid.NewGuid().ToString("N"),AppointmentId=replacement.Id,ActorId=actor.Id,FromState="creada",ToState="agendada",OccurredAtUtc=now,CorrelationId=http.TraceIdentifier});
+                var created=new AppointmentEvent{Id=Guid.NewGuid().ToString("N"),AppointmentId=replacement.Id,ActorId=actor.Id,FromState="creada",ToState="agendada",OccurredAtUtc=now,CorrelationId=http.TraceIdentifier};
+                db.AppointmentEvents.Add(created);
+                QueueDoctorNotification(db,replacement,created,"cita_recuperada");
             }
             offer.Response=request.Respuesta;offer.RespondedAtUtc=now;offer.ResponseActorId=actor.Id;
             db.OfferEvents.Add(new(){Id=Guid.NewGuid().ToString("N"),OfferId=offer.Id,ActorId=actor.Id,Kind=request.Respuesta,OccurredAtUtc=now});

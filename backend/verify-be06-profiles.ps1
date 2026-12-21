@@ -39,6 +39,12 @@ SELECT (SELECT count(*) FROM "Appointments") || ',' ||
        (SELECT count(*) FROM "ProfessionalProfiles");
 '@
     Check ($counts-eq '153,40,396,132,132,8,8') 'Original counts and one profile per patient/professional'
+    $catalogCounts=Query @'
+SELECT (SELECT count(*) FROM "Slots") || ',' || (SELECT count(*) FROM "Specialties") || ',' ||
+       (SELECT count(*) FROM "ConsultationTypes") || ',' || (SELECT count(*) FROM "IdentifierTypes") || ',' ||
+       (SELECT count(*) FROM "Regions") || ',' || (SELECT count(*) FROM "Communes");
+'@
+    Check ($catalogCounts-eq '0,76,2,7,16,346') 'BE-01 baseline slots and official catalog counts'
     $bad=Query @'
 SELECT count(*) FROM "PatientProfiles" WHERE NOT "IsSynthetic" OR "Email" NOT LIKE '%@example.invalid'
   OR "Phone" IS NOT NULL OR "GivenNames" = '' OR "FamilyName" = '' OR "SecondFamilyName" = '';
@@ -54,7 +60,7 @@ SELECT count(*) FROM "PatientProfiles" WHERE NOT "IsSynthetic" OR "Email" NOT LI
     Check ((Snapshot)-eq $first) 'Demo reset regenerates the same profiles'
     Write-Host 'PASS: BE-06 administrative profile migration and seed.' -ForegroundColor Green
 } finally {
-    docker compose -p $project -f backend/compose.yml stop
+    docker compose -p $project -f backend/compose.yml down
     $env:MEDISLOT_API_PORT=$oldPort;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset;$env:MEDISLOT_DB_NAME=$oldDb
     Pop-Location
 }
