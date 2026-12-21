@@ -80,7 +80,7 @@ Los criterios en [ejemplos_aceptacion.json](data/ejemplos_aceptacion.json) se va
 .\backend\verify-be10-regression.ps1 -IncludeVisit -IncludeRateLimit
 ```
 
-Evidencia acumulada: backend BE-01 a BE-21 aprobado, CA1–CA5 y concurrencia; 216 unitarias de frontend y 46 E2E aprobadas (1 legacy omitida); build integrado Docker y smoke local con PostgreSQL TLS; smoke HTTPS público aprobado antes de la restauración. El 21-12-2026 la restauración verificó las huellas de 26 tablas y conservó 13 identidades y permisos. El smoke final posterior a restauración/rotación está separado en `backend/verify-release-v16-public.ps1`.
+Evidencia acumulada: backend BE-01 a BE-21 aprobado, CA1–CA5 y concurrencia; 216 unitarias de frontend y 46 E2E aprobadas (1 legacy omitida); build integrado Docker y smoke local con PostgreSQL TLS; smoke HTTPS público aprobado antes de la restauración. El 21-12-2026 la restauración verificó las huellas de 26 tablas y conservó 13 identidades y permisos. El smoke final publicado `backend/verify-release-v16-public.ps1` pasó: 153 citas originales únicas con cero diferencias en los campos comprobados, 12 citas simuladas, 42 entradas de espera, 13 cuentas autenticadas, permisos y cierre de sesión. BE-03 reforzado pasó la restricción PostgreSQL de box ocupado con un paciente distinto y la concurrencia 200/409, sin duplicar citas. Los registros de prueba permanecieron fuera de Render.
 
 Consulte la [matriz de aceptación](docs/entrega/MATRIZ_ACEPTACION.md) y la [guía de evaluación](docs/entrega/GUIA_EVALUACION.md) para pruebas reproducibles sin alterar Render. No se afirma una certificación clínica o prueba de penetración completa.
 
