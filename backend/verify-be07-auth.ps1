@@ -150,6 +150,8 @@ try{
     Check ((Request Post "${c02}?centroId=CEN-01" $sec @{destino='cancelada';version=1}).status-eq 403) 'Conflicting resource center denied'
     $cancel2=Request Post $c02 $sec @{destino='cancelada';version=1}
     Check ($cancel2.status-eq 200 -and $cancel2.body.cupoLiberado.centroId-eq 'CEN-02') 'Same secretary cancels a second-center appointment'
+    Check ($cancel2.body.cita.historialEstados.Count-eq 1 -and $cancel2.body.cita.historialEstados[0].actor.usuarioId-eq 'SEC-DEMO-01' -and
+        $cancel2.body.cita.historialEstados[0].actor.nombreCompleto-eq $s.body.nombreCompleto -and $cancel2.body.cupoLiberado.liberadoPor.rol-eq 'secretaria') 'Cancellation audit and slot attribution keep same multicenter identity'
     $slot2=$cancel2.body.cupoLiberado.id
     $rank2=(Request Get "/api/cupos/$slot2/candidatos" $sec).body
     Check ($rank2.recomendado.pacienteId-eq 'PAC-070' -and $rank2.recomendado.centroId-eq 'CEN-02' -and
@@ -158,12 +160,20 @@ try{
     Check ((Request Post "/api/cupos/$slot2/ofertas" $sec @{pacienteId='PAC-022'}).status-eq 409) 'Even multicenter secretary cannot offer slot to other-center candidate'
     $offer2=Request Post "/api/cupos/$slot2/ofertas" $sec @{pacienteId='PAC-070'}
     Check ($offer2.status-eq 200 -and $offer2.body.actorId-eq 'SEC-DEMO-01') 'Second-center offer keeps authenticated secretary identity'
+    Check ($offer2.body.actor.usuarioId-eq $offer2.body.actorId -and $offer2.body.actor.nombreCompleto-eq $s.body.nombreCompleto -and
+        $offer2.body.actor.rol-eq 'secretaria' -and $null-eq $offer2.body.actorRespuesta) 'Offer has consistent actor and no invented response actor'
     Check ((Request Post "/api/ofertas/$($offer2.body.id)/respuesta" $secLimited @{respuesta='acepto'}).status-eq 403) 'Restricted secretary cannot accept second-center offer'
     $recover2=Request Post "/api/ofertas/$($offer2.body.id)/respuesta" $sec @{respuesta='acepto'}
     Check ($recover2.status-eq 200 -and $recover2.body.citaCreada.centroId-eq 'CEN-02' -and
         $recover2.body.citaCreada.origen.creadaPor.usuarioId-eq 'SEC-DEMO-01' -and $recover2.body.citaCreada.profesionalId-eq 'PROF-09') 'Second-center recovered appointment retains center, doctor and same secretary'
     Check ((Request Get '/api/notificaciones/resumen' $med2).body.total-eq 2 -and (Request Get '/api/notificaciones/resumen' $med).body.total-eq 0) 'Second-center notifications isolated from first-center doctor'
     Check ((Request Get $agenda $sec).status-eq 200) 'Same session can return to first center after second-center operations'
+    $reminderKey=[guid]::NewGuid().ToString('N')
+    $reminder=Request Post '/api/recordatorios/CIT-0049' $secLimited @{resultado='contesto'} $true 'SEC-DEMO-01' $reminderKey
+    Check ($reminder.status-eq 200 -and $reminder.body.actor.usuarioId-eq 'SEC-DEMO-02' -and $reminder.body.actor.nombreCompleto-eq $limitedLogin.body.nombreCompleto -and
+        $reminder.body.actor.rol-eq 'secretaria') 'Reminder records authenticated actor instead of forged header'
+    $reminderList=(Request Get '/api/recordatorios?fecha=2026-12-16&centroId=CEN-01' $sec).body | Where-Object citaId -eq 'CIT-0049'
+    Check ($reminderList.actor.usuarioId-eq $reminder.body.actor.usuarioId -and $reminderList.registradoEn-eq $reminder.body.registradoEn) 'Reminder read resolves saved actor'
 
     # BE-16: the reference date is 16-Dec. Confirmation/cancellation are still allowed.
     $futureAgenda='/api/agenda?fecha=2026-12-17&centroId=CEN-01'
@@ -199,6 +209,8 @@ try{
     $saved2=(Request Get $agenda2 $sec).body.citas|Where-Object id -eq $recover2.body.citaCreada.id
     Check ($saved2.centroId-eq 'CEN-02' -and $saved2.estado-eq 'agendada' -and (Request Get '/api/auth/me' $sec).body.centros.Count-eq 2 -and
         (Request Get '/api/notificaciones/resumen' $med2).body.total-eq 2) 'Second-center recovery, authorization and notices persist across restart'
+    Check ($saved2.historialEstados.Count-eq 1 -and $saved2.historialEstados[0].actor.usuarioId-eq 'SEC-DEMO-01' -and
+        $saved2.origen.creadaPor.rol-eq 'secretaria' -and $saved2.historialEstados[0].id-eq $recover2.body.citaCreada.historialEstados[0].id) 'Stored second-center creation audit survives restart'
     $nameSql='SELECT "Login" FROM "DemoUsers" WHERE "Role"=''medico'' ORDER BY "ProfessionalId";'
     $migratedLogins=@($nameSql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A)
     Check ($LASTEXITCODE-eq 0 -and ($migratedLogins -join ',')-eq ($namedDoctorLogins -join ',')) 'Existing technical login names upgraded in place after restart'
@@ -264,17 +276,22 @@ try{
     Check ((Request Get "${noticePath}?pagina=0" $med).status-eq 400) 'Notifications reject invalid page'
     $t=Request Post '/api/citas/CIT-0068/transiciones' $sec @{destino='cancelada';version=1}
     Check ($t.status-eq 200 -and $null-ne $t.body.cupoLiberado) 'Real cancellation after authentication'
+    Check ($t.body.cita.historialEstados[0].desde-eq 'confirmada' -and $t.body.cita.historialEstados[0].hacia-eq 'cancelada' -and
+        $t.body.cita.historialEstados[0].actor.usuarioId-eq 'SEC-DEMO-01' -and $t.body.cita.historialEstados[0].correlationId -and
+        $t.body.cupoLiberado.liberadoPor.nombreCompleto-eq $s.body.nombreCompleto) 'Cancellation exposes real actor, event and correlation ID'
     $cancelNotices=(Request Get $noticePath $med).body
     Check ($cancelNotices.total-eq 1 -and $cancelNotices.notificaciones[0].tipo-eq 'cita_cancelada' -and
         $cancelNotices.notificaciones[0].citaId-eq 'CIT-0068' -and -not $cancelNotices.notificaciones[0].leida) 'Cancellation creates one unread notice for treating doctor'
     Check ((Request Get $noticeSummary $noticeOther).body.total-eq 0) 'Other doctor has no cancellation notice'
     $o=Request Post "/api/cupos/$($t.body.cupoLiberado.id)/ofertas" $sec @{pacienteId='PAC-022'}
     Check ($o.status-eq 200 -and $o.body.actorId-eq 'SEC-DEMO-01') 'Offer actor comes from session, forged header ignored'
+    Check ($o.body.actor.usuarioId-eq $o.body.actorId -and $o.body.actor.nombreCompleto-eq $s.body.nombreCompleto -and $o.body.actor.rol-eq 'secretaria') 'Offer matches normalized secretary identity'
     if($IncludeClinical -or $IncludeVisit){
         $d=Request Get $agenda $sec
         $imported=$d.body.citas|Where-Object id -eq 'CIT-0001'|Select-Object -First 1
         Check ($imported.paciente.nombreCompleto -and $imported.profesional.nombreCompleto -and $imported.paciente.edad-gt 0) 'Agenda has synthetic patient/professional identities and age'
         Check ($imported.origen.tipo-eq 'importada' -and $null-eq $imported.origen.creadaPor -and $null-eq $imported.origen.creadaEn) 'Imported appointment does not fabricate creator/date'
+        Check ($imported.historialEstados.Count-eq 0) 'Imported appointment does not fabricate historical state events'
         Check ($null-eq $imported.paciente.contacto -and $null-eq $imported.ficha) 'Agenda does not expose contact or clinical data'
         $p=Request Get '/api/pacientes/PAC-014/resumen' $sec
         Check ($p.status-eq 200 -and $p.body.nombreCompleto -and $p.body.datosFicticios -and $p.body.contacto.correo-like '*@example.invalid') 'Secretary administrative profile'
@@ -285,13 +302,23 @@ try{
         Check ((Request Get '/api/pacientes/PAC-014/ficha' $med).status-eq 403) 'Doctor denied before care relationship'
         Check ((Request Get '/api/pacientes/PAC-014/ficha' $jef).status-eq 403) 'Manager denied clinical record'
         Check ($o.body.paciente.nombreCompleto -and $o.body.paciente.pacienteId-eq 'PAC-022') 'Offer includes minimum identity'
-        $reject=Request Post "/api/ofertas/$($o.body.id)/respuesta" $sec @{respuesta='rechazo'}
+        $reject=Request Post "/api/ofertas/$($o.body.id)/respuesta" $secLimited @{respuesta='rechazo'} $true 'SEC-DEMO-01'
         Check ($reject.status-eq 200 -and $reject.body.siguienteOferta.pacienteId-eq 'PAC-014') 'CA2 ranking remains intact'
+        Check ($reject.body.oferta.actor.usuarioId-eq 'SEC-DEMO-01' -and $reject.body.oferta.actorRespuestaId-eq 'SEC-DEMO-02' -and
+            $reject.body.oferta.actorRespuesta.usuarioId-eq 'SEC-DEMO-02' -and $reject.body.oferta.actorRespuesta.nombreCompleto-eq $limitedLogin.body.nombreCompleto -and
+            $reject.body.siguienteOferta.actor.usuarioId-eq 'SEC-DEMO-02') 'Offer creator and different responding secretary remain distinct'
         Check ((Request Get $noticeSummary $med).body.total-eq 1) 'Rejected offer does not generate a doctor notice'
         $acceptKey=[guid]::NewGuid().ToString('N')
         $acceptPath="/api/ofertas/$($reject.body.siguienteOferta.id)/respuesta"
         $accept=Request Post $acceptPath $sec @{respuesta='acepto'} $true 'SEC-DEMO-02' $acceptKey
         Check ($accept.status-eq 200 -and $accept.body.citaCreada.origen.tipo-eq 'recuperada' -and $accept.body.citaCreada.origen.creadaPor.usuarioId-eq 'SEC-DEMO-01' -and $accept.body.citaCreada.origen.creadaEn) 'Recovered appointment provenance from real event'
+        Check ($accept.body.oferta.actor.usuarioId-eq 'SEC-DEMO-02' -and $accept.body.oferta.actorRespuesta.usuarioId-eq 'SEC-DEMO-01' -and
+            $accept.body.citaCreada.origen.creadaPor.nombreCompleto-eq $accept.body.oferta.actorRespuesta.nombreCompleto -and
+            $accept.body.citaCreada.origen.creadaPor.rol-eq 'secretaria') 'Acceptance and creation share actual normalized responder identity'
+        $historyOffers=(Request Get "/api/cupos/$($t.body.cupoLiberado.id)/ofertas" $sec).body
+        Check ($historyOffers.Count-eq 2 -and @($historyOffers|Where-Object {-not $_.actor.nombreCompleto -or -not $_.actorRespuesta.nombreCompleto}).Count-eq 0) 'Offer history displays actor and responder names'
+        $managerOffers=(Request Get "/api/cupos/$($t.body.cupoLiberado.id)/ofertas" $jef).body
+        Check ($managerOffers.Count-eq 2 -and $managerOffers[0].actor.rol-eq 'secretaria' -and $null-eq $managerOffers[0].paciente) 'Manager offer audit retains staff attribution without patient identity enrichment'
         $acceptedAgain=Request Post $acceptPath $sec @{respuesta='acepto'} $true 'SEC-DEMO-02' $acceptKey
         Check ($acceptedAgain.status-eq 200 -and $acceptedAgain.body.citaCreada.id-eq $accept.body.citaCreada.id) 'Recovery replay returns same appointment'
         $notices=(Request Get $noticePath $med).body
@@ -325,6 +352,12 @@ FROM "ClinicalAccessEvents" WHERE "PatientId"='PAC-014' AND "Resource"='ficha';
 '@
         $audit=$sql | docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
         Check ($LASTEXITCODE-eq 0 -and ($audit|Out-String).Trim()-eq '1,3') 'Clinical access audit: one allowed and three denied'
+        $auditActors=@'
+SELECT count(*) FROM "ClinicalAccessEvents" e JOIN "DemoUsers" u ON u."Id"=e."ActorId"
+WHERE e."PatientId"='PAC-014' AND u."Name"<>'' AND u."Role" IN ('secretaria','medico','jefatura');
+'@
+        $resolvedAudit=$auditActors | docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
+        Check ($LASTEXITCODE-eq 0 -and ($resolvedAudit|Out-String).Trim()-eq '4') 'Restricted clinical access audit resolves real names and roles without exposing it to the UI'
         Write-Host 'PASS: BE-08/09 identity, provenance, clinical access and audit.' -ForegroundColor Green
         if($IncludeVisit){
             $cita=$accept.body.citaCreada
@@ -341,6 +374,8 @@ FROM "ClinicalAccessEvents" WHERE "PatientId"='PAC-014' AND "Resource"='ficha';
             Check ($confirmed.status-eq 200) 'Confirmed recovered appointment'
             $arrived=Request Post "/api/citas/$($cita.id)/transiciones" $sec @{destino='llego';version=$confirmed.body.cita.version}
             Check ($arrived.status-eq 200 -and $arrived.body.cita.estado-eq 'llego') 'Secretary records arrival'
+            Check (($arrived.body.cita.historialEstados.hacia -join ',')-eq 'agendada,confirmada,llego' -and
+                $arrived.body.cita.historialEstados[2].actor.usuarioId-eq 'SEC-DEMO-01') 'Arrival state history ordered by real transition chain'
             Check ((Request Post "/api/citas/$($cita.id)/transiciones" $sec @{destino='atendida';version=$arrived.body.cita.version}).status-eq 403) 'Clinical secretary cannot bypass medical note'
             $note.version=$arrived.body.cita.version
             $empty=@{version=$note.version;motivo='';hallazgos='';resultado=''}
@@ -348,6 +383,8 @@ FROM "ClinicalAccessEvents" WHERE "PatientId"='PAC-014' AND "Resource"='ficha';
             $key=[guid]::NewGuid().ToString('N')
             $closed=Request Post $visitPath $med $note $true 'SEC-DEMO-02' $key
             Check ($closed.status-eq 200 -and $closed.body.estado-eq 'atendida' -and $closed.body.atencion.actorId-eq 'MED-PROF-01' -and $closed.body.atencion.datosFicticios) 'Doctor closes arrived appointment with persisted synthetic clinical note'
+            Check ($closed.body.atencion.actor.usuarioId-eq $closed.body.atencion.actorId -and $closed.body.atencion.actor.nombreCompleto-eq $m.body.nombreCompleto -and
+                $closed.body.atencion.actor.rol-eq 'medico') 'Clinical visit author is the persisted physician not forged secretary'
             $same=Request Post $visitPath $med $note $true 'SEC-DEMO-02' $key
             Check ($same.status-eq 200 -and $same.body.atencion.registradaEn-eq $closed.body.atencion.registradaEn) 'Idempotent medical close'
             Check ((Request Post $visitPath $med $note).status-eq 409) 'Finalized note cannot be overwritten'
@@ -355,6 +392,11 @@ FROM "ClinicalAccessEvents" WHERE "PatientId"='PAC-014' AND "Resource"='ficha';
             Check ($read.body.atencion.hallazgos-eq $note.hallazgos -and -not $read.body.puedeRegistrar) 'Saved findings available in read-only visit'
             $f2=Request Get '/api/pacientes/PAC-014/ficha' $med
             Check ($f2.status-eq 200 -and @($f2.body.visitasRegistradas|Where-Object citaId -eq $cita.id).Count-eq 1) 'Clinical record includes recorded visit'
+            $closedAgenda=(Request Get $futureAgenda $sec).body.citas|Where-Object id -eq $cita.id
+            Check (($closedAgenda.historialEstados.hacia -join ',')-eq 'agendada,confirmada,llego,atendida' -and
+                $closedAgenda.historialEstados[3].actor.usuarioId-eq 'MED-PROF-01' -and $closedAgenda.historialEstados[3].actor.rol-eq 'medico' -and
+                $f2.body.visitasRegistradas[0].actor.usuarioId-eq $read.body.atencion.actor.usuarioId -and
+                @($closedAgenda.historialEstados.id|Sort-Object -Unique).Count-eq 4) 'Appointment and clinical record share persisted authors without duplicate transitions'
             Check ($read.body.especialidad.codigo -and $read.body.especialidad.codigo-eq $cita.especialidad.codigo -and
                 $closed.body.atencion.especialidad.codigo-eq $cita.especialidad.codigo -and
                 $f2.body.visitasRegistradas[0].especialidad.codigo-eq $cita.especialidad.codigo) 'Visit and record keep appointment specialty'
@@ -364,6 +406,7 @@ FROM "ClinicalAccessEvents" WHERE "PatientId"='PAC-014' AND "Resource"='ficha';
             $updatedNotices=(Request Get $noticePath $med).body
             Check ($updatedNotices.total-eq 4 -and @($updatedNotices.notificaciones|Where-Object tipo -eq 'cita_actualizada').Count-eq 2) 'Relevant confirmation and arrival generate notices; doctor own close does not duplicate'
             Write-Host 'PASS: BE-11 authenticated doctor visit, findings, finalization and audit.' -ForegroundColor Green
+            Write-Host 'PASS: BE-20 normalized attribution, provenance and persisted audit.' -ForegroundColor Green
         }
         $beforeNoticeRestart=(Request Get $noticeSummary $med).body
         docker compose -p $project -f backend/compose.yml restart api

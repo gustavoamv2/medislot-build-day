@@ -76,11 +76,11 @@ public static partial class Endpoints
                          join s in db.Specialties.AsNoTracking() on a.SpecialtyCode equals s.Code
                          join u in db.DemoUsers.AsNoTracking() on v.ActorId equals u.Id
                          where a.PatientId==id&&a.CenterId==user.CenterId&&v.IsSynthetic
-                         orderby v.RecordedAtUtc descending select new{Visit=v,Name=u.Name,Specialty=s}).ToListAsync(ct);
+                         orderby v.RecordedAtUtc descending select new{Visit=v,Actor=u,Specialty=s}).ToListAsync(ct);
         var result=new {paciente=identity,datosFicticios=true,resumen=encounters.FirstOrDefault()?.Summary,
             antecedentes=Observations("antecedente"),alergias=Observations("alergia"),medicamentosRegistrados=Observations("medicamento"),atenciones,
             resultados=observations.Where(o=>o.Kind=="resultado").Select(o=>new{nombre=o.Description,valor=o.Value,unidad=o.Unit,fecha=o.Date,fuente="simulada"}).ToArray(),
-            visitasRegistradas=visits.Select(v=>VisitDto(v.Visit,v.Name,Views.Specialty(v.Specialty))).ToArray()};
+            visitasRegistradas=visits.Select(v=>VisitDto(v.Visit,v.Actor,Views.Specialty(v.Specialty))).ToArray()};
         await AuditClinicalAccess(user.Id,id,"permitido",db,http,ct);
         return Results.Ok(result);
     }
