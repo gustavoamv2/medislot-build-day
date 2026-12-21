@@ -81,6 +81,21 @@ describe('CuposComponent', () => {
     servidor.expectOne((r) => r.url === '/api/cupos');
   });
 
+  it('dice quién canceló la cita que liberó el cupo (BE-20)', async () => {
+    await montar();
+    await responderLista([cupoDePrueba({ liberadoPor: { usuarioId: 'SEC-DEMO-01', nombreCompleto: 'Daniela Montes Rojas', rol: 'secretaria' } })]);
+    await responderDetalle();
+    expect(raiz.querySelector('section.detalle .origen')!.textContent!.replace(/\s+/g, ' '))
+      .toContain('Cancelada por Daniela Montes Rojas (Secretaría).');
+  });
+
+  it('sin evento de cancelación no nombra a nadie', async () => {
+    await montar();
+    await responderLista([cupoDePrueba()]);
+    await responderDetalle();
+    expect(raiz.querySelector('section.detalle .origen')!.textContent).not.toContain('Cancelada por');
+  });
+
   it('muestra candidatos y exclusiones en el orden y con el motivo del servidor', async () => {
     await montar();
     await responderLista([cupoDePrueba()]);

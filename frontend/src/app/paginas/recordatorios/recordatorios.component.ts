@@ -10,6 +10,7 @@ import { ClaveIntencion } from '../../core/clave-intencion';
 import { fechaCorta, fechaHora, fechaLarga, horaEnZona } from '../../core/fechas';
 import { SelectorDiaComponent } from '../../core/selector-dia.component';
 import { SesionService } from '../../core/sesion.service';
+import { describirActor } from '../../core/clinica';
 
 interface Fallo {
   citaId: string;
@@ -25,6 +26,7 @@ interface Fallo {
   styleUrl: './recordatorios.component.css',
 })
 export class RecordatoriosComponent {
+  protected readonly describirActor = describirActor;
   private readonly api = inject(ApiService);
   private readonly sesion = inject(SesionService);
   private readonly intencion = new ClaveIntencion();

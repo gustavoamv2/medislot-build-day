@@ -77,6 +77,21 @@
     }
   }
 
+  @if (historial(); as eventos) {
+    <section class="historial" data-testid="historial-estados" aria-labelledby="titulo-historial">
+      <h3 id="titulo-historial">Historial de estados</h3>
+      @if (eventos.length) {
+        <ol>
+          @for (e of eventos; track e.id) {
+            <li><span class="cuando">{{ e.cuando }}</span>&ngsp;<strong>{{ e.cambio }}</strong>&ngsp;<span class="suave">{{ e.actor }}</span></li>
+          }
+        </ol>
+      } @else {
+        <p class="suave">Sin cambios de estado registrados en MediSlot.</p>
+      }
+    </section>
+  }
+
   <section class="acciones" aria-label="Acciones de la cita">
     @for (accion of acciones(); track accion.destino) {
       <button

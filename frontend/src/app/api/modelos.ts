@@ -1,9 +1,11 @@
-import type { components, operations } from './esquema';
-import type { components as componentsPropuesta } from './esquema-v14';
+/*
+ * Tipos de la propuesta v1.6.0 de Codex (BE-12 a BE-20; SHA-256 AA960658…). contracts/openapi.yaml sigue en v1.2
+ * hasta que Gustavo promueva v1.6; entonces `npm run gen:api` regenera esquema.ts y este import vuelve a './esquema'.
+ */
+import type { components, operations } from './esquema-v16';
 
 type Esquemas = components['schemas'];
-/** Propuesta v1.4 de Codex (incluye v1.3): BE-12 a BE-15 y BE-18. contracts/ sigue en v1.2 hasta su aprobación. */
-type EsquemasPropuesta = componentsPropuesta['schemas'];
+type EsquemasPropuesta = Esquemas;
 
 export type Agenda = Esquemas['Agenda'];
 export type Candidatos = Esquemas['Candidatos'];
@@ -47,6 +49,9 @@ export type Credenciales = Esquemas['LoginRequest'];
 export type PacienteIdentidad = Esquemas['PacienteIdentidad'];
 export type ProfesionalIdentidad = Esquemas['ProfesionalIdentidad'];
 export type OrigenCita = Esquemas['OrigenCita'];
+/** BE-20: identidad vigente de quien hizo algo; nombre y rol pueden ser null si no se resuelven. */
+export type ActorIdentidad = Esquemas['ActorIdentidad'];
+export type EventoEstadoCita = Esquemas['EventoEstadoCita'];
 export type PacienteResumen = Esquemas['PacienteResumen'];
 export type Asistencia = Esquemas['AsistenciaOriginal'];
 export type Asistencias = Esquemas['HistorialAsistencia'];
@@ -57,8 +62,8 @@ export type FichaClinicaDemo = Esquemas['FichaClinicaDemo'];
 
 // Registro de atención (FE-09 / BE-11, contrato v1.2.0). Toda nota es ficticia.
 /** v1.3 propuesto (BE-13) agrega la especialidad de la cita; con un servidor v1.2 puede faltar. */
-export type AtencionRegistrada = Esquemas['AtencionRegistrada'] & { especialidad?: Especialidad };
-export type EstadoAtencion = Omit<Esquemas['EstadoAtencion'], 'atencion'> & {
+export type AtencionRegistrada = Omit<Esquemas['AtencionRegistrada'], 'especialidad'> & { especialidad?: Especialidad };
+export type EstadoAtencion = Omit<Esquemas['EstadoAtencion'], 'atencion' | 'especialidad'> & {
   atencion: AtencionRegistrada | null;
   especialidad?: Especialidad;
 };

@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Incluye secretaria y jefa ficticias. */
+        /** @description In clinical mode, one row per authorized center for the same authenticated secretary (same id). Optional centroId narrows the rows. Legacy behavior unchanged. */
         get: operations["listarUsuariosDemo"];
         put?: never;
         post?: never;
@@ -28,6 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description In clinical mode, catalog of authorized centers and their professionals/boxes. Optional centroId narrows the catalog; unauthorized center returns 403. Physicians see only their own professional; management sees no individual professionals. */
         get: operations["listarCatalogos"];
         put?: never;
         post?: never;
@@ -78,7 +79,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales. */
+        /** @description Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["transicionarCita"];
         delete?: never;
         options?: never;
@@ -128,7 +129,7 @@ export interface paths {
         };
         get: operations["historialCupo"];
         put?: never;
-        /** @description Servidor valida que paciente sea el primero elegible y no haya pendiente. */
+        /** @description Servidor valida que paciente sea el primero elegible y no haya pendiente. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["iniciarOferta"];
         delete?: never;
         options?: never;
@@ -145,7 +146,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Aceptación atómica: cita nueva agendada, mismo intervalo, profesional, box y centro; original cancelada intacta; cerrar oferta/cupo y entrada de espera. Rechazo/no_contesto crea automáticamente siguiente pendiente si existe. */
+        /** @description Aceptación atómica: cita nueva agendada, mismo intervalo, profesional, box y centro; original cancelada intacta; cerrar oferta/cupo y entrada de espera. Rechazo/no_contesto crea automáticamente siguiente pendiente si existe. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["responderOferta"];
         delete?: never;
         options?: never;
@@ -211,6 +212,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["registrarRecordatorio"];
         delete?: never;
         options?: never;
@@ -394,7 +396,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Perfil administrativo; secretaría en su centro o médico con relación asistencial. */
+        /** @description Administrative access requires a patient relationship within an authorized center. Without centroId, secretaries may access relationships in any authorized center; with centroId, only the selected center. Physicians retain their own care relationship restrictions. */
         get: operations["obtenerPacienteResumen"];
         put?: never;
         post?: never;
@@ -411,7 +413,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Historial original de asistencia separado de datos clínicos simulados. */
+        /** @description Administrative access requires a patient relationship within an authorized center. Without centroId, secretaries may access relationships in any authorized center; with centroId, only the selected center. Physicians retain their own care relationship restrictions. */
         get: operations["obtenerPacienteAsistencias"];
         put?: never;
         post?: never;
@@ -465,7 +467,7 @@ export interface paths {
         };
         /**
          * Buscar por PAC parcial o nombre sin distinguir mayúsculas ni tildes
-         * @description Solo modo clínico. Secretaria del centro o médico titular. Fechas inclusivas en America/Santiago. Sin fechas busca en toda la agenda autorizada.
+         * @description Clinical mode: explicit centroId selects one authorized center, otherwise the primary center. Physicians only their own appointments. Date bounds are inclusive in America/Santiago; no date bounds searches every day of the selected center.
          */
         get: operations["buscarCitas"];
         put?: never;
@@ -598,6 +600,8 @@ export interface components {
             paciente?: components["schemas"]["PacienteIdentidad"];
             profesional?: components["schemas"]["ProfesionalIdentidad"];
             origen?: components["schemas"]["OrigenCita"];
+            /** @description Persisted appointment events only, in state-transition sequence. Empty for an imported or simulated appointment without recorded operations; absent in legacy or pre-BE-20 replay. */
+            historialEstados?: components["schemas"]["EventoEstadoCita"][];
         };
         Oferta: {
             id: string;
@@ -610,6 +614,8 @@ export interface components {
             respondidaEn: string | null;
             actorRespuestaId: string | null;
             paciente?: components["schemas"]["PacienteIdentidad"];
+            actor?: components["schemas"]["ActorIdentidad"];
+            actorRespuesta?: components["schemas"]["ActorIdentidad"];
         };
         Cupo: {
             id: string;
@@ -627,6 +633,7 @@ export interface components {
             liberadoEn: string;
             ofertaPendiente: components["schemas"]["Oferta"] | null;
             citaRecuperadaId: string | null;
+            liberadoPor?: components["schemas"]["ActorIdentidad"];
         };
         Candidato: {
             pacienteId: string;
@@ -743,6 +750,7 @@ export interface components {
             estado: "pendiente" | "realizado";
             resultado: ("contesto" | "no_contesto") | null;
             registradoEn: string | null;
+            actor?: components["schemas"]["ActorIdentidad"];
         };
         RecordatorioRequest: {
             /** @enum {string} */
@@ -784,13 +792,18 @@ export interface components {
             profesionalId: string;
             nombreCompleto: string | null;
         };
+        /** @description Technical ID persisted in the operational event, with current display name and role resolved from the identity catalog. Null when unavailable. rol is additive for compatibility with pre-BE-20 idempotency receipts. */
         ActorIdentidad: {
             usuarioId: string;
-            nombreCompleto: string;
+            nombreCompleto: string | null;
+            rol?: components["schemas"]["RolClinico"] | null;
         };
         OrigenCita: {
-            /** @enum {string} */
-            tipo: "importada" | "recuperada";
+            /**
+             * @description simulada: additional demonstration fixture, not imported from source CSV and no fabricated creator/date.
+             * @enum {string}
+             */
+            tipo: "importada" | "recuperada" | "simulada";
             creadaEn: string | null;
             creadaPor: components["schemas"]["ActorIdentidad"] | null;
         };
@@ -804,6 +817,7 @@ export interface components {
             usuarioId: string;
             nombreCompleto: string;
             rol: components["schemas"]["RolClinico"];
+            /** @description All centers authorized by the server for this user. The primary demo center is the first item. A secretary may have several; a physician has exactly one. */
             centros: components["schemas"]["CentroSesion"][];
             profesionalId: string | null;
             permisos: string[];
@@ -914,6 +928,7 @@ export interface components {
             /** @constant */
             fuente: "simulada";
             especialidad: components["schemas"]["Especialidad"];
+            actor?: components["schemas"]["ActorIdentidad"];
         };
         EstadoAtencion: {
             citaId: string;
@@ -999,6 +1014,16 @@ export interface components {
             /** Format: date-time */
             leidaEn: string;
         };
+        EventoEstadoCita: {
+            id: string;
+            /** @enum {string} */
+            desde: "creada" | "agendada" | "confirmada" | "llego" | "atendida" | "cancelada" | "no_asistio";
+            hacia: components["schemas"]["EstadoCita"];
+            /** Format: date-time */
+            ocurridaEn: string;
+            actor: components["schemas"]["ActorIdentidad"];
+            correlationId: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1010,7 +1035,10 @@ export type $defs = Record<string, never>;
 export interface operations {
     listarUsuariosDemo: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1075,7 +1103,10 @@ export interface operations {
     };
     listarCatalogos: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1277,7 +1308,10 @@ export interface operations {
     };
     transicionarCita: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -1557,7 +1591,10 @@ export interface operations {
     };
     iniciarOferta: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -1635,7 +1672,10 @@ export interface operations {
     };
     responderOferta: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -1920,7 +1960,10 @@ export interface operations {
     };
     registrarRecordatorio: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -2641,7 +2684,10 @@ export interface operations {
     };
     obtenerPacienteResumen: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2699,7 +2745,10 @@ export interface operations {
     };
     obtenerPacienteAsistencias: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path: {
                 id: string;

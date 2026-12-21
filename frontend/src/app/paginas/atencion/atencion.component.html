@@ -44,7 +44,7 @@
     @if (e.atencion; as a) {
       <section class="tarjeta" data-testid="nota-atencion" aria-labelledby="titulo-nota">
         <h2 id="titulo-nota">Nota de atención <span class="insignia insignia-marca">Ficticia</span></h2>
-        <p class="suave">Registrada el {{ registradaEn(e) }} por {{ a.profesionalNombre }}. Solo lectura.</p>
+        <p class="suave">Registrada el {{ registradaEn(e) }} por {{ describirActor(a.actor, a.actorId) }}. Solo lectura.</p>
         <dl class="ficha-datos nota">
           <div><dt>Motivo de consulta</dt><dd>{{ a.motivo }}</dd></div>
           <div><dt>Hallazgos</dt><dd>{{ a.hallazgos }}</dd></div>

@@ -172,7 +172,20 @@ describe('AtencionComponent', () => {
   it('una atención ya registrada se muestra solo en modo lectura', async () => {
     await abrir({ ...ESTADO, estado: 'atendida', version: 3, puedeRegistrar: false, atencion: NOTA });
     expect(p.raiz.querySelector('textarea')).toBeNull();
-    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent).toContain('Andrea Solís Becerra');
+    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent).toContain('Solo lectura');
+  });
+
+  it('muestra quién cerró la atención con nombre y rol del servidor (BE-20)', async () => {
+    await abrir({ ...ESTADO, estado: 'atendida', version: 3, puedeRegistrar: false, atencion: {
+      ...NOTA, actor: { usuarioId: 'USR-MED-01', nombreCompleto: 'Andrea Solís Becerra', rol: 'medico' },
+    } });
+    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent?.replace(/\s+/g, ' '))
+      .toContain('por Andrea Solís Becerra (Médico)');
+  });
+
+  it('una respuesta sin actor (anterior a BE-20) muestra el ID técnico, no el usuario actual', async () => {
+    await abrir({ ...ESTADO, estado: 'atendida', version: 3, puedeRegistrar: false, atencion: NOTA });
+    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent).toContain('por USR-MED-01');
   });
 
   it('una cita que no está en Llegó no ofrece el formulario', async () => {

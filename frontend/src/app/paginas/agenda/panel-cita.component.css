@@ -36,3 +36,9 @@ dd { margin: 0; overflow-wrap: anywhere; }
   margin: 0.25rem 0 1rem;
   font-weight: 600;
 }
+/* Historial de estados (BE-20). */
+.historial h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.historial ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; font-size: .875rem; }
+.historial li { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+.historial .cuando { color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.historial .suave { color: var(--texto-suave); }

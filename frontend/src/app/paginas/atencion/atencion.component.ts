@@ -11,7 +11,7 @@ import { type EstadoAtencion, LIMITES_ATENCION, type RegistroAtencion } from '..
 import { AuthService } from '../../core/auth.service';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { ClaveIntencion } from '../../core/clave-intencion';
-import { nombrePaciente, texto } from '../../core/clinica';
+import { describirActor, nombrePaciente, texto } from '../../core/clinica';
 import { abrirConfirmacion } from '../../core/confirmar.component';
 import { etiquetaEstado } from '../../core/estados';
 import { fechaHora } from '../../core/fechas';
@@ -104,6 +104,8 @@ export class AtencionComponent {
     CAMPOS.filter((c) => c.obligatorio && !this.valores()[c.id].trim()).map((c) => c.id),
   );
   protected readonly etiquetaEstado = etiquetaEstado;
+
+  protected readonly describirActor = describirActor;
 
   protected registradaEn(e: EstadoAtencion): string {
     return e.atencion ? fechaHora(e.atencion.registradaEn, this.sesion.reloj()?.zona ?? 'America/Santiago') : '';

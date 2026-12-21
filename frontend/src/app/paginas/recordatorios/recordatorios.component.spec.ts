@@ -38,7 +38,16 @@ describe('RecordatoriosComponent', () => {
     const fila = p.raiz.querySelector('[data-cita=CIT-0087]')!;
     expect(fila.textContent).toContain('Contestó');
     expect(fila.textContent).toContain('17-12-2026 09:00');
+    expect(fila.textContent).not.toContain('Registrado por');
     expect(fila.querySelector('button')).toBeNull();
+  });
+
+  it('muestra quién registró el resultado según el servidor (BE-20)', async () => {
+    p = await montarPagina(RecordatoriosComponent);
+    await lista([recordatorio({ estado: 'realizado', resultado: 'contesto', registradoEn: '2026-12-17T09:00:00-03:00',
+      actor: { usuarioId: 'SEC-DEMO-01', nombreCompleto: 'Daniela Montes Rojas', rol: 'secretaria' } })]);
+    expect(p.raiz.querySelector('[data-cita=CIT-0087]')!.textContent!.replace(/\s+/g, ' '))
+      .toContain('Registrado 17-12-2026 09:00 por Daniela Montes Rojas (Secretaría)');
   });
 
   it('reintenta con la misma clave si falla la conexión', async () => {

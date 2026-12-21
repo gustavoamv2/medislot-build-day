@@ -167,3 +167,17 @@ Campana en Mi agenda conectada a BE-18 (propuesta v1.4 de Codex; tipos en `src/a
 - **Ir a la cita:** «Ver cita» abre `/mi-agenda?fecha=<día de cita.inicio>&cita=<id>`, resalta la cita, le da el foco y marca el aviso como leído. El día se toma de `cita.inicio`, nunca de `creadaEn`.
 - La seguridad es del servidor: secretaría y jefatura reciben 403 y un aviso ajeno da 404. Angular no filtra avisos. Los mocks de desarrollo solo responden listas vacías, no inventan avisos.
 - Pruebas: 201 unitarias. `tests/e2e/notificaciones.spec.ts` corre contra el API real 5088 sin mocks: genera avisos con cambios de secretaría, revisa contador, listado, lectura, persistencia, filtro y navegación, además del aislamiento por médico y el 403 de secretaría. Capturas reales en `docs/capturas/fe-15/`; axe no encontró violaciones y no hay desborde a 375 px.
+
+## Dos centros y autoría (BE-19, BE-20, propuesta v1.6)
+
+Los tipos salen de `backend/openapi-v1.6.proposed.json` de Codex (SHA-256 AA960658…, la versión aprobada) en `src/app/api/esquema-v16.ts`, que reemplaza a `esquema-v14.ts`. `contracts/openapi.yaml` sigue en v1.2 hasta que se promueva v1.6. Entonces `npm run gen:api` regenera `esquema.ts` y `modelos.ts` vuelve a importar de `./esquema`.
+
+- **BE-19, secretaria de dos centros:** Daniela (`secretaria.demo`) elige Providencia o Ñuñoa en el selector superior, en la misma sesión. Profesionales y boxes se filtran por el `centroId` del catálogo, porque los box B1 y B2 se repiten entre centros. Al cambiar de centro se cierra la cita abierta y se limpian los filtros. Las citas de demo de Ñuñoa (`origen.tipo = simulada`) se rotulan «Demo simulada», sin fecha ni autor. `secretaria2.demo` ve solo Providencia y el servidor le niega Ñuñoa (403).
+- **BE-20, autoría:** el formato es el mismo en toda la app, «Nombre (Rol)», con la identidad que resuelve el servidor. Sin nombre se muestra el ID técnico, y sin nada, «No disponible». Nunca se usa el usuario actual. Se aplica en:
+  - el origen de la cita;
+  - el historial de ofertas (quién ofreció y quién registró la respuesta);
+  - la nota de atención y la ficha («Registrada por»);
+  - el cupo liberado («Cancelada por»);
+  - los recordatorios.
+- **Historial de estados:** el panel de la cita muestra `historialEstados` en el orden del servidor, con fecha, cambio y actor. Si la lista viene vacía dice «Sin cambios de estado registrados en MediSlot.». Un servidor sin el campo (legacy) no muestra la sección.
+- **Pruebas:** 216 unitarias. `tests/e2e/multicentro-autoria.spec.ts` corre contra el API real 5088 sin mocks. La suite completa da 46 pasan y 1 omitida (legacy). axe no encontró violaciones y no hay desborde a 375 px. Capturas en `docs/capturas/be-19-20/`.
