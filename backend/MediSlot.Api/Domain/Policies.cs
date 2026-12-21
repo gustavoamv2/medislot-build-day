@@ -29,7 +29,13 @@ public sealed class DemoClock(IConfiguration config)
     public bool Enabled => config.GetValue<bool>("DemoMode");
     public DateTime UtcNow { get { lock(gate) return Enabled ? nowUtc : DateTime.UtcNow; } }
     public static DateTimeOffset Local(DateTime utc) => TimeZoneInfo.ConvertTime(new DateTimeOffset(utc,TimeSpan.Zero),Zone);
-    public static DateTime StartOfDayUtc(DateOnly day) => TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(TimeOnly.MinValue),Zone);
+    public static DateTime StartOfDayUtc(DateOnly day)
+    {
+        var start=day.ToDateTime(TimeOnly.MinValue);
+        // Santiago can skip midnight at the start of daylight saving time.
+        while(Zone.IsInvalidTime(start)) start=start.AddMinutes(1);
+        return TimeZoneInfo.ConvertTimeToUtc(start,Zone);
+    }
     public static DateOnly LocalDate(DateTime utc) => DateOnly.FromDateTime(Local(utc).DateTime);
     public bool Advance(DateTime utc)
     {

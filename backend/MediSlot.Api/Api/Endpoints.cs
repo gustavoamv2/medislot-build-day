@@ -22,18 +22,25 @@ public static partial class Endpoints
                 .Select(x=>new{id=x.Id,nombre=userName??x.Name,rol=x.Role,centroId=x.CenterId}).ToListAsync(ct));
         });
         app.MapGet("/api/catalogos",async (MediSlotDbContext db,HttpContext http,CancellationToken ct)=>{
-            var center=DemoAuth.Current(http)?.CenterId;
-            var professionals=await db.Professionals.AsNoTracking().Where(x=>center==null||x.CenterId==center).OrderBy(x=>x.Id).ToListAsync(ct);
-            var profiles=center is null?new Dictionary<string,ProfessionalProfile>():await db.ProfessionalProfiles.AsNoTracking().ToDictionaryAsync(p=>p.ProfessionalId,ct);
+            var user=DemoAuth.Current(http);
+            var center=user?.CenterId;
+            var catalog=db.Professionals.AsNoTracking().Where(x=>center==null||x.CenterId==center);
+            if(user?.Role=="medico") catalog=catalog.Where(x=>x.Id==user.ProfessionalId);
+            if(user?.Role=="jefatura") catalog=catalog.Where(x=>false);
+            var professionals=await catalog.OrderBy(x=>x.Id).ToListAsync(ct);
+            var ids=professionals.Select(x=>x.Id).ToArray();
+            var profiles=center is null?new Dictionary<string,ProfessionalProfile>():await db.ProfessionalProfiles.AsNoTracking()
+                .Where(p=>ids.Contains(p.ProfessionalId)).ToDictionaryAsync(p=>p.ProfessionalId,ct);
             return Results.Ok(new {
             centros=await db.Centers.AsNoTracking().Where(x=>center==null||x.Id==center).OrderBy(x=>x.Id).Select(x=>new{id=x.Id,nombre=x.Name,codigoDeis=x.DeisCode,regionCodigo=x.RegionCode,comunaCodigo=x.CommuneCode}).ToListAsync(ct),
             profesionales=professionals.Select(x=>new ProfesionalCatalogoDto(x.Id,x.CenterId,x.SpecialtyCode,Views.ProfessionalIdentity(x.Id,profiles.GetValueOrDefault(x.Id)).NombreCompleto)),
             boxes=await db.Boxes.AsNoTracking().Where(x=>center==null||x.CenterId==center).OrderBy(x=>x.Id).Select(x=>new{id=x.Id,centroId=x.CenterId}).ToListAsync(ct),
             especialidades=(await db.Specialties.AsNoTracking().OrderBy(x=>x.Value).ToListAsync(ct)).Select(Views.Specialty),
-            estados=new[]{"agendada","confirmada","llego","atendida","cancelada","no_asistio"},
+            estados=Policies.States,
             tiposConsulta=await db.ConsultationTypes.AsNoTracking().Select(x=>new{codigo=x.Code,valor=x.Value}).ToListAsync(ct),
             tiposIdentificador=await db.IdentifierTypes.AsNoTracking().Select(x=>new{codigo=x.Code,valor=x.Value}).ToListAsync(ct)
         });});
+        app.MapGet("/api/citas/buscar",SearchAppointments);
         app.MapGet("/api/agenda",Agenda);
         app.MapGet("/api/medicos/me/agenda",Agenda);
         app.MapGet("/api/lista-espera",WaitList);
@@ -69,10 +76,10 @@ public static partial class Endpoints
         if(!string.IsNullOrEmpty(boxId)) q=q.Where(x=>x.BoxId==boxId);
         if(!string.IsNullOrEmpty(especialidadCodigo)) q=q.Where(x=>x.SpecialtyCode==especialidadCodigo);
         if(estado is not null && !Policies.IsKnownState(estado)) return Error(http,400,"ESTADO_INVALIDO","El estado de cita no existe.");
-        if(estado is not null) q=q.Where(x=>x.State==estado);
         var now=clock.UtcNow;
-        var apps=await q.OrderBy(x=>x.StartUtc).ThenBy(x=>x.BoxId).ToListAsync(ct);
-        var totals=Policies.States.ToDictionary(s=>s,s=>apps.Count(x=>x.State==s));
+        var day=await q.OrderBy(x=>x.StartUtc).ThenBy(x=>x.BoxId).ThenBy(x=>x.Id).ToListAsync(ct);
+        var totals=Policies.States.ToDictionary(s=>s,s=>day.Count(x=>x.State==s));
+        var apps=day.Where(x=>estado==null||x.State==estado);
         return Results.Ok(new{ahora=DemoClock.Local(now),citas=await views.Appointments(apps,now,ct),totales=totals});
     }
     private static async Task<IResult> WaitList(string centroId,MediSlotDbContext db,Views views,DemoClock clock,HttpContext http,CancellationToken ct)

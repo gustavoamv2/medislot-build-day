@@ -4,6 +4,9 @@ namespace MediSlot.Api.Data;
 
 public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> options) : DbContext(options)
 {
+    [DbFunction("medislot_fold", IsBuiltIn=true)]
+    public static string Fold(string text) => throw new NotSupportedException();
+
     public DbSet<Specialty> Specialties => Set<Specialty>();
     public DbSet<ConsultationType> ConsultationTypes => Set<ConsultationType>();
     public DbSet<IdentifierType> IdentifierTypes => Set<IdentifierType>();

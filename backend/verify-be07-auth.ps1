@@ -52,6 +52,39 @@ try{
     Check ((Request Get $agenda $jef).status-eq 403) 'Manager cannot read individual agenda'
     Check ((Request Get '/api/reportes/cupos?desde=2026-12-16&hasta=2026-12-18&centroId=CEN-01' $jef).status-eq 200) 'Manager aggregate report accessible'
     Check ((Request Post '/api/demo/escenarios/CA1' $sec).status-eq 200) 'Authorized isolated reset preserves session'
+    $search='/api/citas/buscar?q=pac'
+    Check ((Request Get $search $anon).status-eq 401) 'Search requires session'
+    Check ((Request Get $search $jef).status-eq 403) 'Manager cannot search patients'
+    Check ((Request Get "$search&centroId=CEN-02" $sec).status-eq 403) 'Search cannot cross centers'
+    Check ((Request Get "$search&profesionalId=PROF-02" $med).status-eq 403) 'Search cannot cross doctors'
+    $own=(Request Get "$search&usuarioId=SEC-DEMO-01&tamanoPagina=100" $med).body
+    Check ($own.total-gt 0 -and @($own.citas|Where-Object {$_.profesional.profesionalId-ne 'PROF-01'}).Count-eq 0) 'Search ignores forged actor'
+    $catalog=(Request Get '/api/catalogos' $med).body.profesionales
+    Check ($catalog.Count-eq 1 -and $catalog[0].id-eq 'PROF-01' -and $catalog[0].nombreCompleto) 'Doctor catalog scoped'
+    Check ((Request Get '/api/catalogos' $jef).body.profesionales.Count-eq 0) 'Manager catalog excludes identities'
+    $first=(Request Get "$search&tamanoPagina=100" $sec).body
+    $last=(Request Get "$search&tamanoPagina=100&pagina=2" $sec).body
+    $all=$first.citas+$last.citas
+    Check ($first.total-eq 153 -and $last.citas.Count-eq 53 -and ($all.id|Sort-Object -Unique).Count-eq 153) 'Three days with stable pages'
+    Check (($all|ConvertTo-Json -Depth 6) -notmatch 'telefono|email|correo|hallazgos|riesgoInasistencia|motivo|observaciones') 'Minimal search projection'
+    # ASCII-only regex: Windows PowerShell 5.1 reads UTF-8 scripts without BOM as ANSI.
+    $sample=$all|Where-Object {$_.pacienteNombreCompleto -and $_.pacienteNombreCompleto.Normalize([Text.NormalizationForm]::FormD) -match '\p{M}'}|Select-Object -First 1
+    Check ($null-ne $sample) 'Search returns a synthetic patient with a diacritic'
+    $folded=$sample.pacienteNombreCompleto.Normalize([Text.NormalizationForm]::FormD).ToUpperInvariant() -replace '\p{M}',''
+    foreach($term in @($folded,$folded.Split(' ')[0],$folded.Split(' ')[-1],$sample.pacienteId,$sample.pacienteId.Substring(2))){
+        $hits=(Request Get "/api/citas/buscar?q=$([uri]::EscapeDataString($term))&tamanoPagina=100" $sec).body
+        Check ($hits.citas.id -contains $sample.id) 'Accent-insensitive name, surname or PAC'
+    }
+    foreach($bad in 'pagina=0','tamanoPagina=101','estado=error','fechaDesde=2026-12-18&fechaHasta=2026-12-16'){
+        Check ((Request Get "$search&$bad" $sec).status-eq 400) "Reject $bad"
+    }
+    $day=(Request Get "$agenda&profesionalId=PROF-01" $sec).body
+    foreach($state in 'agendada','confirmada','llego','atendida','cancelada','no_asistio'){
+        $filtered=(Request Get "$agenda&profesionalId=PROF-01&estado=$state" $sec).body
+        $hits=(Request Get "$search&centroId=CEN-01&profesionalId=PROF-01&estado=$state&fechaDesde=2026-12-16&fechaHasta=2026-12-16" $sec).body
+        Check ($hits.total-eq $day.totales.$state -and $filtered.citas.Count-eq $hits.total -and
+            ($filtered.totales|ConvertTo-Json) -eq ($day.totales|ConvertTo-Json)) "Global counts and combined filters $state"
+    }
     $t=Request Post '/api/citas/CIT-0068/transiciones' $sec @{destino='cancelada';version=1}
     Check ($t.status-eq 200 -and $null-ne $t.body.cupoLiberado) 'Real cancellation after authentication'
     $o=Request Post "/api/cupos/$($t.body.cupoLiberado.id)/ofertas" $sec @{pacienteId='PAC-022'}
@@ -114,6 +147,9 @@ FROM "ClinicalAccessEvents" WHERE "PatientId"='PAC-014' AND "Resource"='ficha';
             Check ($read.body.atencion.hallazgos-eq $note.hallazgos -and -not $read.body.puedeRegistrar) 'Saved findings available in read-only visit'
             $f2=Request Get '/api/pacientes/PAC-014/ficha' $med
             Check ($f2.status-eq 200 -and @($f2.body.visitasRegistradas|Where-Object citaId -eq $cita.id).Count-eq 1) 'Clinical record includes recorded visit'
+            Check ($read.body.especialidad.codigo -and $read.body.especialidad.codigo-eq $cita.especialidad.codigo -and
+                $closed.body.atencion.especialidad.codigo-eq $cita.especialidad.codigo -and
+                $f2.body.visitasRegistradas[0].especialidad.codigo-eq $cita.especialidad.codigo) 'Visit and record keep appointment specialty'
             $visitSql="SELECT (SELECT count(*) FROM `"ClinicalVisits`") || ',' || (SELECT count(*) FROM `"AppointmentEvents`" WHERE `"ActorId`"='MED-PROF-01' AND `"FromState`"='llego' AND `"ToState`"='atendida');"
             $auditVisit=$visitSql | docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
             Check ($LASTEXITCODE-eq 0 -and ($auditVisit|Out-String).Trim()-eq '1,1') 'Exactly one clinical note and one state transition audit event'

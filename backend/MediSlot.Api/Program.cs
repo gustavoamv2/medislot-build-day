@@ -19,6 +19,8 @@ builder.Services.AddDbContext<MediSlotDbContext>(options => options.UseNpgsql(co
 builder.Services.AddScoped<SeedImporter>();
 builder.Services.AddSingleton<DemoClock>();
 builder.Services.AddScoped<Views>();
+// Request URLs may contain patient names and PAC identifiers.
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics",LogLevel.Warning);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<DemoBarrier>();
 builder.Services.AddRateLimiter(options=>{

@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace MediSlot.Api.Api;
 
 public sealed record ClinicalVisitDto(string CitaId,string ProfesionalId,string ProfesionalNombre,string ActorId,DateTimeOffset RegistradaEn,
-    string Motivo,string Hallazgos,string Resultado,string? Observaciones,bool DatosFicticios=true,string Fuente="simulada");
-public sealed record ClinicalVisitStatusDto(string CitaId,string PacienteId,string Estado,int Version,bool PuedeRegistrar,ClinicalVisitDto? Atencion);
+    string Motivo,string Hallazgos,string Resultado,string? Observaciones,SpecialtyDto Especialidad,bool DatosFicticios=true,string Fuente="simulada");
+public sealed record ClinicalVisitStatusDto(string CitaId,string PacienteId,string Estado,int Version,bool PuedeRegistrar,SpecialtyDto Especialidad,ClinicalVisitDto? Atencion);
 
 public static partial class Endpoints
 {
@@ -18,10 +18,15 @@ public static partial class Endpoints
     }
 
     private static bool CanOwnVisit(Appointment a,DemoUser user)=>user.Role=="medico"&&a.CenterId==user.CenterId&&a.ProfessionalId==user.ProfessionalId;
-    internal static ClinicalVisitDto VisitDto(ClinicalVisit v,string actorName)=>new(v.AppointmentId,v.ProfessionalId,actorName,v.ActorId,
-        DemoClock.Local(v.RecordedAtUtc),v.Reason,v.Findings,v.Outcome,v.Observations);
-    private static ClinicalVisitStatusDto VisitStatus(Appointment a,ClinicalVisit? v,string actorName)=>new(a.Id,a.PatientId,a.State,a.Version,
-        a.State=="llego"&&v is null,v is null?null:VisitDto(v,actorName));
+    internal static ClinicalVisitDto VisitDto(ClinicalVisit v,string actorName,SpecialtyDto specialty)=>new(v.AppointmentId,v.ProfessionalId,actorName,v.ActorId,
+        DemoClock.Local(v.RecordedAtUtc),v.Reason,v.Findings,v.Outcome,v.Observations,specialty);
+    private static async Task<ClinicalVisitStatusDto> VisitStatus(Appointment a,ClinicalVisit? v,string actorName,
+        MediSlotDbContext db,CancellationToken ct)
+    {
+        var specialty=Views.Specialty(await db.Specialties.AsNoTracking().SingleAsync(s=>s.Code==a.SpecialtyCode,ct));
+        return new(a.Id,a.PatientId,a.State,a.Version,a.State=="llego"&&v is null,
+            specialty,v is null?null:VisitDto(v,actorName,specialty));
+    }
 
     private static async Task<IResult> GetVisit(string id,MediSlotDbContext db,HttpContext http,CancellationToken ct)
     {
@@ -29,7 +34,7 @@ public static partial class Endpoints
         var a=await db.Appointments.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
         if(a is null||!CanOwnVisit(a,user)) return Error(http,403,"ACCESO_DENEGADO","La cita no pertenece a tu agenda.");
         var note=await db.ClinicalVisits.AsNoTracking().SingleOrDefaultAsync(x=>x.AppointmentId==id,ct);
-        return Results.Ok(VisitStatus(a,note,user.Name));
+        return Results.Ok(await VisitStatus(a,note,user.Name,db,ct));
     }
 
     private static bool ValidText(string? value,int max)=>!string.IsNullOrWhiteSpace(value)&&value.Length<=max;
@@ -51,7 +56,7 @@ public static partial class Endpoints
         if(previous is not null)
         {
             if(previous.ActorId==user.Id&&previous.IdempotencyKey==key&&previous.PayloadHash==hash)
-                return Results.Ok(VisitStatus(a,previous,user.Name));
+                return Results.Ok(await VisitStatus(a,previous,user.Name,db,ct));
             return Error(http,409,"ATENCION_YA_REGISTRADA","La atención ya fue cerrada y no se puede sobrescribir.");
         }
         if(a.Version!=request.Version) return Error(http,409,"VERSION_CONFLICTO","La cita cambió; actualiza la agenda.");
@@ -67,6 +72,6 @@ public static partial class Endpoints
         db.AppointmentEvents.Add(new(){Id=Guid.NewGuid().ToString("N"),AppointmentId=a.Id,ActorId=user.Id,FromState="llego",ToState="atendida",OccurredAtUtc=now,CorrelationId=http.TraceIdentifier});
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return Results.Ok(VisitStatus(a,note,user.Name));
+        return Results.Ok(await VisitStatus(a,note,user.Name,db,ct));
     }
 }

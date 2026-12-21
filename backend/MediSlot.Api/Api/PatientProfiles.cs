@@ -69,13 +69,14 @@ public static partial class Endpoints
         object[] Observations(string kind)=>observations.Where(o=>o.Kind==kind).Select(o=>(object)new{descripcion=o.Description,fecha=o.Date,fuente="simulada"}).ToArray();
         var visits=await (from v in db.ClinicalVisits.AsNoTracking()
                          join a in db.Appointments.AsNoTracking() on v.AppointmentId equals a.Id
+                         join s in db.Specialties.AsNoTracking() on a.SpecialtyCode equals s.Code
                          join u in db.DemoUsers.AsNoTracking() on v.ActorId equals u.Id
                          where a.PatientId==id&&a.CenterId==user.CenterId&&v.IsSynthetic
-                         orderby v.RecordedAtUtc descending select new{Visit=v,Name=u.Name}).ToListAsync(ct);
+                         orderby v.RecordedAtUtc descending select new{Visit=v,Name=u.Name,Specialty=s}).ToListAsync(ct);
         var result=new {paciente=identity,datosFicticios=true,resumen=encounters.FirstOrDefault()?.Summary,
             antecedentes=Observations("antecedente"),alergias=Observations("alergia"),medicamentosRegistrados=Observations("medicamento"),atenciones,
             resultados=observations.Where(o=>o.Kind=="resultado").Select(o=>new{nombre=o.Description,valor=o.Value,unidad=o.Unit,fecha=o.Date,fuente="simulada"}).ToArray(),
-            visitasRegistradas=visits.Select(v=>VisitDto(v.Visit,v.Name)).ToArray()};
+            visitasRegistradas=visits.Select(v=>VisitDto(v.Visit,v.Name,Views.Specialty(v.Specialty))).ToArray()};
         await AuditClinicalAccess(user.Id,id,"permitido",db,http,ct);
         return Results.Ok(result);
     }
