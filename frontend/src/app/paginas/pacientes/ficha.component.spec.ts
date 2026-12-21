@@ -97,7 +97,7 @@ describe('FichaComponent', () => {
     const registradas = p.raiz.querySelector('[data-testid=visitas-registradas]')!;
     expect(registradas.querySelector('h2')?.textContent).toContain('Registradas en MediSlot');
     expect(registradas.textContent).toContain('Control ficticio');
-    expect(registradas.querySelector('a')?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-0050/atencion');
+    expect(registradas.querySelector('a')?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-0050/atencion?fecha=2026-12-16');
   });
 
   it('se recorre con las flechas del teclado', async () => {

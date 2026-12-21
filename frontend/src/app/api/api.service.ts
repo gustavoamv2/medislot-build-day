@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
-  Agenda, Asistencias, Candidatos, EstadoAtencion, FichaClinicaDemo, PacienteResumen, RegistroAtencion, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
+  Agenda, Asistencias, BusquedaPacientes, Candidatos, EstadoAtencion, FichaClinicaDemo, PacienteResumen, RegistroAtencion, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
   Reportes, RespuestaOferta, RespuestaOfertaResult, ResultadoRecordatorio, TransicionRequest, TransicionResponse,
   Usuario,
 } from './modelos';
@@ -104,6 +104,13 @@ export class ApiService {
   /** El servidor solo la entrega al médico con relación asistencial y audita cada lectura. */
   ficha(id: string): Observable<FichaClinicaDemo> {
     return this.http.get<FichaClinicaDemo>(`/api/pacientes/${encodeURIComponent(id)}/ficha`);
+  }
+
+  /** FE-11 (propuesta): búsqueda de pacientes dentro del alcance que el servidor autoriza a la sesión. */
+  buscarPacientes(q: string, pagina: number, tamano: number): Observable<BusquedaPacientes> {
+    return this.http.get<BusquedaPacientes>('/api/pacientes/busqueda', {
+      params: { q, pagina: String(pagina), tamano: String(tamano) },
+    });
   }
 
   /** FE-09 (BE-11, propuesto): estado de la atención de una cita del médico de la sesión. */

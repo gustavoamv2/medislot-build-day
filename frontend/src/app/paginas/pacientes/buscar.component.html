@@ -1,0 +1,83 @@
+<div class="encabezado">
+  <div>
+    <h1>Buscar pacientes</h1>
+    <p class="fecha">Por código PAC, nombre o apellido, en las citas que tu perfil puede ver.</p>
+  </div>
+</div>
+
+<div class="buscador tarjeta" role="search">
+  <label for="buscar-paciente">Código PAC, nombre o apellido</label>
+  <input
+    id="buscar-paciente" type="search" autocomplete="off" spellcheck="false"
+    aria-describedby="ayuda-busqueda" [value]="texto()" (input)="escribir($event)"
+  />
+  <p id="ayuda-busqueda" class="ayuda">Búsqueda parcial, sin distinguir mayúsculas ni tildes. Ejemplo: PAC-12 o Araya.</p>
+</div>
+
+@let r = busqueda.value();
+<section class="resultados" aria-labelledby="titulo-resultados" [attr.aria-busy]="busqueda.isLoading()">
+  <h2 id="titulo-resultados" class="solo-lectores">Resultados</h2>
+  <div aria-live="polite">
+    @if (texto().trim().length < minimo) {
+      <p class="suave">Escribe al menos 2 caracteres para buscar.</p>
+    } @else if (busqueda.isLoading()) {
+      <p role="status">Buscando…</p>
+    } @else if (r) {
+      @if (r.total === 0) {
+        <p role="status">No se encontraron pacientes para «{{ r.q }}».</p>
+      } @else {
+        <p role="status" class="suave">{{ r.total }} resultados · Página {{ r.pagina }} de {{ paginas() }}</p>
+      }
+    }
+  </div>
+
+  @if (error(); as e) {
+    <app-aviso-error [error]="e" (reintentar)="busqueda.reload()" />
+  } @else if (r) {
+    @if (r.resultados.length) {
+      <div class="desplazable">
+        <table>
+          <caption class="solo-lectores">Citas de los pacientes encontrados</caption>
+          <thead>
+            <tr>
+              <th scope="col">Código PAC</th>
+              <th scope="col">Paciente</th>
+              <th scope="col">Fecha y hora</th>
+              <th scope="col">Profesional</th>
+              <th scope="col">Especialidad</th>
+              <th scope="col">Centro</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="solo-lectores">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of r.resultados; track f.citaId) {
+              @let destino = enlace(f);
+              <tr>
+                <td class="codigo-pac">{{ f.pacienteId }}</td>
+                <th scope="row">{{ nombre(f.nombreCompleto) }}</th>
+                <td>{{ cuando(f) }}</td>
+                <td>{{ nombre(f.profesional.nombreCompleto) }}</td>
+                <td>{{ f.especialidad.valor }}</td>
+                <td>{{ f.centro.nombre }}</td>
+                <td><span [class]="'estado estado-' + f.estado">{{ etiquetaEstado(f.estado) }}</span></td>
+                <td>
+                  <a data-testid="abrir-cita" [routerLink]="destino.ruta" [queryParams]="destino.params">
+                    Ver cita<span class="solo-lectores"> {{ f.citaId }} de {{ nombre(f.nombreCompleto) }}</span>
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (paginas() > 1) {
+        <nav class="paginacion" aria-label="Páginas de resultados">
+          <button type="button" [disabled]="r.pagina <= 1" (click)="irA(r.pagina - 1)">Anterior</button>
+          <span>Página {{ r.pagina }} de {{ paginas() }}</span>
+          <button type="button" [disabled]="r.pagina >= paginas()" (click)="irA(r.pagina + 1)">Siguiente</button>
+        </nav>
+      }
+    }
+  }
+</section>

@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth.service';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { nombrePaciente } from '../../core/clinica';
 import { etiquetaEstado } from '../../core/estados';
-import { fechaLarga, horaEnZona, sumarDias } from '../../core/fechas';
+import { fechaEnZona, fechaLarga, horaEnZona, sumarDias } from '../../core/fechas';
 import { SesionService } from '../../core/sesion.service';
 
 /** Agenda personal del médico: solo lectura. El servidor filtra por el profesional de la sesión. */
@@ -44,6 +44,10 @@ export class MiAgendaComponent {
   });
   protected readonly etiquetaEstado = etiquetaEstado;
   protected readonly nombrePaciente = nombrePaciente;
+
+  protected fechaDe(c: Cita): string {
+    return fechaEnZona(c.inicio, this.sesion.reloj()?.zona ?? 'America/Santiago');
+  }
 
   protected hora(c: Cita): string {
     return horaEnZona(c.inicio, this.sesion.reloj()?.zona ?? 'America/Santiago');

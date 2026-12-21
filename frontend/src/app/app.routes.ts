@@ -71,6 +71,13 @@ export const routes: Routes = [
     ...protegida(['medico']),
   },
   {
+    // FE-11: el servidor limita los resultados de cada perfil.
+    path: 'pacientes',
+    title: 'Buscar pacientes · MediSlot',
+    loadComponent: () => import('./paginas/pacientes/buscar.component').then((m) => m.BuscarPacientesComponent),
+    ...protegida(['secretaria', 'medico']),
+  },
+  {
     path: 'pacientes/:id',
     title: 'Paciente · MediSlot',
     component: PacienteComponent,

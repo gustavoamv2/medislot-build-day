@@ -58,7 +58,7 @@ describe('MiAgendaComponent', () => {
     const enlace = (f: HTMLElement) => f.querySelector<HTMLAnchorElement>('a[data-testid=atencion]');
     const [llego, atendida, confirmada] = filas();
     expect(enlace(llego)?.textContent?.trim()).toBe('Registrar atención');
-    expect(enlace(llego)?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-001/atencion');
+    expect(enlace(llego)?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-001/atencion?fecha=2026-12-17');
     expect(enlace(atendida)?.textContent?.trim()).toBe('Ver atención');
     expect(enlace(confirmada)).toBeNull();
   });

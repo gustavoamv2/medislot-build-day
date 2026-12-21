@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+.resultados {
+  min-width: 0;
+}
+.buscador {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.25rem;
+  margin: 0 0 1rem;
+  max-width: 40rem;
+}
+.buscador label {
+  font-weight: 600;
+}
+.buscador input {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borde-control, #8a94a8);
+  border-radius: var(--radio-chico);
+}
+.buscador input:focus-visible {
+  outline: var(--foco);
+  outline-offset: 1px;
+}
+.ayuda,
+.suave {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.resultados > div[aria-live] {
+  margin-bottom: 0.75rem;
+}
+/* Contiene los textos solo para lectores de pantalla: si no, amplían la página en móvil. */
+.desplazable {
+  position: relative;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--superficie);
+}
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--linea);
+  white-space: nowrap;
+}
+tbody th {
+  font-weight: 600;
+}
+.codigo-pac {
+  font-variant-numeric: tabular-nums;
+}
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}

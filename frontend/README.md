@@ -144,3 +144,11 @@ El mock de desarrollo replica BE-11 (solo el médico de la cita, 400 por largo, 
 `tests/e2e/atencion.spec.ts` corre contra el API clínico: registra la nota, comprueba que persiste al recargar,
 que una segunda nota da 409, que una cita importada no inventa nota y que secretaría y jefatura reciben 403.
 Capturas contra el API real (5088) en `docs/capturas/fe-09/`.
+
+## Filtros, buscador y encabezado de atención (FE-10 a FE-12)
+
+- **FE-10, agenda:** las tarjetas Agendada, Confirmada, Llegó, Atendida, Cancelada y No asistió son botones (`aria-pressed`). Pulsar una muestra solo ese estado; pulsarla otra vez quita el filtro. Se combinan con fecha, especialidad, profesional y box. Los contadores siempre cuentan todas las citas del día con los demás filtros, y un aviso para lectores de pantalla dice cuántas citas quedan. Mi agenda no tiene tarjetas de estado, por eso no cambia.
+- **FE-11, `/pacientes` (secretaría y médico):** busca por código PAC, nombre o apellido, con coincidencia parcial y sin distinguir mayúsculas. Espera 300 ms tras la última tecla, pide al menos 2 caracteres y pagina de a 20. Tiene estados de carga, error con reintento y sin resultados. La secretaría abre la cita en su agenda; el médico abre su atención. El alcance (centros de la secretaría, citas propias del médico) lo decide el servidor: Angular no filtra nada por seguridad.
+  - Usa `GET /api/pacientes/busqueda?q=&pagina=&tamano=`, **propuesto a Codex y aún fuera del contrato v1.2.0**. Hoy solo responde el mock de desarrollo; contra el API real la prueba E2E se omite y dice por qué.
+- **FE-12, registrar atención:** el encabezado muestra paciente, código PAC, médico tratante, especialidad, centro médico, fecha de atención y estado. Especialidad, centro y hora vienen de la cita en `GET /api/medicos/me/agenda` del día (`?fecha=`, que mi agenda, la ficha y el buscador pasan en el enlace). Si la cita no aparece, el campo dice «No disponible»; nada se escribe en el componente.
+- Capturas en `docs/capturas/fe-10-12/`: 01–04 contra el API real (5088), 05–08 con el mock del buscador.

@@ -31,9 +31,9 @@
         <span [class]="'estado estado-' + c.estado">{{ etiquetaEstado(c.estado) }}</span>
         <div class="enlaces">
           @if (c.estado === 'llego') {
-            <a class="boton principal" data-testid="atencion" [routerLink]="['/mi-agenda/citas', c.id, 'atencion']">Registrar atención</a>
+            <a class="boton principal" data-testid="atencion" [routerLink]="['/mi-agenda/citas', c.id, 'atencion']" [queryParams]="{ fecha: fechaDe(c) }">Registrar atención</a>
           } @else if (c.estado === 'atendida') {
-            <a data-testid="atencion" [routerLink]="['/mi-agenda/citas', c.id, 'atencion']">Ver atención</a>
+            <a data-testid="atencion" [routerLink]="['/mi-agenda/citas', c.id, 'atencion']" [queryParams]="{ fecha: fechaDe(c) }">Ver atención</a>
           }
           <a [routerLink]="['/pacientes', c.pacienteId]">Ver paciente</a>
           @if (conFicha(c)) {

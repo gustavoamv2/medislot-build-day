@@ -51,16 +51,34 @@
 
 <div class="espacio" [class.con-panel]="seleccion()">
   <section class="dia" aria-label="Citas del día" [attr.aria-busy]="cargando()">
-    @let lista = citas();
+    @let todas = citas();
+    @let lista = visibles();
     @if (error(); as e) {
       <app-aviso-error [error]="e" (reintentar)="recargar()" />
-    } @else if (lista) {
-      @if (lista.length > 0) {
-        <dl class="totales">
+    } @else if (todas) {
+      @if (todas.length > 0) {
+        <div class="totales" role="group" aria-label="Filtrar por estado. Pulsa de nuevo para quitar el filtro.">
           @for (t of totales(); track t.codigo) {
-            <div [attr.data-estado]="t.codigo" [class]="'total total-' + t.codigo"><dt>{{ t.etiqueta }}</dt><dd>{{ t.total }}</dd></div>
+            <button
+              type="button" [attr.data-estado]="t.codigo" [class]="'total total-' + t.codigo"
+              [class.activa]="estadoActivo() === t.codigo" [attr.aria-pressed]="estadoActivo() === t.codigo"
+              (click)="alternarEstado(t.codigo)"
+            >
+              <span class="numero">{{ t.total }}</span>
+              <span class="etiqueta">{{ t.etiqueta }}</span>
+            </button>
           }
-        </dl>
+        </div>
+        <p class="resumen-filtro" data-testid="resumen-filtro">
+          @if (estadoActivo(); as estado) {
+            {{ lista.length }} de {{ todas.length }} citas · {{ etiquetaEstado(estado) }}
+            <button type="button" class="enlace" (click)="alternarEstado(estado)">Quitar filtro de estado</button>
+          } @else {
+            {{ todas.length }} citas
+          }
+        </p>
+      }
+      @if (lista.length > 0) {
         <div class="desplazable">
           <table>
             <caption class="solo-lectores">Citas por hora y profesional. Elige una para ver su detalle.</caption>
@@ -100,6 +118,8 @@
             </tbody>
           </table>
         </div>
+      } @else if (estadoActivo() && todas.length > 0) {
+        <p role="status">Ninguna cita en estado {{ etiquetaEstado(estadoActivo()!) }} con los filtros actuales.</p>
       } @else if (hayFiltros()) {
         <p role="status">Ninguna cita coincide con los filtros.</p>
       } @else {

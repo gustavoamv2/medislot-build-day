@@ -86,7 +86,7 @@ describe('AppComponent', () => {
     ir('/');
     const enlaces = Array.from(raiz.querySelectorAll<HTMLAnchorElement>('nav a'));
     expect(enlaces.map((a) => a.textContent?.trim())).toEqual([
-      'Agenda', 'Lista de espera', 'Cupos liberados', 'Recordatorios', 'Escenarios demo',
+      'Agenda', 'Lista de espera', 'Cupos liberados', 'Recordatorios', 'Buscar pacientes', 'Escenarios demo',
     ]);
     for (const enlace of enlaces) {
       enlace.click();
@@ -136,7 +136,7 @@ describe('AppComponent', () => {
     });
     ir('/');
     const total = (estado: string) =>
-      raiz.querySelector(`[data-estado=${estado}] dd`)?.textContent?.trim();
+      raiz.querySelector(`[data-estado=${estado}] .numero`)?.textContent?.trim();
     expect(total('atendida')).toBe('39');
     expect(total('no_asistio')).toBe('9');
     elegir('#centro', 'CEN-02');
@@ -195,7 +195,7 @@ describe('AppComponent', () => {
       montar(true, 'medico');
       ir('/');
       expect(TestBed.inject(Router).url).toBe('/mi-agenda');
-      expect(textosMenu()).toEqual(['Mi agenda']);
+      expect(textosMenu()).toEqual(['Mi agenda', 'Buscar pacientes']);
       ir('/cupos');
       expect(TestBed.inject(Router).url).toBe('/sin-permiso');
       expect(raiz.querySelector('main h1')?.textContent).toContain('Sin permiso');

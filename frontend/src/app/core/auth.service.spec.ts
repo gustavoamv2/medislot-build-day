@@ -100,12 +100,12 @@ describe('navegación por rol', () => {
     enlacesPara(rol, permisos).map((e) => e.texto);
 
   it('secretaria: agenda, lista de espera, cupos y recordatorios', () => {
-    expect(textos('secretaria')).toEqual(['Agenda', 'Lista de espera', 'Cupos liberados', 'Recordatorios']);
+    expect(textos('secretaria')).toEqual(['Agenda', 'Lista de espera', 'Cupos liberados', 'Recordatorios', 'Buscar pacientes']);
     expect(inicioPara('secretaria')).toBe('/agenda');
   });
 
   it('médico: su agenda', () => {
-    expect(textos('medico')).toEqual(['Mi agenda']);
+    expect(textos('medico')).toEqual(['Mi agenda', 'Buscar pacientes']);
     expect(inicioPara('medico')).toBe('/mi-agenda');
   });
 

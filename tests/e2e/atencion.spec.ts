@@ -21,9 +21,13 @@ test('el médico registra la atención de una cita en Llegó y queda en su agend
   await exigirBe11(api);
 
   await page.goto('/mi-agenda');
-  await page.locator(`a[href="/mi-agenda/citas/${CITA}/atencion"]`, { hasText: 'Registrar atención' }).click();
+  await page.locator(`a[href^="/mi-agenda/citas/${CITA}/atencion"]`, { hasText: 'Registrar atención' }).click();
   await expect(page.getByRole('heading', { name: 'Registrar atención', level: 1 })).toBeVisible();
-  await expect(page.getByTestId('identificacion')).toContainText(CITA);
+  await expect(page.getByText(`Cita ${CITA}`)).toBeVisible();
+  await expect(page.getByTestId('identificacion').locator('dt')).toHaveText([
+    'Paciente', 'Código PAC', 'Médico tratante', 'Especialidad', 'Centro médico', 'Fecha de atención', 'Estado de la cita',
+  ]);
+  await expect(page.getByTestId('identificacion')).not.toContainText('No disponible');
 
   await page.getByRole('button', { name: 'Guardar y finalizar atención' }).click();
   await expect(page.getByRole('alert')).toContainText('Completa motivo de consulta');
@@ -45,7 +49,7 @@ test('el médico registra la atención de una cita en Llegó y queda en su agend
   await expect(page.getByRole('textbox')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Volver a mi agenda' }).click();
-  await expect(page.locator(`a[href="/mi-agenda/citas/${CITA}/atencion"]`)).toHaveText('Ver atención');
+  await expect(page.locator(`a[href^="/mi-agenda/citas/${CITA}/atencion"]`)).toHaveText('Ver atención');
 
   await page.goto(`/mi-agenda/citas/${CITA}/atencion`);
   await page.getByRole('link', { name: 'Abrir ficha clínica' }).click();

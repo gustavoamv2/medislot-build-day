@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpResponse, type HttpInterceptorFn, type HttpReque
 import { delay, of, switchMap, throwError, timer } from 'rxjs';
 import type {
   Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
-  TransicionResponse, Usuario, ListaEspera, AtencionRegistrada, EstadoAtencion, RegistroAtencion, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
+  TransicionResponse, Usuario, ListaEspera, AtencionRegistrada, EstadoAtencion, RegistroAtencion, BusquedaPacientes, ResultadoBusqueda, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
 } from '../api/modelos';
 import { LIMITES_ATENCION } from '../api/modelos';
 import * as clinica from './clinica-simulada';
@@ -197,6 +197,34 @@ function registrarAtencion(id: string, cuerpo: Partial<RegistroAtencion>): Estad
   return estadoAtencion(cerrada);
 }
 
+/* ---- Búsqueda de pacientes (FE-11): propuesta enviada a Codex, aún fuera del contrato ---- */
+
+const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function buscarPacientes(req: HttpRequest<unknown>): BusquedaPacientes {
+  const q = (req.params.get('q') ?? '').trim();
+  if (q.length < 2) throw new Problema(400, 'BUSQUEDA_CORTA', 'Entrada inválida', 'Escribe al menos 2 caracteres.');
+  const pagina = Math.max(1, Number(req.params.get('pagina') ?? 1) || 1);
+  const tamano = Math.min(100, Math.max(1, Number(req.params.get('tamano') ?? 20) || 20));
+  const centros = sesionActiva!.centros.map((c) => c.id);
+  // El servidor decide el alcance: secretaría, sus centros; médico, solo sus citas.
+  const alcance = citas.filter((c) => centros.includes(c.centroId)
+    && (sesionActiva!.rol !== 'medico' || c.profesionalId === sesionActiva!.profesionalId));
+  const buscado = normalizar(q);
+  const todos = alcance
+    .map((c) => ({ c, nombre: clinica.identidad(c.pacienteId).nombreCompleto }))
+    .filter(({ c, nombre }) => normalizar(c.pacienteId).includes(buscado) || (nombre && normalizar(nombre).includes(buscado)))
+    .sort((a, b) => b.c.inicio.localeCompare(a.c.inicio) || a.c.id.localeCompare(b.c.id))
+    .map(({ c, nombre }): ResultadoBusqueda => ({
+      citaId: c.id, pacienteId: c.pacienteId, nombreCompleto: nombre, inicio: c.inicio,
+      profesional: { id: c.profesionalId, nombreCompleto: clinica.profesional(c.profesionalId).nombreCompleto },
+      especialidad: c.especialidad,
+      centro: { id: c.centroId, nombre: fixtures.catalogos.centros.find((x) => x.id === c.centroId)?.nombre ?? c.centroId },
+      estado: c.estado,
+    }));
+  return { q, pagina, tamano, total: todos.length, resultados: todos.slice((pagina - 1) * tamano, pagina * tamano) };
+}
+
 function periodo(req: HttpRequest<unknown>): [string, string, string] {
   const [desde, hasta, centroId] = requerir(req, 'desde', 'hasta', 'centroId');
   if (desde > hasta) throw new Problema(400, 'PERIODO_INVALIDO', 'Entrada inválida', 'Período inválido.');
@@ -341,6 +369,8 @@ function resolver(req: HttpRequest<unknown>): unknown {
   const dePaciente = /^\/api\/pacientes\/([^/]+)\/(resumen|asistencias|ficha)$/.exec(req.url);
   if (req.method === 'GET' && dePaciente) return paciente(decodeURIComponent(dePaciente[1]), dePaciente[2]);
   switch (`${req.method} ${req.url}`) {
+    case 'GET /api/pacientes/busqueda':
+      return buscarPacientes(req);
     case 'GET /api/secretarias':
       return fixtures.usuarios;
     case 'GET /api/catalogos':

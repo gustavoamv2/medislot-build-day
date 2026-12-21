@@ -2,6 +2,7 @@ import {
   Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Router } from '@angular/router';
 import { EMPTY, catchError, switchMap, tap } from 'rxjs';
 import { ApiService } from '../../api/api.service';
@@ -30,6 +31,7 @@ export class AgendaComponent {
 
   private readonly injector = inject(Injector);
   private readonly router = inject(Router);
+  private readonly anunciador = inject(LiveAnnouncer);
 
   /** Enlace a una cita: ?fecha=&centro=&cita=. Se aplica una vez y se quita de la dirección. */
   readonly fecha = input<string>();
@@ -80,10 +82,19 @@ export class AgendaComponent {
   protected readonly estados = ESTADOS_CITA;
   protected readonly etiquetaEstado = etiquetaEstado;
 
+  /**
+   * El estado se filtra en pantalla (FE-10): los contadores cuentan todas las citas que dejan pasar
+   * fecha, centro, especialidad, profesional y box, para que una tarjeta activa no deje en 0 a las demás.
+   */
+  protected readonly estadoActivo = computed(() => this.filtros().estado);
+  protected readonly visibles = computed(() => {
+    const estado = this.estadoActivo();
+    const todas = this.citas() ?? [];
+    return estado ? todas.filter((c) => c.estado === estado) : todas;
+  });
   protected readonly grilla = computed(() =>
-    armarGrilla(this.citas() ?? [], this.sesion.reloj()?.zona ?? 'America/Santiago'),
+    armarGrilla(this.visibles(), this.sesion.reloj()?.zona ?? 'America/Santiago'),
   );
-  /** Se cuentan las citas en pantalla para que los totales siempre calcen con la grilla. */
   protected readonly totales = computed(() =>
     ESTADOS_CITA.map((e) => ({
       ...e,
@@ -96,7 +107,7 @@ export class AgendaComponent {
     const fecha = this.sesion.fecha();
     const centroId = this.sesion.centroId();
     return fecha && centroId
-      ? JSON.stringify({ dia: { fecha, centroId }, filtros: this.filtros(), recarga: this.recarga() })
+      ? JSON.stringify({ dia: { fecha, centroId }, filtros: { ...this.filtros(), estado: undefined }, recarga: this.recarga() })
       : null;
   });
 
@@ -156,6 +167,16 @@ export class AgendaComponent {
       centroId: this.sesion.centroId(),
       valores: { ...this.filtros(), [campo]: valor || undefined },
     });
+  }
+
+  /** Pulsar la tarjeta activa quita el filtro; pulsar otra lo cambia. */
+  protected alternarEstado(estado: string): void {
+    const nuevo = this.estadoActivo() === estado ? '' : estado;
+    this.filtrar('estado', nuevo);
+    const etiqueta = etiquetaEstado(estado as Cita['estado']);
+    void this.anunciador.announce(nuevo
+      ? `Filtro ${etiqueta}: ${this.visibles().length} citas.`
+      : `Sin filtro de estado: ${this.visibles().length} citas.`);
   }
 
   protected limpiar(): void {

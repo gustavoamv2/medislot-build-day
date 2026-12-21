@@ -58,3 +58,25 @@ export type EstadoAtencion = Esquemas['EstadoAtencion'];
 export type RegistroAtencion = Esquemas['RegistroAtencion'];
 /** Límites de RegistroAtencion en el contrato v1.2.0 (caracteres), para contadores y maxlength. */
 export const LIMITES_ATENCION = { motivo: 1000, hallazgos: 4000, resultado: 2000, observaciones: 2000 } as const;
+
+/*
+ * Búsqueda de pacientes (FE-11). PROPUESTA enviada a Codex, aún fuera del contrato v1.2.0:
+ * GET /api/pacientes/busqueda?q=&pagina=&tamano=. El servidor decide qué citas ve cada perfil.
+ */
+export interface ResultadoBusqueda {
+  citaId: string;
+  pacienteId: string;
+  nombreCompleto: string | null;
+  inicio: string;
+  profesional: { id: string; nombreCompleto: string | null };
+  especialidad: Especialidad;
+  centro: { id: string; nombre: string };
+  estado: EstadoCita;
+}
+export interface BusquedaPacientes {
+  q: string;
+  pagina: number;
+  tamano: number;
+  total: number;
+  resultados: ResultadoBusqueda[];
+}

@@ -68,10 +68,10 @@ test.describe('modo clínico', () => {
   const PERFILES = [
     {
       usuario: 'secretaria.demo', rol: 'Secretaría', inicio: '/agenda',
-      menu: ['Agenda', 'Lista de espera', 'Cupos liberados', 'Recordatorios', 'Escenarios demo'],
+      menu: ['Agenda', 'Lista de espera', 'Cupos liberados', 'Recordatorios', 'Buscar pacientes', 'Escenarios demo'],
       vedada: '/panel',
     },
-    { usuario: 'medico.demo', rol: 'Médico', inicio: '/mi-agenda', menu: ['Mi agenda'], vedada: '/cupos' },
+    { usuario: 'medico.demo', rol: 'Médico', inicio: '/mi-agenda', menu: ['Mi agenda', 'Buscar pacientes'], vedada: '/cupos' },
     { usuario: 'jefatura.demo', rol: 'Jefatura', inicio: '/panel', menu: ['Panel de jefatura'], vedada: '/agenda' },
   ];
 

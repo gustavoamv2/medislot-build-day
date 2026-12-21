@@ -25,13 +25,14 @@ const SECCIONES: Record<string, Enlace> = {
   cupos: { ruta: '/cupos', texto: 'Cupos liberados', icono: 'cupo' },
   recordatorios: { ruta: '/recordatorios', texto: 'Recordatorios', icono: 'recordatorio' },
   miAgenda: { ruta: '/mi-agenda', texto: 'Mi agenda', icono: 'agenda' },
+  buscar: { ruta: '/pacientes', texto: 'Buscar pacientes', icono: 'buscar' },
   panel: { ruta: '/panel', texto: 'Panel de jefatura', icono: 'indicadores' },
   demo: { ruta: '/demo', texto: 'Escenarios demo', icono: 'demo' },
 };
 
 const POR_ROL: Record<Rol, Enlace[]> = {
-  secretaria: [SECCIONES['agenda'], SECCIONES['espera'], SECCIONES['cupos'], SECCIONES['recordatorios']],
-  medico: [SECCIONES['miAgenda']],
+  secretaria: [SECCIONES['agenda'], SECCIONES['espera'], SECCIONES['cupos'], SECCIONES['recordatorios'], SECCIONES['buscar']],
+  medico: [SECCIONES['miAgenda'], SECCIONES['buscar']],
   jefatura: [SECCIONES['panel']],
 };
 

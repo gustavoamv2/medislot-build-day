@@ -21,9 +21,13 @@
     <section class="tarjeta identificacion" data-testid="identificacion" aria-labelledby="titulo-identificacion">
       <h2 id="titulo-identificacion">Identificación</h2>
       <dl class="ficha-datos">
-        <div><dt>Paciente</dt><dd>{{ nombre() }} <span class="codigo">{{ e.pacienteId }}</span></dd></div>
+        <div><dt>Paciente</dt><dd>{{ nombre() }}</dd></div>
+        <div><dt>Código PAC</dt><dd>{{ e.pacienteId }}</dd></div>
         <div><dt>Médico tratante</dt><dd>{{ medico() }}</dd></div>
-        <div><dt>Cita</dt><dd>{{ e.citaId }} · <span [class]="'estado estado-' + e.estado">{{ etiquetaEstado(e.estado) }}</span></dd></div>
+        <div><dt>Especialidad</dt><dd>{{ especialidad() }}</dd></div>
+        <div><dt>Centro médico</dt><dd>{{ centro() }}</dd></div>
+        <div><dt>Fecha de atención</dt><dd>{{ fechaAtencion() }}</dd></div>
+        <div><dt>Estado de la cita</dt><dd><span [class]="'estado estado-' + e.estado">{{ etiquetaEstado(e.estado) }}</span></dd></div>
       </dl>
       <p class="accesos">
         <a [routerLink]="['/pacientes', e.pacienteId, 'ficha']">Abrir ficha clínica</a>

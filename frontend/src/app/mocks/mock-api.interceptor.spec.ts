@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import type {
-  Agenda, Asistencias, Cita, Cupo, EstadoAtencion, FichaClinicaDemo, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
+  Agenda, Asistencias, BusquedaPacientes, Cita, Cupo, EstadoAtencion, FichaClinicaDemo, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
   TransicionResponse,
 } from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
@@ -366,6 +366,49 @@ describe('mockApiInterceptor', () => {
       await entrar('medico');
       // CIT-0002 es de PROF-02.
       expect((await fallo(estado('CIT-0002'))).status).toBe(403);
+    });
+  });
+
+  describe('búsqueda de pacientes (FE-11, propuesta, solo desarrollo)', () => {
+    const buscar = (q: string, extra: Record<string, string> = {}) =>
+      firstValueFrom(http.get<BusquedaPacientes>('/api/pacientes/busqueda', { params: { q, ...extra } }));
+
+    it('busca por código PAC parcial, sin distinguir mayúsculas, con los datos de la cita', async () => {
+      const r = await buscar('pac-19');
+      expect(r.total).toBeGreaterThan(0);
+      expect(r.resultados.every((x) => x.pacienteId.startsWith('PAC-19'))).toBeTrue();
+      expect(r.resultados[0]).toEqual(jasmine.objectContaining({
+        citaId: jasmine.any(String), nombreCompleto: jasmine.any(String), inicio: jasmine.any(String),
+        profesional: jasmine.objectContaining({ id: jasmine.any(String) }),
+        especialidad: jasmine.objectContaining({ valor: jasmine.any(String) }),
+        centro: jasmine.objectContaining({ nombre: jasmine.any(String) }), estado: jasmine.any(String),
+      }));
+      // Las más recientes primero.
+      const inicios = r.resultados.map((x) => x.inicio);
+      expect([...inicios].sort().reverse()).toEqual(inicios);
+    });
+
+    it('busca por nombre o apellido ignorando tildes y pagina', async () => {
+      const nombre = (await buscar('PAC-191')).resultados[0].nombreCompleto!;
+      const apellido = nombre.split(' ')[1];
+      const r = await buscar(apellido.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), { tamano: '2' });
+      expect(r.resultados.length).toBeLessThanOrEqual(2);
+      expect(r.resultados.some((x) => x.nombreCompleto?.includes(apellido))).toBeTrue();
+      if (r.total > 2) {
+        const p2 = await buscar(apellido, { tamano: '2', pagina: '2' });
+        expect(p2.pagina).toBe(2);
+        expect(p2.resultados[0].citaId).not.toBe(r.resultados[0].citaId);
+      }
+    });
+
+    it('el médico solo recibe sus propias citas; jefatura recibe 403; menos de 2 letras es 400', async () => {
+      await entrar('medico');
+      const r = await buscar('PAC', { tamano: '100' });
+      expect(r.total).toBeGreaterThan(0);
+      expect(r.resultados.every((x) => x.profesional.id === 'PROF-01')).toBeTrue();
+      expect((await fallo(buscar('P'))).status).toBe(400);
+      await entrar('jefatura');
+      expect((await fallo(buscar('PAC'))).status).toBe(403);
     });
   });
 });
