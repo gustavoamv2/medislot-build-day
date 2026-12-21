@@ -55,3 +55,16 @@ El smoke completo crea PostgreSQL TLS en proyecto Compose aleatorio, con contras
 ## Después del PASS
 
 Confirmar el commit exacto, revisar migraciones y respaldo/rollback de base Render. Solicitar autorización explícita para avanzar release/render y push/deploy. Después, validar HTTPS, sesión, privacidad, búsqueda, notificaciones, segundo centro y autoría en el entorno publicado. No resetear Render.
+
+## Evidencia final local comunicada por Gustavo (21-12-2026)
+
+Commit de código probado: `6a7afe6`. Rama candidata limpia al verificar; `release/render` local sigue en `5aab4ab`.
+
+- `verify-be10-regression.ps1 -IncludeVisit -IncludeRateLimit`: PASS de regresión completa, CA1–CA5, concurrencia, contabilidad, flujo clínico autenticado, auditoría y autoría persistidas, notificaciones y lecturas tras restart, aislamiento, rate limit 30 intentos/ventana y revocación de sesión. Proyecto de pruebas `medislot-be07-1b8ab5e7` liberó sus contenedores y red.
+- `docker build -f Dockerfile.hosted -t medislot-hosted:candidate-v16-6a7afe6 .`: FINISHED 26/26 en 102,9 s. Manifest list SHA-256 `fe4c0dd6997e0d59cff877a2f66a66fb5a0f26107e6684e9e72379fd5597bb6e`. Advertencia de linter Docker sobre `Auth__Mode`: valor literal `clinical`, no credencial; no se modificó Dockerfile.
+- `verify-be21-hosted-tls.ps1 -ValidatedImage medislot-hosted:candidate-v16-6a7afe6 -IncludeFrontend`: PASS completo por Gustavo. Proyecto aislado `medislot-be21-hosted-0b074b44`: migraciones, health, noindex, Angular y deep link, entrada JS hash y mismo origen, 401 anónimo, CSRF, cookie Secure/HttpOnly/Strict, segundo centro, reset y escenarios deshabilitados, PostgreSQL con conexiones cifradas activas y cero no cifradas, logout y revocación. Se liberaron contenedores y red conservando volumen. Prueba local HTTP, no HTTPS de Render ni E2E browser.
+- Todas las puertas locales planificadas para el candidato pasaron. El commit que incorpora esta sección es documental; no altera el código ni artefactos reproducidos por Dockerfile.
+- Se confirmó que este repositorio local no tiene remoto Git configurado ni ramas de seguimiento remotas. Antes de publicar, Gustavo debe identificar la URL del repositorio realmente enlazado a Render, confirmar el estado remoto y aprobar el fast-forward exacto y push; sin force push. Verificar respaldo/restauración PostgreSQL antes de iniciar migraciones alojadas. No se presume que el plan de Render ofrezca backup.
+- Cuatro nuevas migraciones respecto de release: búsqueda (función), índice único de identidad médica, tabla de notificaciones y tabla de permisos de centros. El upgrade desde BE-18 fue validado en BE-21; no se ejecutó contra la base remota. Un rollback de aplicación no debe borrar automáticamente tablas de auditoría ni revertir migraciones destructivamente. El smoke HTTPS real queda pendiente.
+
+No se ha realizado push, actualización de release/render ni despliegue.
