@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
-import type { Oferta } from '../api/modelos';
+import type { ActorIdentidad, Oferta } from '../api/modelos';
+import { describirActor } from './clinica';
 import { etiquetaRespuesta } from './estados';
 import { fechaHora } from './fechas';
 import { SesionService } from './sesion.service';
@@ -25,11 +26,11 @@ import { SesionService } from './sesion.service';
             <tr>
               @if (conCupo()) { <td>{{ o.cupoId }}</td> }
               <td>{{ o.pacienteId }}</td>
-              <td>{{ momento(o.creadaEn) }}<span class="suave">{{ nombre(o.actorId) }}</span></td>
+              <td>{{ momento(o.creadaEn) }}<span class="suave">{{ quien(o.actor, o.actorId) }}</span></td>
               <td>{{ etiquetaRespuesta(o.respuesta) }}</td>
               <td>
                 @if (o.respondidaEn) {
-                  {{ momento(o.respondidaEn) }}<span class="suave">{{ nombre(o.actorRespuestaId) }}</span>
+                  {{ momento(o.respondidaEn) }}<span class="suave">{{ quien(o.actorRespuesta, o.actorRespuestaId) }}</span>
                 } @else {
                   <span class="suave">Sin respuesta</span>
                 }
@@ -61,7 +62,9 @@ export class TablaOfertasComponent {
     return fechaHora(instante, this.sesion.reloj()?.zona ?? 'America/Santiago');
   }
 
-  protected nombre(id: string | null): string {
+  /** BE-20: identidad del servidor; en legacy, el nombre del catálogo de usuarios demo; si no, el ID técnico. */
+  protected quien(actor: ActorIdentidad | undefined, id: string | null): string {
+    if (actor) return describirActor(actor, id);
     return this.sesion.usuarios().find((u) => u.id === id)?.nombre ?? id ?? '';
   }
 }

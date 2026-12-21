@@ -144,3 +144,40 @@ El mock de desarrollo replica BE-11 (solo el médico de la cita, 400 por largo, 
 `tests/e2e/atencion.spec.ts` corre contra el API clínico: registra la nota, comprueba que persiste al recargar,
 que una segunda nota da 409, que una cita importada no inventa nota y que secretaría y jefatura reciben 403.
 Capturas contra el API real (5088) en `docs/capturas/fe-09/`.
+
+## Filtros, buscador y encabezado de atención (FE-10 a FE-12)
+
+- **FE-10, agenda:** las tarjetas Agendada, Confirmada, Llegó, Atendida, Cancelada y No asistió son botones (`aria-pressed`). Pulsar una muestra solo ese estado; pulsarla otra vez quita el filtro. Se combinan con fecha, especialidad, profesional y box. Los contadores siempre cuentan todas las citas del día con los demás filtros, y un aviso para lectores de pantalla dice cuántas citas quedan. Mi agenda no tiene tarjetas de estado, por eso no cambia.
+- **FE-11, `/pacientes` (secretaría y médico):** busca por código PAC, nombre o apellido con `GET /api/citas/buscar?q=&centroId=&pagina=&tamanoPagina=20` (BE-12). Coincidencia parcial, sin distinguir mayúsculas ni tildes, sin fechas implícitas: cubre toda la agenda autorizada del centro elegido. Espera 300 ms tras la última tecla, pide al menos 2 caracteres, cancela la consulta anterior y pagina de a 20. Tiene estados de carga, error con reintento y sin resultados. La secretaría abre la cita en su agenda; el médico abre su atención. El alcance lo decide el servidor: Angular no filtra nada por seguridad. El resultado no trae versión ni acciones, así que nunca se usa para cambiar una cita.
+  - Tipos en `src/app/api/esquema-v13.ts`, generados de la propuesta v1.3 de Codex (`npx openapi-typescript ../../medislot-codex/backend/openapi-v1.3.proposed.json -o src/app/api/esquema-v13.ts`). `contracts/openapi.yaml` sigue en v1.2.0 hasta que Gustavo apruebe la v1.3.
+- **FE-12, registrar atención:** el encabezado muestra paciente, código PAC, médico tratante, especialidad, centro médico, fecha de atención y estado. Con el API v1.3 la especialidad llega en la atención (BE-13). Centro, hora y, con un API v1.2, la especialidad vienen de la cita en `GET /api/medicos/me/agenda` del día (`?fecha=`, que mi agenda, la ficha y el buscador pasan en el enlace). Si la cita no aparece, el campo dice «No disponible»; nada se escribe en el componente.
+- **FE-13, Mi agenda:** día anterior, Hoy, día siguiente e «Ir a una fecha», con el mismo selector que la agenda de secretaría. Hoy sale del reloj del servidor. Usa `/api/medicos/me/agenda`.
+- **FE-14, agenda de secretaría:** cada columna muestra el nombre completo y la especialidad del profesional; el código PROF y el box quedan como dato secundario. El nombre viene de la cita o de `/api/catalogos`; si el servidor no lo entrega, se muestra el código.
+- **FE-15, avisos de citas:** `core/avisos-citas.component.ts` muestra el contador de citas nuevas o reasignadas, las pendientes de revisión y el enlace a cada cita en su fecha. **No está montado** y no hay datos simulados: espera BE-18 (persistencia y endpoints de notificaciones).
+- **FE-16, cambios de estado:** el panel de la cita solo ofrece lo que el servidor permite en `accionesPermitidas` y, para secretaría, solo confirmar, cancelar, registrar llegada y registrar inasistencia. Finalizar la atención es del médico (`puedeRegistrar`, en «Registrar atención»). Si el servidor rechaza un cambio, el panel muestra su motivo. No hay un selector libre de estados.
+- Verificado contra el API clínico 5088 en el commit de backend 7904066 (BE-12 a BE-15): búsqueda y especialidad reales. Todas las capturas de `docs/capturas/fe-10-12/` son contra ese API.
+
+## Notificaciones del médico (FE-15)
+
+Campana en Mi agenda conectada a BE-18 (propuesta v1.4 de Codex; tipos en `src/app/api/esquema-v14.ts`, que reemplaza a `esquema-v13.ts` e incluye v1.3).
+
+- **Contador:** `GET /api/notificaciones/resumen` al abrir Mi agenda, cada 60 s mientras la vista está abierta y después de cada lectura. El número siempre es el del servidor.
+- **Listado:** `GET /api/notificaciones` con filtro «Todas» / «No leídas» (lo filtra el servidor) y paginación de 20. Cada aviso muestra motivo, paciente, fecha de atención, centro y box, especialidad, estado actual (y el estado al avisar si cambió) y la hora del aviso. Hay estados de carga, vacío y error con reintento.
+- **Lectura:** `PATCH /api/notificaciones/{id}/leer`, con el encabezado CSRF del interceptor. La marca «Leída» sale de la respuesta real.
+- **Ir a la cita:** «Ver cita» abre `/mi-agenda?fecha=<día de cita.inicio>&cita=<id>`, resalta la cita, le da el foco y marca el aviso como leído. El día se toma de `cita.inicio`, nunca de `creadaEn`.
+- La seguridad es del servidor: secretaría y jefatura reciben 403 y un aviso ajeno da 404. Angular no filtra avisos. Los mocks de desarrollo solo responden listas vacías, no inventan avisos.
+- Pruebas: 201 unitarias. `tests/e2e/notificaciones.spec.ts` corre contra el API real 5088 sin mocks: genera avisos con cambios de secretaría, revisa contador, listado, lectura, persistencia, filtro y navegación, además del aislamiento por médico y el 403 de secretaría. Capturas reales en `docs/capturas/fe-15/`; axe no encontró violaciones y no hay desborde a 375 px.
+
+## Dos centros y autoría (BE-19, BE-20, propuesta v1.6)
+
+Los tipos salen de `backend/openapi-v1.6.proposed.json` de Codex (SHA-256 AA960658…, la versión aprobada) en `src/app/api/esquema-v16.ts`, que reemplaza a `esquema-v14.ts`. `contracts/openapi.yaml` sigue en v1.2 hasta que se promueva v1.6. Entonces `npm run gen:api` regenera `esquema.ts` y `modelos.ts` vuelve a importar de `./esquema`.
+
+- **BE-19, secretaria de dos centros:** Daniela (`secretaria.demo`) elige Providencia o Ñuñoa en el selector superior, en la misma sesión. Profesionales y boxes se filtran por el `centroId` del catálogo, porque los box B1 y B2 se repiten entre centros. Al cambiar de centro se cierra la cita abierta y se limpian los filtros. Las citas de demo de Ñuñoa (`origen.tipo = simulada`) se rotulan «Demo simulada», sin fecha ni autor. `secretaria2.demo` ve solo Providencia y el servidor le niega Ñuñoa (403).
+- **BE-20, autoría:** el formato es el mismo en toda la app, «Nombre (Rol)», con la identidad que resuelve el servidor. Sin nombre se muestra el ID técnico, y sin nada, «No disponible». Nunca se usa el usuario actual. Se aplica en:
+  - el origen de la cita;
+  - el historial de ofertas (quién ofreció y quién registró la respuesta);
+  - la nota de atención y la ficha («Registrada por»);
+  - el cupo liberado («Cancelada por»);
+  - los recordatorios.
+- **Historial de estados:** el panel de la cita muestra `historialEstados` en el orden del servidor, con fecha, cambio y actor. Si la lista viene vacía dice «Sin cambios de estado registrados en MediSlot.». Un servidor sin el campo (legacy) no muestra la sección.
+- **Pruebas:** 216 unitarias. `tests/e2e/multicentro-autoria.spec.ts` corre contra el API real 5088 sin mocks. La suite completa da 46 pasan y 1 omitida (legacy). axe no encontró violaciones y no hay desborde a 375 px. Capturas en `docs/capturas/be-19-20/`.

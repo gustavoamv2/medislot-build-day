@@ -10,7 +10,7 @@ const APP = 'http://localhost:4311';
 
 export default defineConfig({
   ...base,
-  testMatch: ['sesion.spec.ts', 'clinica.spec.ts', 'calidad-clinica.spec.ts', 'atencion.spec.ts'],
+  testMatch: ['sesion.spec.ts', 'clinica.spec.ts', 'calidad-clinica.spec.ts', 'atencion.spec.ts', 'notificaciones.spec.ts', 'multicentro-autoria.spec.ts'],
   globalTeardown: undefined,
   metadata: { api: API },
   use: { ...base.use, baseURL: APP },

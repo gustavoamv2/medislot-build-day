@@ -14,6 +14,7 @@ import { RESPUESTAS_OFERTA } from '../../core/estados';
 import { fechaCorta, fechaHora } from '../../core/fechas';
 import { SesionService } from '../../core/sesion.service';
 import { TablaOfertasComponent } from '../../core/tabla-ofertas.component';
+import { describirActor } from '../../core/clinica';
 
 type Operacion =
   | { tipo: 'ofrecer'; pacienteId: string }
@@ -26,6 +27,7 @@ type Operacion =
   styleUrl: './detalle-cupo.component.css',
 })
 export class DetalleCupoComponent {
+  protected readonly describirActor = describirActor;
   private readonly api = inject(ApiService);
   private readonly sesion = inject(SesionService);
   private readonly dialogo = inject(Dialog);

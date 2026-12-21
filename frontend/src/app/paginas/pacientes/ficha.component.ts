@@ -4,8 +4,8 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../api/api.service';
 import { describirError } from '../../api/errores';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
-import { nombrePaciente, texto } from '../../core/clinica';
-import { fechaCorta, fechaHora } from '../../core/fechas';
+import { describirActor, nombrePaciente, texto } from '../../core/clinica';
+import { fechaCorta, fechaEnZona, fechaHora } from '../../core/fechas';
 import { SesionService } from '../../core/sesion.service';
 import { HistorialOriginalComponent } from './historial-original.component';
 
@@ -63,6 +63,12 @@ export class FichaComponent {
   protected readonly nombre = computed(() => nombrePaciente(this.ficha.value()?.paciente));
   protected readonly fechaCorta = fechaCorta;
   protected readonly texto = texto;
+  protected readonly describirActor = describirActor;
+
+  /** Día de la visita, para que la nota abra con los datos de su cita. */
+  protected fechaDe(instante: string): string {
+    return fechaEnZona(instante, this.sesion.reloj()?.zona ?? 'America/Santiago');
+  }
 
   protected fechaHoraNota(instante: string): string {
     return fechaHora(instante, this.sesion.reloj()?.zona ?? 'America/Santiago');

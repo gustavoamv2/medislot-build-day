@@ -3,12 +3,19 @@ import type { AtencionRegistrada, EstadoAtencion } from '../../api/modelos';
 import { AuthService } from '../../core/auth.service';
 import { SESION_SECRETARIA } from '../../core/auth.service.spec';
 import { RESUMEN } from '../pacientes/paciente.component.spec';
+import { citaDePrueba } from '../agenda/cita.prueba';
 import { montarPagina, problema } from '../pagina.prueba';
 import { AtencionComponent } from './atencion.component';
 
 const ESTADO: EstadoAtencion = {
   citaId: 'CIT-0050', pacienteId: 'PAC-191', estado: 'llego', version: 2, puedeRegistrar: true, atencion: null,
 };
+/** La cita tal como la entrega la agenda del médico: especialidad y centro vienen del servidor. */
+const CITA = citaDePrueba({
+  id: 'CIT-0050', pacienteId: 'PAC-191', inicio: '2026-12-16T14:30:00-03:00', estado: 'llego',
+  especialidad: { codigo: '3', valor: 'Cardiología', alias: 'Cardiología' },
+  profesional: { profesionalId: 'PROF-01', nombreCompleto: 'Andrea Solís Becerra' },
+});
 const NOTA: AtencionRegistrada = {
   citaId: 'CIT-0050', profesionalId: 'PROF-01', profesionalNombre: 'Andrea Solís Becerra', actorId: 'USR-MED-01',
   registradaEn: '2026-12-16T12:10:00-03:00', motivo: 'Control ficticio de presión', hallazgos: 'Sin hallazgos (ejemplo)',
@@ -23,10 +30,15 @@ describe('AtencionComponent', () => {
       ...SESION_SECRETARIA, usuarioId: 'USR-MED-01', nombreCompleto: 'Andrea Solís Becerra', rol: 'medico', profesionalId: 'PROF-01',
     });
     p.fixture.componentRef.setInput('id', 'CIT-0050');
+    p.fixture.componentRef.setInput('fecha', '2026-12-16');
     await p.asentar();
     p.servidor.expectOne('/api/citas/CIT-0050/atencion').flush(estado);
     await p.asentar();
     p.servidor.match('/api/pacientes/PAC-191/resumen').forEach((r) => r.flush(RESUMEN));
+    p.servidor.match((r) => r.url === '/api/medicos/me/agenda').forEach((r) => {
+      expect(r.request.params.get('fecha')).toBe('2026-12-16');
+      r.flush({ fecha: '2026-12-16', centroId: 'CEN-01', totales: {}, citas: [CITA] });
+    });
     await p.asentar();
   };
   const campo = (etiqueta: string) =>
@@ -47,12 +59,56 @@ describe('AtencionComponent', () => {
   it('identifica paciente y médico, y da acceso a la ficha y los antecedentes', async () => {
     await abrir();
     const id = p.raiz.querySelector('[data-testid=identificacion]')!.textContent!.replace(/\s+/g, ' ');
-    for (const t of ['Camila Araya Bustos', '45 años', 'PAC-191', 'Andrea Solís Becerra', 'CIT-0050']) expect(id).toContain(t);
+    for (const t of ['Camila Araya Bustos', '45 años', 'PAC-191', 'Andrea Solís Becerra', 'Cardiología']) expect(id).toContain(t);
     expect(p.raiz.querySelector('[data-testid=datos-ficticios]')?.textContent).toContain('ficticios');
     const enlaces = Array.from(p.raiz.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(enlaces).toContain('/pacientes/PAC-191/ficha');
     expect(enlaces).toContain('/pacientes/PAC-191/ficha?pestana=antecedentes');
     expect(campo('Observaciones adicionales')).toBeTruthy();
+  });
+
+  it('el encabezado muestra paciente, PAC, médico, especialidad, centro, fecha y estado, todo del servidor (FE-12)', async () => {
+    await abrir();
+    const fila = (rotulo: string) => Array.from(p.raiz.querySelectorAll('[data-testid=identificacion] dl > div'))
+      .find((d) => d.querySelector('dt')?.textContent?.trim() === rotulo)?.querySelector('dd')?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(fila('Paciente')).toContain('Camila Araya Bustos');
+    expect(fila('Código PAC')).toBe('PAC-191');
+    expect(fila('Médico tratante')).toBe('Andrea Solís Becerra');
+    expect(fila('Especialidad')).toBe('Cardiología');
+    expect(fila('Centro médico')).toBe('Centro ficticio');
+    expect(fila('Fecha de atención')).toBe('16-12-2026 14:30');
+    expect(fila('Estado de la cita')).toBe('Llegó');
+  });
+
+  it('sin la cita en la agenda del día, no inventa especialidad ni centro', async () => {
+    p = await montarPagina(AtencionComponent);
+    TestBed.inject(AuthService).adoptar({ ...SESION_SECRETARIA, rol: 'medico', profesionalId: 'PROF-01' });
+    p.fixture.componentRef.setInput('id', 'CIT-0050');
+    await p.asentar();
+    p.servidor.expectOne('/api/citas/CIT-0050/atencion').flush(ESTADO);
+    await p.asentar();
+    p.servidor.match('/api/pacientes/PAC-191/resumen').forEach((r) => r.flush(RESUMEN));
+    p.servidor.match((r) => r.url === '/api/medicos/me/agenda')
+      .forEach((r) => r.flush({ fecha: '2026-12-17', centroId: 'CEN-01', totales: {}, citas: [] }));
+    await p.asentar();
+    const texto = p.raiz.querySelector('[data-testid=identificacion]')!.textContent!;
+    expect(texto).not.toContain('Cardiología');
+    expect(texto).toContain('No disponible');
+  });
+
+  it('con el API v1.3 la especialidad llega en la atención aunque la agenda del día no tenga la cita', async () => {
+    p = await montarPagina(AtencionComponent);
+    TestBed.inject(AuthService).adoptar({ ...SESION_SECRETARIA, rol: 'medico', profesionalId: 'PROF-01' });
+    p.fixture.componentRef.setInput('id', 'CIT-0050');
+    await p.asentar();
+    p.servidor.expectOne('/api/citas/CIT-0050/atencion')
+      .flush({ ...ESTADO, especialidad: { codigo: '9', valor: 'Dermatología', alias: 'Dermatología' } });
+    await p.asentar();
+    p.servidor.match('/api/pacientes/PAC-191/resumen').forEach((r) => r.flush(RESUMEN));
+    p.servidor.match((r) => r.url === '/api/medicos/me/agenda')
+      .forEach((r) => r.flush({ fecha: '2026-12-17', centroId: 'CEN-01', totales: {}, citas: [] }));
+    await p.asentar();
+    expect(p.raiz.querySelector('[data-testid=identificacion]')!.textContent).toContain('Dermatología');
   });
 
   it('no envía si faltan campos obligatorios y dice cuáles', async () => {
@@ -116,7 +172,20 @@ describe('AtencionComponent', () => {
   it('una atención ya registrada se muestra solo en modo lectura', async () => {
     await abrir({ ...ESTADO, estado: 'atendida', version: 3, puedeRegistrar: false, atencion: NOTA });
     expect(p.raiz.querySelector('textarea')).toBeNull();
-    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent).toContain('Andrea Solís Becerra');
+    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent).toContain('Solo lectura');
+  });
+
+  it('muestra quién cerró la atención con nombre y rol del servidor (BE-20)', async () => {
+    await abrir({ ...ESTADO, estado: 'atendida', version: 3, puedeRegistrar: false, atencion: {
+      ...NOTA, actor: { usuarioId: 'USR-MED-01', nombreCompleto: 'Andrea Solís Becerra', rol: 'medico' },
+    } });
+    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent?.replace(/\s+/g, ' '))
+      .toContain('por Andrea Solís Becerra (Médico)');
+  });
+
+  it('una respuesta sin actor (anterior a BE-20) muestra el ID técnico, no el usuario actual', async () => {
+    await abrir({ ...ESTADO, estado: 'atendida', version: 3, puedeRegistrar: false, atencion: NOTA });
+    expect(p.raiz.querySelector('[data-testid=nota-atencion]')?.textContent).toContain('por USR-MED-01');
   });
 
   it('una cita que no está en Llegó no ofrece el formulario', async () => {

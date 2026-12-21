@@ -91,13 +91,16 @@ describe('FichaComponent', () => {
         citaId: 'CIT-0050', profesionalId: 'PROF-01', profesionalNombre: 'Andrea Solís Becerra', actorId: 'USR-MED-01',
         registradaEn: '2026-12-16T12:10:00-03:00', motivo: 'Control ficticio', hallazgos: 'Sin hallazgos (ejemplo)',
         resultado: 'Alta (ejemplo)', observaciones: null, datosFicticios: true, fuente: 'simulada',
+        especialidad: { codigo: '3', valor: 'Cardiología', alias: 'Cardiología' },
+        actor: { usuarioId: 'USR-MED-01', nombreCompleto: 'Andrea Solís Becerra', rol: 'medico' },
       }],
     });
     await elegir('Atenciones clínicas (simuladas)');
     const registradas = p.raiz.querySelector('[data-testid=visitas-registradas]')!;
     expect(registradas.querySelector('h2')?.textContent).toContain('Registradas en MediSlot');
     expect(registradas.textContent).toContain('Control ficticio');
-    expect(registradas.querySelector('a')?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-0050/atencion');
+    expect(registradas.textContent).toContain('Registrada por: Andrea Solís Becerra (Médico)');
+    expect(registradas.querySelector('a')?.getAttribute('href')).toBe('/mi-agenda/citas/CIT-0050/atencion?fecha=2026-12-16');
   });
 
   it('se recorre con las flechas del teclado', async () => {

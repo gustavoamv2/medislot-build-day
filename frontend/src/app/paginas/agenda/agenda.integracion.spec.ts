@@ -68,11 +68,49 @@ describe('Agenda con datos de prueba', () => {
     elegir('filtro-estado', 'confirmada');
     expect(citas()).toBe(2);
     elegir('filtro-profesional', 'PROF-02');
-    expect(raiz.textContent).toContain('Ninguna cita coincide con los filtros');
+    expect(raiz.textContent).toContain('Ninguna cita en estado Confirmada con los filtros actuales');
     pulsar(boton('Limpiar filtros'));
     expect(citas()).toBe(51);
     discardPeriodicTasks();
   }));
+
+  describe('tarjetas de estado como filtro (FE-10)', () => {
+    const tarjeta = (estado: string) => raiz.querySelector<HTMLButtonElement>(`button[data-estado=${estado}]`)!;
+    const conteo = (estado: string) => Number(tarjeta(estado).querySelector('.numero')?.textContent);
+
+    it('filtran por estado, se destacan y se quitan al volver a pulsarlas, sin perder los contadores', fakeAsync(() => {
+      montar();
+      const antes = ['agendada', 'confirmada', 'atendida'].map(conteo);
+      expect(tarjeta('confirmada').getAttribute('aria-pressed')).toBe('false');
+      pulsar(tarjeta('confirmada'));
+      expect(citas()).toBe(antes[1]);
+      expect(tarjeta('confirmada').getAttribute('aria-pressed')).toBe('true');
+      expect(tarjeta('confirmada').classList).toContain('activa');
+      expect(['agendada', 'confirmada', 'atendida'].map(conteo)).toEqual(antes);
+      expect(raiz.querySelector<HTMLSelectElement>('#filtro-estado')!.value).toBe('confirmada');
+      expect(raiz.querySelector('[data-testid=resumen-filtro]')?.textContent)
+        .toContain(`${antes[1]} de 51 citas · Confirmada`);
+      pulsar(tarjeta('confirmada'));
+      expect(citas()).toBe(51);
+      expect(tarjeta('confirmada').getAttribute('aria-pressed')).toBe('false');
+      discardPeriodicTasks();
+    }));
+
+    it('se combinan con el profesional y los contadores siguen al resto de los filtros', fakeAsync(() => {
+      montar();
+      elegir('filtro-profesional', 'PROF-01');
+      const total = citas();
+      const atendidas = conteo('atendida');
+      pulsar(tarjeta('atendida'));
+      expect(citas()).toBe(atendidas);
+      expect(citas()).toBeLessThan(total);
+      pulsar(tarjeta('llego'));
+      expect(tarjeta('atendida').getAttribute('aria-pressed')).toBe('false');
+      expect(raiz.textContent).toContain('Ninguna cita en estado Llegó');
+      expect(tarjeta('llego')).toBeTruthy();
+      discardPeriodicTasks();
+    }));
+  });
 
   it('mantiene el panel y su resultado aunque la cita salga del filtro', fakeAsync(() => {
     montar();

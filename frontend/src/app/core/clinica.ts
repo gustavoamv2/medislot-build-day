@@ -1,4 +1,5 @@
-import type { OrigenCita, PacienteIdentidad, ProfesionalIdentidad } from '../api/modelos';
+import type { ActorIdentidad, OrigenCita, PacienteIdentidad, ProfesionalIdentidad } from '../api/modelos';
+import { ETIQUETA_ROL } from './auth.service';
 import { fechaHora } from './fechas';
 
 /** Regla FE-07: un dato ausente se dice, no se rellena. */
@@ -20,13 +21,23 @@ export function nombreProfesional(p: ProfesionalIdentidad | null | undefined): s
 export const ORIGEN: Record<OrigenCita['tipo'], string> = {
   importada: 'Importada del registro original',
   recuperada: 'Recuperada desde un cupo liberado',
+  simulada: 'Demo simulada',
 };
+
+/**
+ * BE-20: «Nombre (Rol)» con la identidad que resolvió el servidor. Sin nombre se muestra el ID técnico
+ * (o el ID de respaldo de una respuesta antigua); sin nada, «No disponible». Nunca el usuario actual.
+ */
+export function describirActor(actor: ActorIdentidad | null | undefined, idRespaldo?: string | null): string {
+  if (actor?.nombreCompleto) return actor.rol ? `${actor.nombreCompleto} (${ETIQUETA_ROL[actor.rol]})` : actor.nombreCompleto;
+  return texto(actor?.usuarioId ?? idRespaldo);
+}
 
 export function describirOrigen(origen: OrigenCita | null | undefined, zona: string) {
   return {
     origen: origen ? ORIGEN[origen.tipo] : NO_DISPONIBLE,
     creadaEn: origen?.creadaEn ? fechaHora(origen.creadaEn, zona) : NO_DISPONIBLE,
-    creadaPor: texto(origen?.creadaPor?.nombreCompleto),
+    creadaPor: describirActor(origen?.creadaPor),
   };
 }
 

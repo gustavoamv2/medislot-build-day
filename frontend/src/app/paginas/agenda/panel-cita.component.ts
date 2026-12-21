@@ -9,10 +9,11 @@ import { describirError, type ErrorVisible } from '../../api/errores';
 import type { Cita, EstadoCita, TransicionResponse } from '../../api/modelos';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { ClaveIntencion } from '../../core/clave-intencion';
-import { describirOrigen, nombrePaciente, nombreProfesional } from '../../core/clinica';
+import { describirActor, describirOrigen, nombrePaciente, nombreProfesional } from '../../core/clinica';
 import { abrirConfirmacion } from '../../core/confirmar.component';
-import { ACCIONES_CITA, type AccionCita, etiquetaEstado } from '../../core/estados';
-import { fechaCorta, horaEnZona } from '../../core/fechas';
+import { ACCIONES_CITA, ACCIONES_SECRETARIA, type AccionCita, etiquetaEstado } from '../../core/estados';
+import { fechaCorta, fechaHora, horaEnZona } from '../../core/fechas';
+import { AuthService } from '../../core/auth.service';
 import { SesionService } from '../../core/sesion.service';
 import { aliasVisible } from './grilla';
 
@@ -34,6 +35,7 @@ interface Operacion {
 export class PanelCitaComponent {
   private readonly api = inject(ApiService);
   private readonly sesion = inject(SesionService);
+  private readonly auth = inject(AuthService);
   private readonly dialogo = inject(Dialog);
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private destruido = false;
@@ -55,7 +57,11 @@ export class PanelCitaComponent {
   });
   protected readonly enviando = computed(() => this.operacion()?.fase === 'enviando');
   protected readonly acciones = computed(() =>
-    ACCIONES_CITA.filter((a) => this.cita().accionesPermitidas.includes(a.destino)),
+    ACCIONES_CITA.filter((a) => this.cita().accionesPermitidas.includes(a.destino) && this.ofrece(a.destino)),
+  );
+  /** Llegó: el siguiente paso lo da el médico al registrar y finalizar la atención. */
+  protected readonly esperaMedico = computed(() =>
+    this.cita().estado === 'llego' && !this.ofrece('atendida'),
   );
   protected readonly alias = computed(() => aliasVisible(this.cita().especialidad));
   protected readonly horario = computed(() => {
@@ -76,6 +82,21 @@ export class PanelCitaComponent {
       ...describirOrigen(cita.origen, this.sesion.reloj()?.zona ?? 'America/Santiago'),
     };
   });
+  /**
+   * BE-20: eventos persistidos, en el orden del servidor (sigue la secuencia de transiciones, no el reloj).
+   * null = el servidor no envía historial (legacy); [] = sin eventos en MediSlot, que no es lo mismo que «sin historia».
+   */
+  protected readonly historial = computed(() => {
+    const eventos = this.cita().historialEstados;
+    if (!eventos) return null;
+    const zona = this.sesion.reloj()?.zona ?? 'America/Santiago';
+    return eventos.map((e) => ({
+      id: e.id,
+      cuando: fechaHora(e.ocurridaEn, zona),
+      cambio: e.desde === 'creada' ? etiquetaEstado(e.hacia) : `${etiquetaEstado(e.desde)} → ${etiquetaEstado(e.hacia)}`,
+      actor: describirActor(e.actor),
+    }));
+  });
   protected readonly fechasRiesgo = computed(() =>
     this.cita().riesgoInasistencia.fechas.map(fechaCorta).join(', '),
   );
@@ -87,6 +108,13 @@ export class PanelCitaComponent {
       this.citaId();
       this.enfocarTitulo();
     });
+  }
+
+  /** Una acción sin texto ni botón aquí no se puede pedir: no hay selector libre de estados. */
+  private ofrece(destino: EstadoCita): boolean {
+    // Modo clínico: el rol viene de la sesión con cookie; el legado lo trae en el usuario elegido.
+    const rol = this.auth.sesion()?.rol ?? this.sesion.usuario()?.rol;
+    return rol !== 'secretaria' || ACCIONES_SECRETARIA.includes(destino);
   }
 
   protected pedir(accion: AccionCita): void {

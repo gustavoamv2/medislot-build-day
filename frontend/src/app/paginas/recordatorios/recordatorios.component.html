@@ -35,7 +35,7 @@
           <div class="registro">
             @if (r.estado === 'realizado') {
               <p><strong>{{ r.resultado === 'contesto' ? 'Contestó' : 'No contestó' }}</strong></p>
-              @if (r.registradoEn) { <p class="suave">Registrado {{ momento(r.registradoEn) }}</p> }
+              @if (r.registradoEn) { <p class="suave">Registrado {{ momento(r.registradoEn) }}@if (r.actor; as quien) { por {{ describirActor(quien) }}}</p> }
             } @else {
               <p class="suave">Pendiente</p>
               <div class="acciones" role="group" [attr.aria-label]="'Registrar contacto con ' + r.pacienteId">

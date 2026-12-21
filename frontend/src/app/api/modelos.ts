@@ -1,6 +1,11 @@
-import type { components, operations } from './esquema';
+/*
+ * Tipos de la propuesta v1.6.0 de Codex (BE-12 a BE-20; SHA-256 AA960658…). contracts/openapi.yaml sigue en v1.2
+ * hasta que Gustavo promueva v1.6; entonces `npm run gen:api` regenera esquema.ts y este import vuelve a './esquema'.
+ */
+import type { components, operations } from './esquema-v16';
 
 type Esquemas = components['schemas'];
+type EsquemasPropuesta = Esquemas;
 
 export type Agenda = Esquemas['Agenda'];
 export type Candidatos = Esquemas['Candidatos'];
@@ -44,6 +49,9 @@ export type Credenciales = Esquemas['LoginRequest'];
 export type PacienteIdentidad = Esquemas['PacienteIdentidad'];
 export type ProfesionalIdentidad = Esquemas['ProfesionalIdentidad'];
 export type OrigenCita = Esquemas['OrigenCita'];
+/** BE-20: identidad vigente de quien hizo algo; nombre y rol pueden ser null si no se resuelven. */
+export type ActorIdentidad = Esquemas['ActorIdentidad'];
+export type EventoEstadoCita = Esquemas['EventoEstadoCita'];
 export type PacienteResumen = Esquemas['PacienteResumen'];
 export type Asistencia = Esquemas['AsistenciaOriginal'];
 export type Asistencias = Esquemas['HistorialAsistencia'];
@@ -53,8 +61,26 @@ export type ResultadoExamen = Esquemas['ResultadoClinico'];
 export type FichaClinicaDemo = Esquemas['FichaClinicaDemo'];
 
 // Registro de atención (FE-09 / BE-11, contrato v1.2.0). Toda nota es ficticia.
-export type AtencionRegistrada = Esquemas['AtencionRegistrada'];
-export type EstadoAtencion = Esquemas['EstadoAtencion'];
+/** v1.3 propuesto (BE-13) agrega la especialidad de la cita; con un servidor v1.2 puede faltar. */
+export type AtencionRegistrada = Omit<Esquemas['AtencionRegistrada'], 'especialidad'> & { especialidad?: Especialidad };
+export type EstadoAtencion = Omit<Esquemas['EstadoAtencion'], 'atencion' | 'especialidad'> & {
+  atencion: AtencionRegistrada | null;
+  especialidad?: Especialidad;
+};
 export type RegistroAtencion = Esquemas['RegistroAtencion'];
 /** Límites de RegistroAtencion en el contrato v1.2.0 (caracteres), para contadores y maxlength. */
 export const LIMITES_ATENCION = { motivo: 1000, hallazgos: 4000, resultado: 2000, observaciones: 2000 } as const;
+
+/**
+ * FE-11 (BE-12): GET /api/citas/buscar de la propuesta de contrato v1.3, aún no aprobada en contracts/.
+ * Tipos generados de backend/openapi-v1.3.proposed.json en esquema-v14.ts. Solo lectura: no trae version
+ * ni accionesPermitidas, así que nunca sirve para cambiar una cita.
+ */
+export type CitaBusqueda = EsquemasPropuesta['CitaBusqueda'];
+export type PaginaCitas = EsquemasPropuesta['PaginaCitas'];
+
+/** FE-15 (BE-18, propuesta v1.4): avisos persistentes del médico. creadaEn es hora real; cita.inicio, la de la agenda. */
+export type NotificacionMedica = EsquemasPropuesta['NotificacionMedica'];
+export type PaginaNotificaciones = EsquemasPropuesta['PaginaNotificaciones'];
+export type ResumenNotificaciones = EsquemasPropuesta['ResumenNotificaciones'];
+export type LecturaNotificacion = EsquemasPropuesta['LecturaNotificacion'];

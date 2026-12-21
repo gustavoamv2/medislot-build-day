@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpResponse, type HttpInterceptorFn, type HttpReque
 import { delay, of, switchMap, throwError, timer } from 'rxjs';
 import type {
   Agenda, Catalogos, Cita, Cupo, EstadoCita, Oferta, ProblemDetails, Reloj, Reportes, TransicionRequest,
-  TransicionResponse, Usuario, ListaEspera, AtencionRegistrada, EstadoAtencion, RegistroAtencion, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
+  TransicionResponse, Usuario, ListaEspera, AtencionRegistrada, EstadoAtencion, RegistroAtencion, PaginaCitas, CitaBusqueda, PacienteEnEspera, Credenciales, Rol, SesionUsuario,
 } from '../api/modelos';
 import { LIMITES_ATENCION } from '../api/modelos';
 import * as clinica from './clinica-simulada';
@@ -197,6 +197,37 @@ function registrarAtencion(id: string, cuerpo: Partial<RegistroAtencion>): Estad
   return estadoAtencion(cerrada);
 }
 
+/* ---- Búsqueda de pacientes (FE-11): propuesta enviada a Codex, aún fuera del contrato ---- */
+
+const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** BE-12 (v1.3 propuesto): alcance por centro de la sesión; el médico, solo su PROF. Orden: inicio ascendente. */
+function buscarCitas(req: HttpRequest<unknown>): PaginaCitas {
+  const q = (req.params.get('q') ?? '').trim();
+  if (!/[\p{L}\p{N}]/u.test(q) || q.length > 120) {
+    throw new Problema(400, 'BUSQUEDA_INVALIDA', 'Entrada inválida', 'Escribe un nombre, apellido o código PAC.');
+  }
+  const pagina = Number(req.params.get('pagina') ?? 1);
+  const tamanoPagina = Number(req.params.get('tamanoPagina') ?? 20);
+  if (!Number.isInteger(pagina) || pagina < 1 || !Number.isInteger(tamanoPagina) || tamanoPagina < 1 || tamanoPagina > 100) {
+    throw new Problema(400, 'PAGINA_INVALIDA', 'Entrada inválida', 'Página inválida.');
+  }
+  const centroId = req.params.get('centroId') ?? sesionActiva!.centros[0]?.id;
+  if (!sesionActiva!.centros.some((c) => c.id === centroId)) throw new Problema(403, 'ACCESO_DENEGADO', 'Acceso denegado', 'No tienes permiso para acceder a este recurso.');
+  const buscado = normalizar(q);
+  const todas = citas
+    .filter((c) => c.centroId === centroId && (sesionActiva!.rol !== 'medico' || c.profesionalId === sesionActiva!.profesionalId))
+    .map((c) => ({ c, nombre: clinica.identidad(c.pacienteId).nombreCompleto }))
+    .filter(({ c, nombre }) => normalizar(c.pacienteId).includes(buscado) || (nombre && normalizar(nombre).includes(buscado)))
+    .sort((x, y) => x.c.inicio.localeCompare(y.c.inicio) || x.c.id.localeCompare(y.c.id))
+    .map(({ c, nombre }): CitaBusqueda => ({
+      id: c.id, pacienteId: c.pacienteId, pacienteNombreCompleto: nombre, inicio: c.inicio, fin: c.fin, estado: c.estado,
+      profesional: clinica.profesional(c.profesionalId), especialidad: c.especialidad,
+      centro: { id: c.centroId, nombre: fixtures.catalogos.centros.find((x) => x.id === c.centroId)?.nombre ?? c.centroId },
+    }));
+  return { pagina, tamanoPagina, total: todas.length, citas: todas.slice((pagina - 1) * tamanoPagina, pagina * tamanoPagina) };
+}
+
 function periodo(req: HttpRequest<unknown>): [string, string, string] {
   const [desde, hasta, centroId] = requerir(req, 'desde', 'hasta', 'centroId');
   if (desde > hasta) throw new Problema(400, 'PERIODO_INVALIDO', 'Entrada inválida', 'Período inválido.');
@@ -341,6 +372,13 @@ function resolver(req: HttpRequest<unknown>): unknown {
   const dePaciente = /^\/api\/pacientes\/([^/]+)\/(resumen|asistencias|ficha)$/.exec(req.url);
   if (req.method === 'GET' && dePaciente) return paciente(decodeURIComponent(dePaciente[1]), dePaciente[2]);
   switch (`${req.method} ${req.url}`) {
+    // BE-18: el mock no inventa avisos; solo responde vacío para que la campana funcione sin servidor.
+    case 'GET /api/notificaciones/resumen':
+      return { total: 0, noLeidas: 0 };
+    case 'GET /api/notificaciones':
+      return { pagina: Number(req.params.get('pagina') ?? 1), tamanoPagina: Number(req.params.get('tamanoPagina') ?? 20), total: 0, notificaciones: [] };
+    case 'GET /api/citas/buscar':
+      return buscarCitas(req);
     case 'GET /api/secretarias':
       return fixtures.usuarios;
     case 'GET /api/catalogos':
@@ -406,6 +444,8 @@ const ACCESO: [RegExp, Rol[]][] = [
   [/^\/api\/agenda$/, ['secretaria', 'medico']],
   [/^\/api\/medicos\/me\/agenda$/, ['medico']],
   [/^\/api\/pacientes\//, ['secretaria', 'medico']],
+  [/^\/api\/citas\/buscar$/, ['secretaria', 'medico']],
+  [/^\/api\/notificaciones/, ['medico']],
   [/^\/api\/citas\/[^/]+\/atencion$/, ['medico']],
   [/^\/api\/reportes\//, ['jefatura']],
   [/^\/api\/ofertas$/, ['jefatura', 'secretaria']],

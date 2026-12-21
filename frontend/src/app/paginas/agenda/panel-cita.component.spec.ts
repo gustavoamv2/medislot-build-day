@@ -4,6 +4,8 @@ import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@a
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Cita } from '../../api/modelos';
+import { AuthService } from '../../core/auth.service';
+import { SESION_SECRETARIA } from '../../core/auth.service.spec';
 import { SesionService } from '../../core/sesion.service';
 import { citaDePrueba } from './cita.prueba';
 import { PanelCitaComponent } from './panel-cita.component';
@@ -40,11 +42,61 @@ describe('PanelCitaComponent', () => {
   };
   const peticion = (): TestRequest => servidor.expectOne('/api/citas/CIT-1/transiciones');
 
+  it('muestra el historial de estados del servidor con fecha y quién hizo cada cambio (BE-20)', () => {
+    montar({
+      origen: { tipo: 'recuperada', creadaEn: '2026-12-16T09:00:00-03:00', creadaPor: { usuarioId: 'SEC-DEMO-01', nombreCompleto: 'Daniela Montes Rojas', rol: 'secretaria' } },
+      historialEstados: [
+        { id: 'E1', desde: 'creada', hacia: 'agendada', ocurridaEn: '2026-12-16T09:00:00-03:00', correlationId: 'c1',
+          actor: { usuarioId: 'SEC-DEMO-01', nombreCompleto: 'Daniela Montes Rojas', rol: 'secretaria' } },
+        { id: 'E2', desde: 'agendada', hacia: 'confirmada', ocurridaEn: '2026-12-16T09:30:00-03:00', correlationId: 'c2',
+          actor: { usuarioId: 'SEC-DEMO-02', nombreCompleto: null, rol: null } },
+      ],
+    });
+    const filas = Array.from(raiz.querySelectorAll('[data-testid=historial-estados] li')).map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect(filas).toEqual([
+      '16-12-2026 09:00 Agendada Daniela Montes Rojas (Secretaría)',
+      '16-12-2026 09:30 Agendada → Confirmada SEC-DEMO-02',
+    ]);
+    expect(raiz.textContent).toContain('Daniela Montes Rojas (Secretaría)');
+  });
+
+  it('sin eventos registrados lo dice y no inventa historia; una cita de demo se rotula «Demo simulada»', () => {
+    montar({ origen: { tipo: 'simulada', creadaEn: null, creadaPor: null }, historialEstados: [],
+      paciente: { pacienteId: 'PAC-901', nombres: 'T', apellidoPaterno: 'V', apellidoMaterno: 'S', nombreCompleto: 'Paciente Ficticio', edad: 20 },
+      profesional: { profesionalId: 'PROF-09', nombreCompleto: 'Médico Ficticio' } });
+    expect(raiz.querySelector('[data-testid=historial-estados]')!.textContent).toContain('Sin cambios de estado registrados en MediSlot.');
+    expect(raiz.textContent).toContain('Demo simulada');
+  });
+
+  it('un servidor sin historial (legacy) no muestra la sección', () => {
+    montar();
+    expect(raiz.querySelector('[data-testid=historial-estados]')).toBeNull();
+  });
+
   it('ofrece solo las acciones que permite el servidor', () => {
     montar();
     expect(botones().map((b) => b.textContent?.trim())).toEqual([
       'Registrar llegada', 'Cancelar cita', 'Registrar inasistencia',
     ]);
+  });
+
+  it('secretaría no finaliza atenciones: eso lo hace el médico desde su agenda (FE-16)', () => {
+    // El API clínico ya no ofrece 'atendida' a secretaría; si un servidor lo hiciera, tampoco se muestra.
+    for (const accionesPermitidas of [[], ['atendida']] as Cita['accionesPermitidas'][]) {
+      TestBed.resetTestingModule();
+      montar({ estado: 'llego', accionesPermitidas });
+      expect(botones()).toEqual([]);
+      expect(raiz.querySelector('.acciones')!.textContent).toContain('El médico registra y finaliza la atención');
+      expect(raiz.textContent).not.toContain('no admite más cambios');
+    }
+  });
+
+  it('en modo clínico toma el rol de la sesión con cookie', () => {
+    montar({ estado: 'llego', accionesPermitidas: ['atendida'] });
+    TestBed.inject(SesionService).usuario.set({ id: 'U1', nombre: 'Secretaria demo', centroId: 'CEN-01' } as never);
+    TestBed.inject(AuthService).adoptar(SESION_SECRETARIA);
+    fixture.detectChanges();
+    expect(botones()).toEqual([]);
   });
 
   it('pulsar dos veces seguidas abre un solo diálogo', () => {

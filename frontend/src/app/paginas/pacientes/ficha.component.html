@@ -51,7 +51,8 @@
                   <h3>{{ fechaHoraNota(v.registradaEn) }} · {{ v.profesionalNombre }}</h3>
                   <p><strong>Motivo:</strong> {{ v.motivo }}</p>
                   <p><strong>Resultado:</strong> {{ v.resultado }}</p>
-                  <a [routerLink]="['/mi-agenda/citas', v.citaId, 'atencion']">Ver nota completa</a>
+                  <p class="suave">Registrada por: {{ describirActor(v.actor, v.actorId) }}</p>
+                  <a [routerLink]="['/mi-agenda/citas', v.citaId, 'atencion']" [queryParams]="{ fecha: fechaDe(v.registradaEn) }">Ver nota completa</a>
                 </article>
               }
             </section>

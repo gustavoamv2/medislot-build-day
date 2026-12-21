@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
-  Agenda, Asistencias, Candidatos, EstadoAtencion, FichaClinicaDemo, PacienteResumen, RegistroAtencion, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
+  Agenda, Asistencias, LecturaNotificacion, PaginaCitas, PaginaNotificaciones, ResumenNotificaciones, Candidatos, EstadoAtencion, FichaClinicaDemo, PacienteResumen, RegistroAtencion, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
   Reportes, RespuestaOferta, RespuestaOfertaResult, ResultadoRecordatorio, TransicionRequest, TransicionResponse,
   Usuario,
 } from './modelos';
@@ -104,6 +104,29 @@ export class ApiService {
   /** El servidor solo la entrega al médico con relación asistencial y audita cada lectura. */
   ficha(id: string): Observable<FichaClinicaDemo> {
     return this.http.get<FichaClinicaDemo>(`/api/pacientes/${encodeURIComponent(id)}/ficha`);
+  }
+
+  /** FE-15 (BE-18): avisos del médico de la sesión; el servidor decide qué ve cada uno. */
+  resumenNotificaciones(): Observable<ResumenNotificaciones> {
+    return this.http.get<ResumenNotificaciones>('/api/notificaciones/resumen');
+  }
+
+  notificaciones(soloNoLeidas: boolean, pagina: number, tamanoPagina: number): Observable<PaginaNotificaciones> {
+    return this.http.get<PaginaNotificaciones>('/api/notificaciones', {
+      params: { soloNoLeidas: String(soloNoLeidas), pagina: String(pagina), tamanoPagina: String(tamanoPagina) },
+    });
+  }
+
+  /** Idempotente en el servidor: repetir conserva la primera fecha de lectura. El CSRF lo agrega el interceptor. */
+  leerNotificacion(id: string): Observable<LecturaNotificacion> {
+    return this.http.patch<LecturaNotificacion>(`/api/notificaciones/${encodeURIComponent(id)}/leer`, null);
+  }
+
+  /** FE-11 (BE-12, v1.3 propuesto): citas de la agenda autorizada, sin fechas implícitas. */
+  buscarCitas(q: string, centroId: string, pagina: number, tamanoPagina: number): Observable<PaginaCitas> {
+    return this.http.get<PaginaCitas>('/api/citas/buscar', {
+      params: { q, centroId, pagina: String(pagina), tamanoPagina: String(tamanoPagina) },
+    });
   }
 
   /** FE-09 (BE-11, propuesto): estado de la atención de una cita del médico de la sesión. */

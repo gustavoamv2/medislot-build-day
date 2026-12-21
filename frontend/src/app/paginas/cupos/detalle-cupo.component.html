@@ -4,6 +4,7 @@
   </h2>
   <p class="suave origen">
     Liberado {{ momento(cupo().liberadoEn) }} al cancelarse {{ cupo().citaOrigenId }}.
+    @if (cupo().liberadoPor; as quien) { Cancelada por {{ describirActor(quien) }}. }
   </p>
 
   @let r = resultado();

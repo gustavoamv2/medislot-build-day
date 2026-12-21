@@ -11,7 +11,7 @@ import { type EstadoAtencion, LIMITES_ATENCION, type RegistroAtencion } from '..
 import { AuthService } from '../../core/auth.service';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { ClaveIntencion } from '../../core/clave-intencion';
-import { nombrePaciente, texto } from '../../core/clinica';
+import { describirActor, nombrePaciente, texto } from '../../core/clinica';
 import { abrirConfirmacion } from '../../core/confirmar.component';
 import { etiquetaEstado } from '../../core/estados';
 import { fechaHora } from '../../core/fechas';
@@ -45,6 +45,8 @@ export class AtencionComponent {
 
   /** Código de la cita, desde /mi-agenda/citas/:id/atencion. */
   readonly id = input('');
+  /** Día de la cita (?fecha=), para leer su especialidad y centro en la agenda del médico (FE-12). */
+  readonly fecha = input<string>();
 
   protected readonly campos = CAMPOS;
   protected readonly limites = LIMITES_ATENCION;
@@ -63,6 +65,32 @@ export class AtencionComponent {
     loader: ({ request }) => this.api.resumenPaciente(request!),
   });
 
+  /**
+   * Especialidad, centro y hora vienen de la cita en la agenda del médico (servidor). Si la cita no está
+   * en ese día, los campos dicen «No disponible»: nunca se completan en el componente.
+   */
+  private readonly agendaDia = rxResource({
+    request: () => {
+      const fecha = this.fecha() || this.sesion.fecha();
+      const centroId = this.sesion.centroId();
+      return this.estado.value() && fecha && centroId ? { fecha, centroId } : undefined;
+    },
+    loader: ({ request }) => this.api.agendaMedico(request!.fecha, request!.centroId),
+  });
+  protected readonly cita = computed(() => this.agendaDia.value()?.citas.find((c) => c.id === this.id()) ?? null);
+  /** v1.3 (BE-13): la atención trae la especialidad de la cita; con v1.2 se lee de la agenda del día. */
+  protected readonly especialidad = computed(() =>
+    texto(this.estado.value()?.especialidad?.valor ?? this.cita()?.especialidad.valor));
+  protected readonly centro = computed(() => {
+    const id = this.cita()?.centroId;
+    const centros = [...(this.auth.sesion()?.centros ?? []), ...this.sesion.centros()];
+    return texto(id ? centros.find((c) => c.id === id)?.nombre : null);
+  });
+  protected readonly fechaAtencion = computed(() => {
+    const c = this.cita();
+    return c ? fechaHora(c.inicio, this.sesion.reloj()?.zona ?? 'America/Santiago') : texto(null);
+  });
+
   protected readonly errorCarga = computed(() => {
     const e = this.estado.error();
     return e ? describirError(e) : null;
@@ -70,11 +98,14 @@ export class AtencionComponent {
   protected readonly nombre = computed(() => nombrePaciente(this.paciente.value()));
   /** Con nota, el profesional que la firmó en el servidor; si no, quien tiene la sesión (el médico de la cita). */
   protected readonly medico = computed(() =>
-    this.estado.value()?.atencion?.profesionalNombre ?? this.auth.sesion()?.nombreCompleto ?? texto(null));
+    this.estado.value()?.atencion?.profesionalNombre ?? this.cita()?.profesional?.nombreCompleto
+      ?? this.auth.sesion()?.nombreCompleto ?? texto(null));
   protected readonly faltan = computed(() =>
     CAMPOS.filter((c) => c.obligatorio && !this.valores()[c.id].trim()).map((c) => c.id),
   );
   protected readonly etiquetaEstado = etiquetaEstado;
+
+  protected readonly describirActor = describirActor;
 
   protected registradaEn(e: EstadoAtencion): string {
     return e.atencion ? fechaHora(e.atencion.registradaEn, this.sesion.reloj()?.zona ?? 'America/Santiago') : '';
