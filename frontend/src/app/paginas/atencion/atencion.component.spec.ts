@@ -96,6 +96,21 @@ describe('AtencionComponent', () => {
     expect(texto).toContain('No disponible');
   });
 
+  it('con el API v1.3 la especialidad llega en la atención aunque la agenda del día no tenga la cita', async () => {
+    p = await montarPagina(AtencionComponent);
+    TestBed.inject(AuthService).adoptar({ ...SESION_SECRETARIA, rol: 'medico', profesionalId: 'PROF-01' });
+    p.fixture.componentRef.setInput('id', 'CIT-0050');
+    await p.asentar();
+    p.servidor.expectOne('/api/citas/CIT-0050/atencion')
+      .flush({ ...ESTADO, especialidad: { codigo: '9', valor: 'Dermatología', alias: 'Dermatología' } });
+    await p.asentar();
+    p.servidor.match('/api/pacientes/PAC-191/resumen').forEach((r) => r.flush(RESUMEN));
+    p.servidor.match((r) => r.url === '/api/medicos/me/agenda')
+      .forEach((r) => r.flush({ fecha: '2026-12-17', centroId: 'CEN-01', totales: {}, citas: [] }));
+    await p.asentar();
+    expect(p.raiz.querySelector('[data-testid=identificacion]')!.textContent).toContain('Dermatología');
+  });
+
   it('no envía si faltan campos obligatorios y dice cuáles', async () => {
     await abrir();
     p.boton('Guardar y finalizar atención')!.click();

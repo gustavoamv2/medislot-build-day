@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import type {
-  Agenda, Asistencias, BusquedaPacientes, Cita, Cupo, EstadoAtencion, FichaClinicaDemo, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
+  Agenda, Asistencias, PaginaCitas, Cita, Cupo, EstadoAtencion, FichaClinicaDemo, ListaEspera, Oferta, PacienteResumen, Reportes, SesionUsuario,
   TransicionResponse,
 } from '../api/modelos';
 import { mockApiInterceptor, reiniciarMocks } from './mock-api.interceptor';
@@ -369,44 +369,44 @@ describe('mockApiInterceptor', () => {
     });
   });
 
-  describe('búsqueda de pacientes (FE-11, propuesta, solo desarrollo)', () => {
+  describe('búsqueda de citas (FE-11, BE-12 v1.3 propuesto, solo desarrollo)', () => {
     const buscar = (q: string, extra: Record<string, string> = {}) =>
-      firstValueFrom(http.get<BusquedaPacientes>('/api/pacientes/busqueda', { params: { q, ...extra } }));
+      firstValueFrom(http.get<PaginaCitas>('/api/citas/buscar', { params: { q, ...extra } }));
 
     it('busca por código PAC parcial, sin distinguir mayúsculas, con los datos de la cita', async () => {
       const r = await buscar('pac-19');
       expect(r.total).toBeGreaterThan(0);
-      expect(r.resultados.every((x) => x.pacienteId.startsWith('PAC-19'))).toBeTrue();
-      expect(r.resultados[0]).toEqual(jasmine.objectContaining({
-        citaId: jasmine.any(String), nombreCompleto: jasmine.any(String), inicio: jasmine.any(String),
-        profesional: jasmine.objectContaining({ id: jasmine.any(String) }),
+      expect(r.citas.every((x) => x.pacienteId.startsWith('PAC-19'))).toBeTrue();
+      expect(r.citas[0]).toEqual(jasmine.objectContaining({
+        id: jasmine.any(String), pacienteNombreCompleto: jasmine.any(String), inicio: jasmine.any(String),
+        profesional: jasmine.objectContaining({ profesionalId: jasmine.any(String) }),
         especialidad: jasmine.objectContaining({ valor: jasmine.any(String) }),
         centro: jasmine.objectContaining({ nombre: jasmine.any(String) }), estado: jasmine.any(String),
       }));
-      // Las más recientes primero.
-      const inicios = r.resultados.map((x) => x.inicio);
-      expect([...inicios].sort().reverse()).toEqual(inicios);
+      // Orden del servidor: inicio ascendente.
+      const inicios = r.citas.map((x) => x.inicio);
+      expect([...inicios].sort()).toEqual(inicios);
     });
 
     it('busca por nombre o apellido ignorando tildes y pagina', async () => {
-      const nombre = (await buscar('PAC-191')).resultados[0].nombreCompleto!;
+      const nombre = (await buscar('PAC-191')).citas[0].pacienteNombreCompleto!;
       const apellido = nombre.split(' ')[1];
-      const r = await buscar(apellido.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), { tamano: '2' });
-      expect(r.resultados.length).toBeLessThanOrEqual(2);
-      expect(r.resultados.some((x) => x.nombreCompleto?.includes(apellido))).toBeTrue();
+      const r = await buscar(apellido.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), { tamanoPagina: '2' });
+      expect(r.citas.length).toBeLessThanOrEqual(2);
+      expect(r.citas.some((x) => x.pacienteNombreCompleto?.includes(apellido))).toBeTrue();
       if (r.total > 2) {
-        const p2 = await buscar(apellido, { tamano: '2', pagina: '2' });
+        const p2 = await buscar(apellido, { tamanoPagina: '2', pagina: '2' });
         expect(p2.pagina).toBe(2);
-        expect(p2.resultados[0].citaId).not.toBe(r.resultados[0].citaId);
+        expect(p2.citas[0].id).not.toBe(r.citas[0].id);
       }
     });
 
-    it('el médico solo recibe sus propias citas; jefatura recibe 403; menos de 2 letras es 400', async () => {
+    it('el médico solo recibe sus propias citas; jefatura recibe 403; sin letras ni dígitos es 400', async () => {
       await entrar('medico');
-      const r = await buscar('PAC', { tamano: '100' });
+      const r = await buscar('PAC', { tamanoPagina: '100' });
       expect(r.total).toBeGreaterThan(0);
-      expect(r.resultados.every((x) => x.profesional.id === 'PROF-01')).toBeTrue();
-      expect((await fallo(buscar('P'))).status).toBe(400);
+      expect(r.citas.every((x) => x.profesional.profesionalId === 'PROF-01')).toBeTrue();
+      expect((await fallo(buscar('--'))).status).toBe(400);
       await entrar('jefatura');
       expect((await fallo(buscar('PAC'))).status).toBe(403);
     });

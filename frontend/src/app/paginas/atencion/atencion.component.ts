@@ -78,7 +78,9 @@ export class AtencionComponent {
     loader: ({ request }) => this.api.agendaMedico(request!.fecha, request!.centroId),
   });
   protected readonly cita = computed(() => this.agendaDia.value()?.citas.find((c) => c.id === this.id()) ?? null);
-  protected readonly especialidad = computed(() => texto(this.cita()?.especialidad.valor));
+  /** v1.3 (BE-13): la atención trae la especialidad de la cita; con v1.2 se lee de la agenda del día. */
+  protected readonly especialidad = computed(() =>
+    texto(this.estado.value()?.especialidad?.valor ?? this.cita()?.especialidad.valor));
   protected readonly centro = computed(() => {
     const id = this.cita()?.centroId;
     const centros = [...(this.auth.sesion()?.centros ?? []), ...this.sesion.centros()];

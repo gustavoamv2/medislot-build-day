@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { ApiService } from '../../api/api.service';
 import { describirError } from '../../api/errores';
-import type { ResultadoBusqueda } from '../../api/modelos';
+import type { CitaBusqueda } from '../../api/modelos';
 import { AuthService } from '../../core/auth.service';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { NO_DISPONIBLE } from '../../core/clinica';
@@ -45,8 +45,12 @@ export class BuscarPacientesComponent {
   protected readonly minimo = MINIMO;
 
   protected readonly busqueda = rxResource({
-    request: () => (this.termino().length >= MINIMO ? { q: this.termino(), pagina: this.pagina() } : undefined),
-    loader: ({ request }) => this.api.buscarPacientes(request!.q, request!.pagina, TAMANO),
+    // Sin fechas: la búsqueda cubre toda la agenda autorizada del centro elegido. rxResource cancela la anterior.
+    request: () => {
+      const centroId = this.sesion.centroId();
+      return this.termino().length >= MINIMO && centroId ? { q: this.termino(), centroId, pagina: this.pagina() } : undefined;
+    },
+    loader: ({ request }) => this.api.buscarCitas(request!.q, request!.centroId, request!.pagina, TAMANO),
   });
 
   protected readonly error = computed(() => {
@@ -55,10 +59,13 @@ export class BuscarPacientesComponent {
   });
   protected readonly paginas = computed(() => {
     const r = this.busqueda.value();
-    return r ? Math.max(1, Math.ceil(r.total / r.tamano)) : 1;
+    return r ? Math.max(1, Math.ceil(r.total / r.tamanoPagina)) : 1;
   });
   protected readonly etiquetaEstado = etiquetaEstado;
   private readonly zona = computed(() => this.sesion.reloj()?.zona ?? 'America/Santiago');
+
+  /** Término consultado, para el aviso «sin resultados». */
+  protected readonly consultado = this.termino;
 
   protected escribir(evento: Event): void {
     this.texto.set((evento.target as HTMLInputElement).value);
@@ -68,7 +75,7 @@ export class BuscarPacientesComponent {
     this.paginaDe.set({ q: this.termino(), n: pagina });
   }
 
-  protected cuando(r: ResultadoBusqueda): string {
+  protected cuando(r: CitaBusqueda): string {
     return fechaHora(r.inicio, this.zona());
   }
 
@@ -77,10 +84,10 @@ export class BuscarPacientesComponent {
   }
 
   /** Secretaría: la cita en su agenda. Médico: el detalle de su cita y su atención. */
-  protected enlace(r: ResultadoBusqueda): { ruta: string[]; params: Record<string, string> } {
+  protected enlace(r: CitaBusqueda): { ruta: string[]; params: Record<string, string> } {
     const fecha = fechaEnZona(r.inicio, this.zona());
     return this.auth.sesion()?.rol === 'medico'
-      ? { ruta: ['/mi-agenda/citas', r.citaId, 'atencion'], params: { fecha } }
-      : { ruta: ['/agenda'], params: { fecha, centro: r.centro.id, cita: r.citaId } };
+      ? { ruta: ['/mi-agenda/citas', r.id, 'atencion'], params: { fecha } }
+      : { ruta: ['/agenda'], params: { fecha, centro: r.centro.id, cita: r.id } };
   }
 }

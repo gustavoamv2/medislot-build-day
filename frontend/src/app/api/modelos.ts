@@ -1,6 +1,8 @@
 import type { components, operations } from './esquema';
+import type { components as componentsV13 } from './esquema-v13';
 
 type Esquemas = components['schemas'];
+type EsquemasV13 = componentsV13['schemas'];
 
 export type Agenda = Esquemas['Agenda'];
 export type Candidatos = Esquemas['Candidatos'];
@@ -53,30 +55,20 @@ export type ResultadoExamen = Esquemas['ResultadoClinico'];
 export type FichaClinicaDemo = Esquemas['FichaClinicaDemo'];
 
 // Registro de atención (FE-09 / BE-11, contrato v1.2.0). Toda nota es ficticia.
-export type AtencionRegistrada = Esquemas['AtencionRegistrada'];
-export type EstadoAtencion = Esquemas['EstadoAtencion'];
+/** v1.3 propuesto (BE-13) agrega la especialidad de la cita; con un servidor v1.2 puede faltar. */
+export type AtencionRegistrada = Esquemas['AtencionRegistrada'] & { especialidad?: Especialidad };
+export type EstadoAtencion = Omit<Esquemas['EstadoAtencion'], 'atencion'> & {
+  atencion: AtencionRegistrada | null;
+  especialidad?: Especialidad;
+};
 export type RegistroAtencion = Esquemas['RegistroAtencion'];
 /** Límites de RegistroAtencion en el contrato v1.2.0 (caracteres), para contadores y maxlength. */
 export const LIMITES_ATENCION = { motivo: 1000, hallazgos: 4000, resultado: 2000, observaciones: 2000 } as const;
 
-/*
- * Búsqueda de pacientes (FE-11). PROPUESTA enviada a Codex, aún fuera del contrato v1.2.0:
- * GET /api/pacientes/busqueda?q=&pagina=&tamano=. El servidor decide qué citas ve cada perfil.
+/**
+ * FE-11 (BE-12): GET /api/citas/buscar de la propuesta de contrato v1.3, aún no aprobada en contracts/.
+ * Tipos generados de backend/openapi-v1.3.proposed.json en esquema-v13.ts. Solo lectura: no trae version
+ * ni accionesPermitidas, así que nunca sirve para cambiar una cita.
  */
-export interface ResultadoBusqueda {
-  citaId: string;
-  pacienteId: string;
-  nombreCompleto: string | null;
-  inicio: string;
-  profesional: { id: string; nombreCompleto: string | null };
-  especialidad: Especialidad;
-  centro: { id: string; nombre: string };
-  estado: EstadoCita;
-}
-export interface BusquedaPacientes {
-  q: string;
-  pagina: number;
-  tamano: number;
-  total: number;
-  resultados: ResultadoBusqueda[];
-}
+export type CitaBusqueda = EsquemasV13['CitaBusqueda'];
+export type PaginaCitas = EsquemasV13['PaginaCitas'];

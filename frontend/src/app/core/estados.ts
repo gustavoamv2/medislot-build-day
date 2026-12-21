@@ -22,6 +22,12 @@ export interface AccionCita {
 }
 
 /** Textos de cada acción. Cuáles se ofrecen lo decide el servidor con accionesPermitidas. */
+/**
+ * Acciones que la secretaría ofrece en su agenda (FE-16). Finalizar la atención es del médico
+ * (Registrar y finalizar atención, según puedeRegistrar). El servidor sigue siendo la autoridad.
+ */
+export const ACCIONES_SECRETARIA: readonly EstadoCita[] = ['confirmada', 'llego', 'cancelada', 'no_asistio'];
+
 export const ACCIONES_CITA: readonly AccionCita[] = [
   { destino: 'confirmada', texto: 'Confirmar cita' },
   { destino: 'llego', texto: 'Registrar llegada' },

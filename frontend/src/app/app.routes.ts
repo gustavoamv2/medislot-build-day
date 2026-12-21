@@ -8,7 +8,6 @@ import { AgendaComponent } from './paginas/agenda/agenda.component';
 import { CuposComponent } from './paginas/cupos/cupos.component';
 import { DemoComponent } from './paginas/demo/demo.component';
 import { EsperaComponent } from './paginas/espera/espera.component';
-import { MiAgendaComponent } from './paginas/mi-agenda/mi-agenda.component';
 import { NoEncontradaComponent } from './paginas/no-encontrada.component';
 import { FichaComponent } from './paginas/pacientes/ficha.component';
 import { PacienteComponent } from './paginas/pacientes/paciente.component';
@@ -59,7 +58,8 @@ export const routes: Routes = [
   {
     path: 'mi-agenda',
     title: 'Mi agenda · MediSlot',
-    component: MiAgendaComponent,
+    // Carga diferida: solo la abre el médico.
+    loadComponent: () => import('./paginas/mi-agenda/mi-agenda.component').then((m) => m.MiAgendaComponent),
     ...protegida(['medico']),
   },
   {

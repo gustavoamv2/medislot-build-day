@@ -4,6 +4,8 @@ import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@a
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Cita } from '../../api/modelos';
+import { AuthService } from '../../core/auth.service';
+import { SESION_SECRETARIA } from '../../core/auth.service.spec';
 import { SesionService } from '../../core/sesion.service';
 import { citaDePrueba } from './cita.prueba';
 import { PanelCitaComponent } from './panel-cita.component';
@@ -45,6 +47,25 @@ describe('PanelCitaComponent', () => {
     expect(botones().map((b) => b.textContent?.trim())).toEqual([
       'Registrar llegada', 'Cancelar cita', 'Registrar inasistencia',
     ]);
+  });
+
+  it('secretaría no finaliza atenciones: eso lo hace el médico desde su agenda (FE-16)', () => {
+    // El API clínico ya no ofrece 'atendida' a secretaría; si un servidor lo hiciera, tampoco se muestra.
+    for (const accionesPermitidas of [[], ['atendida']] as Cita['accionesPermitidas'][]) {
+      TestBed.resetTestingModule();
+      montar({ estado: 'llego', accionesPermitidas });
+      expect(botones()).toEqual([]);
+      expect(raiz.querySelector('.acciones')!.textContent).toContain('El médico registra y finaliza la atención');
+      expect(raiz.textContent).not.toContain('no admite más cambios');
+    }
+  });
+
+  it('en modo clínico toma el rol de la sesión con cookie', () => {
+    montar({ estado: 'llego', accionesPermitidas: ['atendida'] });
+    TestBed.inject(SesionService).usuario.set({ id: 'U1', nombre: 'Secretaria demo', centroId: 'CEN-01' } as never);
+    TestBed.inject(AuthService).adoptar(SESION_SECRETARIA);
+    fixture.detectChanges();
+    expect(botones()).toEqual([]);
   });
 
   it('pulsar dos veces seguidas abre un solo diálogo', () => {

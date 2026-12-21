@@ -87,8 +87,9 @@
                 <th scope="col">Hora</th>
                 @for (col of grilla().columnas; track col.profesionalId) {
                   <th scope="col">
-                    {{ col.profesionalId }} <span class="box">Box {{ col.boxes }}</span>
+                    <span class="profesional">{{ col.nombre ?? col.profesionalId }}</span>
                     <span class="especialidad">{{ col.especialidad }}</span>
+                    <span class="codigo-prof">@if (col.nombre) { {{ col.profesionalId }} · }Box {{ col.boxes }}</span>
                     @if (col.alias) { <span class="especialidad">({{ col.alias }})</span> }
                   </th>
                 }

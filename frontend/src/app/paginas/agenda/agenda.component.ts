@@ -93,7 +93,7 @@ export class AgendaComponent {
     return estado ? todas.filter((c) => c.estado === estado) : todas;
   });
   protected readonly grilla = computed(() =>
-    armarGrilla(this.visibles(), this.sesion.reloj()?.zona ?? 'America/Santiago'),
+    armarGrilla(this.visibles(), this.sesion.reloj()?.zona ?? 'America/Santiago', this.sesion.catalogos()?.profesionales),
   );
   protected readonly totales = computed(() =>
     ESTADOS_CITA.map((e) => ({

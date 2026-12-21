@@ -83,7 +83,12 @@
         type="button" [class.peligro]="accion.confirmacion" [disabled]="enviando()" (click)="pedir(accion)"
       >{{ accion.texto }}</button>
     } @empty {
-      <p class="suave">Esta cita no admite más cambios.</p>
+      @if (!esperaMedico()) {
+        <p class="suave">Esta cita no admite más cambios.</p>
+      }
+    }
+    @if (esperaMedico()) {
+      <p class="suave">El médico registra y finaliza la atención desde su agenda.</p>
     }
   </section>
 </aside>

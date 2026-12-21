@@ -24,7 +24,7 @@
       <p role="status">Buscando…</p>
     } @else if (r) {
       @if (r.total === 0) {
-        <p role="status">No se encontraron pacientes para «{{ r.q }}».</p>
+        <p role="status">No se encontraron pacientes para «{{ consultado() }}».</p>
       } @else {
         <p role="status" class="suave">{{ r.total }} resultados · Página {{ r.pagina }} de {{ paginas() }}</p>
       }
@@ -34,7 +34,7 @@
   @if (error(); as e) {
     <app-aviso-error [error]="e" (reintentar)="busqueda.reload()" />
   } @else if (r) {
-    @if (r.resultados.length) {
+    @if (r.citas.length) {
       <div class="desplazable">
         <table>
           <caption class="solo-lectores">Citas de los pacientes encontrados</caption>
@@ -51,11 +51,11 @@
             </tr>
           </thead>
           <tbody>
-            @for (f of r.resultados; track f.citaId) {
+            @for (f of r.citas; track f.id) {
               @let destino = enlace(f);
               <tr>
                 <td class="codigo-pac">{{ f.pacienteId }}</td>
-                <th scope="row">{{ nombre(f.nombreCompleto) }}</th>
+                <th scope="row">{{ nombre(f.pacienteNombreCompleto) }}</th>
                 <td>{{ cuando(f) }}</td>
                 <td>{{ nombre(f.profesional.nombreCompleto) }}</td>
                 <td>{{ f.especialidad.valor }}</td>
@@ -63,7 +63,7 @@
                 <td><span [class]="'estado estado-' + f.estado">{{ etiquetaEstado(f.estado) }}</span></td>
                 <td>
                   <a data-testid="abrir-cita" [routerLink]="destino.ruta" [queryParams]="destino.params">
-                    Ver cita<span class="solo-lectores"> {{ f.citaId }} de {{ nombre(f.nombreCompleto) }}</span>
+                    Ver cita<span class="solo-lectores"> {{ f.id }} de {{ nombre(f.pacienteNombreCompleto) }}</span>
                   </a>
                 </td>
               </tr>

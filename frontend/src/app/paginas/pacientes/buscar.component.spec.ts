@@ -1,18 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import type { BusquedaPacientes, ResultadoBusqueda } from '../../api/modelos';
+import type { CitaBusqueda, PaginaCitas } from '../../api/modelos';
 import { AuthService } from '../../core/auth.service';
 import { SESION_SECRETARIA } from '../../core/auth.service.spec';
 import { montarPagina, problema } from '../pagina.prueba';
 import { BuscarPacientesComponent, ESPERA_BUSQUEDA_MS } from './buscar.component';
 
-const FILA: ResultadoBusqueda = {
-  citaId: 'CIT-0001', pacienteId: 'PAC-191', nombreCompleto: 'Camila Araya Bustos', inicio: '2026-12-16T09:00:00-03:00',
-  profesional: { id: 'PROF-01', nombreCompleto: 'Andrea Solís Becerra' },
+const FILA: CitaBusqueda = {
+  id: 'CIT-0001', pacienteId: 'PAC-191', pacienteNombreCompleto: 'Camila Araya Bustos',
+  inicio: '2026-12-16T09:00:00-03:00', fin: '2026-12-16T09:30:00-03:00',
+  profesional: { profesionalId: 'PROF-01', nombreCompleto: 'Andrea Solís Becerra' },
   especialidad: { codigo: '3', valor: 'Cardiología', alias: 'Cardiología' },
   centro: { id: 'CEN-01', nombre: 'Centro ficticio 1' }, estado: 'atendida',
 };
-const respuesta = (cambios: Partial<BusquedaPacientes> = {}): BusquedaPacientes =>
-  ({ q: 'pac-19', pagina: 1, tamano: 20, total: 1, resultados: [FILA], ...cambios });
+const respuesta = (cambios: Partial<PaginaCitas> = {}): PaginaCitas =>
+  ({ pagina: 1, tamanoPagina: 20, total: 1, citas: [FILA], ...cambios });
 const esperar = () => new Promise((r) => setTimeout(r, ESPERA_BUSQUEDA_MS + 50));
 
 describe('BuscarPacientesComponent', () => {
@@ -29,14 +30,14 @@ describe('BuscarPacientesComponent', () => {
     campo.dispatchEvent(new Event('input'));
     await p.asentar();
   };
-  const pedido = () => p.servidor.expectOne((r) => r.url === '/api/pacientes/busqueda');
+  const pedido = () => p.servidor.expectOne((r) => r.url === '/api/citas/buscar');
 
   it('tiene un campo rotulado y no busca con menos de 2 caracteres', async () => {
     await abrir();
     expect(p.raiz.querySelector('label[for=buscar-paciente]')?.textContent).toContain('Código PAC, nombre o apellido');
     await escribir('p');
     await esperar();
-    p.servidor.expectNone('/api/pacientes/busqueda');
+    p.servidor.expectNone('/api/citas/buscar');
     expect(p.raiz.textContent).toContain('Escribe al menos 2 caracteres');
   });
 
@@ -44,12 +45,16 @@ describe('BuscarPacientesComponent', () => {
     await abrir();
     await escribir('pac-1');
     await escribir('pac-19');
-    p.servidor.expectNone('/api/pacientes/busqueda');
+    p.servidor.expectNone('/api/citas/buscar');
     await esperar();
     await p.asentar();
     const r = pedido();
     expect(r.request.params.get('q')).toBe('pac-19');
     expect(r.request.params.get('pagina')).toBe('1');
+    expect(r.request.params.get('tamanoPagina')).toBe('20');
+    // Búsqueda global en el centro elegido: sin fechas implícitas.
+    expect(r.request.params.get('centroId')).toBe('CEN-01');
+    expect(r.request.params.has('fechaDesde')).toBeFalse();
     expect(p.raiz.querySelector('[role=status]')?.textContent).toContain('Buscando');
     r.flush(respuesta());
     await p.asentar();
@@ -76,7 +81,7 @@ describe('BuscarPacientesComponent', () => {
     await escribir('camila');
     await esperar();
     await p.asentar();
-    pedido().flush(respuesta({ q: 'camila' }));
+    pedido().flush(respuesta());
     await p.asentar();
     expect(p.raiz.querySelector('tbody a[data-testid=abrir-cita]')?.getAttribute('href'))
       .toBe('/mi-agenda/citas/CIT-0001/atencion?fecha=2026-12-16');
@@ -87,7 +92,7 @@ describe('BuscarPacientesComponent', () => {
     await escribir('zzz');
     await esperar();
     await p.asentar();
-    pedido().flush(respuesta({ q: 'zzz', total: 0, resultados: [] }));
+    pedido().flush(respuesta({ total: 0, citas: [] }));
     await p.asentar();
     expect(p.raiz.textContent).toContain('No se encontraron pacientes para «zzz»');
     await escribir('xx');
@@ -106,7 +111,7 @@ describe('BuscarPacientesComponent', () => {
     await escribir('pac');
     await esperar();
     await p.asentar();
-    pedido().flush(respuesta({ q: 'pac', total: 45 }));
+    pedido().flush(respuesta({ total: 45 }));
     await p.asentar();
     expect(p.raiz.textContent).toContain('45 resultados');
     expect(p.raiz.textContent).toContain('Página 1 de 3');

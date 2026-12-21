@@ -1,4 +1,4 @@
-import { expect, test } from './apoyo';
+import { type Api, expect, test } from './apoyo';
 
 /**
  * FE-10 a FE-12 contra el API. FE-11 depende de GET /api/pacientes/busqueda, propuesto a Codex:
@@ -34,15 +34,71 @@ test('FE-10: las tarjetas de estado filtran la agenda y se combinan con el profe
   expect(confirmadas).toBeLessThanOrEqual(delProfesional);
 });
 
-test('FE-11: la secretaría busca por PAC y abre la cita en la agenda', async ({ page, api }) => {
-  const r = await api.http.get('/api/pacientes/busqueda', { params: { q: 'PAC-1' } });
+/** BE-12: con un servidor anterior (v1.2) la ruta no existe o no está permitida; la prueba lo dice y se omite. */
+const exigirBusqueda = async (api: Api) => {
+  const r = await api.http.get('/api/citas/buscar', { params: { q: 'PAC', pagina: '1', tamanoPagina: '1' } });
   test.skip(r.status() === 404 || r.status() === 403,
-    `El servidor aún no publica GET /api/pacientes/busqueda (respondió ${r.status()}).`);
+    `El API aún no tiene GET /api/citas/buscar de BE-12 (respondió ${r.status()}): reinícialo con el backend v1.3.`);
+  expect(r.status()).toBe(200);
+};
+
+test('FE-11: la secretaría busca por PAC y abre la cita en la agenda de su fecha', async ({ page, api }) => {
+  await exigirBusqueda(api);
   await page.goto('/pacientes');
-  await page.getByLabel('Código PAC, nombre o apellido').fill('pac-1');
+  await page.getByLabel('Código PAC, nombre o apellido').fill('pac-05');
   const fila = page.locator('tbody tr').first();
-  await expect(fila).toContainText('PAC-1');
+  await expect(fila).toContainText('PAC-05');
+  await expect(page.getByText(/\d+ resultados · Página 1 de \d+/)).toBeVisible();
+  const href = await fila.getByTestId('abrir-cita').getAttribute('href');
+  const fecha = new URL(href!, 'http://x').searchParams.get('fecha')!;
   await fila.getByTestId('abrir-cita').click();
-  await expect(page).toHaveURL(/\/agenda/);
   await expect(page.getByRole('complementary')).toBeVisible();
+  await expect(page.locator('#fecha')).toHaveValue(fecha);
+
+  await page.goto('/pacientes');
+  await page.getByLabel('Código PAC, nombre o apellido').fill('zzzzq');
+  await expect(page.getByText('No se encontraron pacientes para «zzzzq»')).toBeVisible();
+});
+
+test('FE-11: el médico solo encuentra citas propias', async ({ page, api }) => {
+  await api.cambiarA('medico.demo');
+  await exigirBusqueda(api);
+  const r = await (await api.http.get('/api/citas/buscar', { params: { q: 'PAC', tamanoPagina: '100' } })).json();
+  expect(r.citas.every((c: { profesional: { profesionalId: string } }) => c.profesional.profesionalId === 'PROF-01')).toBe(true);
+  await page.goto('/pacientes');
+  await page.getByLabel('Código PAC, nombre o apellido').fill('pac');
+  await expect(page.locator('tbody tr').first()).toBeVisible();
+  await page.locator('tbody tr').first().getByTestId('abrir-cita').click();
+  await expect(page.getByTestId('identificacion')).toBeVisible();
+});
+
+test('FE-13: el médico va a una fecha y Hoy vuelve al día del reloj del servidor', async ({ page, api }) => {
+  await api.cambiarA('medico.demo');
+  const hoy = (await (await api.http.get('/api/sistema/reloj')).json()).ahora.slice(0, 10);
+  await page.goto('/mi-agenda');
+  await expect(page.locator('#fecha')).toHaveValue(hoy);
+  await page.locator('#fecha').fill('2026-12-15');
+  await expect(page.getByRole('heading', { level: 1, name: 'Mi agenda' })).toBeVisible();
+  await expect(page.locator('#fecha')).toHaveValue('2026-12-15');
+  await page.getByRole('button', { name: 'Día anterior' }).click();
+  await expect(page.locator('#fecha')).toHaveValue('2026-12-14');
+  await page.getByRole('button', { name: 'Hoy' }).click();
+  await expect(page.locator('#fecha')).toHaveValue(hoy);
+});
+
+test('FE-14 y FE-16: columnas con nombre del profesional; secretaría no finaliza atenciones', async ({ page, api }) => {
+  const catalogo = await (await api.http.get('/api/catalogos')).json();
+  await page.goto('/agenda');
+  const encabezado = page.locator('thead th').nth(1);
+  await expect(encabezado).toBeVisible();
+  const nombres = catalogo.profesionales.map((p: { nombreCompleto?: string }) => p.nombreCompleto).filter(Boolean);
+  await expect(encabezado.locator('.profesional')).toHaveText(new RegExp(nombres.join('|')));
+  await expect(encabezado.locator('.codigo-prof')).toContainText('PROF-');
+
+  expect((await api.mover('CIT-0050', '2026-12-16', 'llego')).ok()).toBe(true);
+  await page.goto('/agenda?fecha=2026-12-16&centro=CEN-01&cita=CIT-0050');
+  const panel = page.getByRole('complementary');
+  await expect(panel.getByRole('heading', { name: 'Cita CIT-0050' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Marcar como atendida' })).toHaveCount(0);
+  await expect(panel).toContainText('El médico registra y finaliza la atención desde su agenda.');
 });

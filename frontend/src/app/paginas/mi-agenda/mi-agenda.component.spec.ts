@@ -71,4 +71,19 @@ describe('MiAgendaComponent', () => {
     await p.asentar();
     expect((await responder([])).get('fecha')).toBe('2026-12-18');
   });
+
+  it('va a una fecha elegida y Hoy vuelve al día del reloj del servidor (FE-13)', async () => {
+    p = await montarPagina(MiAgendaComponent);
+    const hoy = (await responder([])).get('fecha')!;
+    const campo = p.raiz.querySelector<HTMLInputElement>('input[type=date]')!;
+    expect(p.raiz.querySelector(`label[for="${campo.id}"]`)?.textContent?.trim()).toBe('Ir a una fecha');
+    campo.value = '2027-01-05';
+    campo.dispatchEvent(new Event('change'));
+    await p.asentar();
+    expect((await responder([])).get('fecha')).toBe('2027-01-05');
+    p.boton('Hoy')!.click();
+    await p.asentar();
+    expect((await responder([])).get('fecha')).toBe(hoy);
+    expect(p.boton('Día anterior')).toBeTruthy();
+  });
 });

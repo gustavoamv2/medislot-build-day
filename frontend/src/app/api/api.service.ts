@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
-  Agenda, Asistencias, BusquedaPacientes, Candidatos, EstadoAtencion, FichaClinicaDemo, PacienteResumen, RegistroAtencion, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
+  Agenda, Asistencias, PaginaCitas, Candidatos, EstadoAtencion, FichaClinicaDemo, PacienteResumen, RegistroAtencion, Catalogos, Cupo, Escenario, EscenarioResult, FiltrosAgenda, ListaEspera, Oferta, Recordatorio, Reloj,
   Reportes, RespuestaOferta, RespuestaOfertaResult, ResultadoRecordatorio, TransicionRequest, TransicionResponse,
   Usuario,
 } from './modelos';
@@ -106,10 +106,10 @@ export class ApiService {
     return this.http.get<FichaClinicaDemo>(`/api/pacientes/${encodeURIComponent(id)}/ficha`);
   }
 
-  /** FE-11 (propuesta): búsqueda de pacientes dentro del alcance que el servidor autoriza a la sesión. */
-  buscarPacientes(q: string, pagina: number, tamano: number): Observable<BusquedaPacientes> {
-    return this.http.get<BusquedaPacientes>('/api/pacientes/busqueda', {
-      params: { q, pagina: String(pagina), tamano: String(tamano) },
+  /** FE-11 (BE-12, v1.3 propuesto): citas de la agenda autorizada, sin fechas implícitas. */
+  buscarCitas(q: string, centroId: string, pagina: number, tamanoPagina: number): Observable<PaginaCitas> {
+    return this.http.get<PaginaCitas>('/api/citas/buscar', {
+      params: { q, centroId, pagina: String(pagina), tamanoPagina: String(tamanoPagina) },
     });
   }
 

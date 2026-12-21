@@ -8,13 +8,14 @@ import { AuthService } from '../../core/auth.service';
 import { AvisoErrorComponent } from '../../core/aviso-error.component';
 import { nombrePaciente } from '../../core/clinica';
 import { etiquetaEstado } from '../../core/estados';
-import { fechaEnZona, fechaLarga, horaEnZona, sumarDias } from '../../core/fechas';
+import { fechaEnZona, fechaLarga, horaEnZona } from '../../core/fechas';
+import { SelectorDiaComponent } from '../../core/selector-dia.component';
 import { SesionService } from '../../core/sesion.service';
 
 /** Agenda personal del médico: solo lectura. El servidor filtra por el profesional de la sesión. */
 @Component({
   selector: 'app-mi-agenda',
-  imports: [RouterLink, AvisoErrorComponent],
+  imports: [RouterLink, AvisoErrorComponent, SelectorDiaComponent],
   templateUrl: './mi-agenda.component.html',
   styleUrl: './mi-agenda.component.css',
 })
@@ -56,15 +57,5 @@ export class MiAgendaComponent {
   /** Igual que el servidor: sin relación asistencial vigente (cancelada o ausente) no hay ficha. */
   protected conFicha(c: Cita): boolean {
     return c.estado !== 'cancelada' && c.estado !== 'no_asistio';
-  }
-
-  protected moverDia(dias: number): void {
-    const fecha = this.sesion.fecha();
-    if (fecha) this.sesion.elegirFecha(sumarDias(fecha, dias));
-  }
-
-  protected hoy(): void {
-    const hoy = this.sesion.fechaHoy();
-    if (hoy) this.sesion.elegirFecha(hoy);
   }
 }

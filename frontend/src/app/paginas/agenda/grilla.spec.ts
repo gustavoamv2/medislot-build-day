@@ -30,4 +30,16 @@ describe('armarGrilla', () => {
     expect(alias('Psiquiatría Adulto', 'Salud mental')).toBe('Salud mental');
     expect(alias('Medicina Interna', 'Medicina interna')).toBeNull();
   });
+
+  it('nombra a cada profesional con el dato de la cita o, si falta, con el catálogo (FE-14)', () => {
+    const g = armarGrilla([
+      citaDePrueba({ id: 'C1', profesionalId: 'PROF-01', profesional: { profesionalId: 'PROF-01', nombreCompleto: 'Andrea Solís Becerra' } }),
+      citaDePrueba({ id: 'C2', profesionalId: 'PROF-02', boxId: 'B2' }),
+      citaDePrueba({ id: 'C3', profesionalId: 'PROF-03', boxId: 'B3' }),
+    ], zona, [
+      { id: 'PROF-02', centroId: 'CEN-01', especialidadCodigo: '48', nombreCompleto: 'Tomás Araya Campos' },
+      { id: 'PROF-03', centroId: 'CEN-01', especialidadCodigo: '48' },
+    ]);
+    expect(g.columnas.map((c) => c.nombre)).toEqual(['Andrea Solís Becerra', 'Tomás Araya Campos', null]);
+  });
 });
