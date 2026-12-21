@@ -26,6 +26,12 @@ public sealed class DemoSession
     public DateTime ExpiresAtUtc { get; set; }
 }
 
+public sealed class SecretaryCenterGrant
+{
+    public string UserId { get; set; } = "";
+    public string CenterId { get; set; } = "";
+}
+
 public static class DemoIdentitySeed
 {
     private static string Slug(string value)
@@ -135,6 +141,14 @@ public static class DemoIdentitySeed
         }
         await db.DemoSessions.Where(s=>s.ExpiresAtUtc<=DateTime.UtcNow).ExecuteDeleteAsync(ct);
         await db.SaveChangesAsync(ct);
+        // The demo administrator explicitly grants Daniela access to the second center.
+        // Other secretaries and physicians remain restricted to their own center.
+        if(await db.Centers.AnyAsync(c=>c.Id==SecondaryCenterDemo.CenterId,ct) &&
+            !await db.SecretaryCenterGrants.AnyAsync(g=>g.UserId=="SEC-DEMO-01"&&g.CenterId==SecondaryCenterDemo.CenterId,ct))
+        {
+            db.SecretaryCenterGrants.Add(new(){UserId="SEC-DEMO-01",CenterId=SecondaryCenterDemo.CenterId});
+            await db.SaveChangesAsync(ct);
+        }
         await tx.CommitAsync(ct);
     }
 }

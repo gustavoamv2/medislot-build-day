@@ -14,20 +14,24 @@ public static partial class Endpoints
     }
 
     // Scope uses existing operational records, not synthetic clinical data or caller-supplied role/center.
-    internal static async Task<bool> HasPatientAccess(string id,DemoUser user,MediSlotDbContext db,CancellationToken ct)
+    internal static async Task<bool> HasPatientAccess(string id,DemoUser user,MediSlotDbContext db,CancellationToken ct,string[]? centerScope=null)
     {
-        var appointments=db.Appointments.AsNoTracking().Where(a=>a.PatientId==id&&a.CenterId==user.CenterId);
+        var centers=user.Role=="secretaria"&&centerScope!=null?centerScope:new[]{user.CenterId};
+        var appointments=db.Appointments.AsNoTracking().Where(a=>a.PatientId==id&&centers.Contains(a.CenterId));
         if(user.Role=="secretaria")
-            return await appointments.AnyAsync(ct)||await db.WaitEntries.AsNoTracking().AnyAsync(w=>w.PatientId==id&&w.CenterId==user.CenterId,ct);
+            return await appointments.AnyAsync(ct)||await db.WaitEntries.AsNoTracking().AnyAsync(w=>w.PatientId==id&&centers.Contains(w.CenterId),ct);
         if(user.Role=="medico")
             return await appointments.AnyAsync(a=>a.ProfessionalId==user.ProfessionalId&&a.State!="cancelada"&&a.State!="no_asistio",ct);
         return false;
     }
 
+    private static string[] AdministrativeCenters(HttpContext http)=>http.Request.Query.ContainsKey("centroId")?
+        [DemoAuth.EffectiveCenter(http)!]:DemoAuth.AuthorizedCenters(http);
+
     private static async Task<IResult> PatientSummary(string id,MediSlotDbContext db,DemoClock clock,HttpContext http,CancellationToken ct)
     {
         var user=DemoAuth.Current(http)!;
-        if(!await HasPatientAccess(id,user,db,ct)) return Error(http,403,"ACCESO_DENEGADO","Paciente fuera del ámbito de atención autorizado.");
+        if(!await HasPatientAccess(id,user,db,ct,AdministrativeCenters(http))) return Error(http,403,"ACCESO_DENEGADO","Paciente fuera del ámbito de atención autorizado.");
         var patient=await db.Patients.AsNoTracking().SingleOrDefaultAsync(p=>p.Id==id,ct);
         if(patient is null) return Error(http,404,"PACIENTE_NO_ENCONTRADO","Paciente inexistente.");
         var p=await db.PatientProfiles.AsNoTracking().SingleOrDefaultAsync(p=>p.PatientId==id,ct);
@@ -40,7 +44,7 @@ public static partial class Endpoints
     private static async Task<IResult> PatientAttendance(string id,MediSlotDbContext db,HttpContext http,CancellationToken ct)
     {
         var user=DemoAuth.Current(http)!;
-        if(!await HasPatientAccess(id,user,db,ct)) return Error(http,403,"ACCESO_DENEGADO","Paciente fuera del ámbito de atención autorizado.");
+        if(!await HasPatientAccess(id,user,db,ct,AdministrativeCenters(http))) return Error(http,403,"ACCESO_DENEGADO","Paciente fuera del ámbito de atención autorizado.");
         var rows=await db.AttendanceHistory.AsNoTracking().Where(a=>a.PatientId==id).OrderByDescending(a=>a.Date).ThenBy(a=>a.SourceRow)
             .Select(a=>new{fecha=a.Date,estado=a.FinalState,fuente="original"}).ToListAsync(ct);
         return Results.Ok(new{pacienteId=id,asistencias=rows});

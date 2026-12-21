@@ -100,7 +100,7 @@ public sealed class Views(MediSlotDbContext db,DemoClock clock,IHttpContextAcces
             foreach(var a in app)
             {
                 var e=events.FirstOrDefault(e=>e.AppointmentId==a.Id);
-                origins[a.Id]=new(recovered.Contains(a.Id)?"recuperada":"importada",e is null?null:DemoClock.Local(e.OccurredAtUtc),
+                origins[a.Id]=new(recovered.Contains(a.Id)?"recuperada":SecondaryCenterDemo.IsFixtureAppointment(a.Id)?"simulada":"importada",e is null?null:DemoClock.Local(e.OccurredAtUtc),
                     e is null?null:new ActorIdentidadDto(e.ActorId,actors.GetValueOrDefault(e.ActorId)??legacyActors.GetValueOrDefault(e.ActorId)??e.ActorId));
             }
         }
@@ -137,7 +137,8 @@ public sealed class Views(MediSlotDbContext db,DemoClock clock,IHttpContextAcces
             if(entry.CenterId!=origin.CenterId) excluded.Add(new(entry.PatientId,"CENTRO_DISTINTO","La lista de espera corresponde a otro centro."));
             else if(!entry.Active) excluded.Add(new(entry.PatientId,"LISTA_ESPERA_INACTIVA","La entrada de espera ya fue resuelta."));
             else if(answered.Contains(entry.PatientId)) excluded.Add(new(entry.PatientId,"YA_OFERTADO","Ya respondió una oferta para este cupo."));
-            else if(conflict!=null) excluded.Add(new(entry.PatientId,"CONFLICTO_HORARIO",$"Tiene la cita {conflict.Id} a las {DemoClock.Local(conflict.StartUtc):HH:mm}."));
+            else if(conflict!=null) excluded.Add(new(entry.PatientId,"CONFLICTO_HORARIO",User is not null&&conflict.CenterId!=origin.CenterId?
+                "Tiene otra cita en ese horario.":$"Tiene la cita {conflict.Id} a las {DemoClock.Local(conflict.StartUtc):HH:mm}."));
             else candidates.Add(new(entry.PatientId,entry.Priority,entry.EntryDate,entry.CenterId,$"Prioridad {entry.Priority}, en espera desde {entry.EntryDate:dd-MM-yyyy}; mismo centro y especialidad, sin conflicto horario."));
         }
         var identities=await PatientIdentities(candidates.Select(c=>c.PacienteId),now,ct);

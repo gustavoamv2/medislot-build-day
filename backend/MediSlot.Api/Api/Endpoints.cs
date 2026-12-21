@@ -18,23 +18,30 @@ public static partial class Endpoints
         app.MapGet("/api/sistema/reloj",(DemoClock clock)=>Results.Ok(clock.Status()));
         app.MapGet("/api/secretarias",async (MediSlotDbContext db,HttpContext http,CancellationToken ct)=>{
             var user=DemoAuth.Current(http);var actorId=user?.Id;var userName=user?.Name;
+            if(user is not null)
+            {
+                var centers=DemoAuth.AuthorizedCenters(http);
+                if(http.Request.Query.ContainsKey("centroId")) centers=[DemoAuth.EffectiveCenter(http)!];
+                return Results.Ok(centers.Select(c=>new{id=user.Id,nombre=user.Name,rol=user.Role,centroId=c}));
+            }
             return Results.Ok(await db.Actors.AsNoTracking().Where(x=>x.Role!="medico"&&(actorId==null||x.Id==actorId)).OrderBy(x=>x.Id)
                 .Select(x=>new{id=x.Id,nombre=userName??x.Name,rol=x.Role,centroId=x.CenterId}).ToListAsync(ct));
         });
         app.MapGet("/api/catalogos",async (MediSlotDbContext db,HttpContext http,CancellationToken ct)=>{
             var user=DemoAuth.Current(http);
-            var center=user?.CenterId;
-            var catalog=db.Professionals.AsNoTracking().Where(x=>center==null||x.CenterId==center);
+            var centers=DemoAuth.AuthorizedCenters(http);
+            if(user is not null&&http.Request.Query.ContainsKey("centroId")) centers=[DemoAuth.EffectiveCenter(http)!];
+            var catalog=db.Professionals.AsNoTracking().Where(x=>user==null||centers.Contains(x.CenterId));
             if(user?.Role=="medico") catalog=catalog.Where(x=>x.Id==user.ProfessionalId);
             if(user?.Role=="jefatura") catalog=catalog.Where(x=>false);
             var professionals=await catalog.OrderBy(x=>x.Id).ToListAsync(ct);
             var ids=professionals.Select(x=>x.Id).ToArray();
-            var profiles=center is null?new Dictionary<string,ProfessionalProfile>():await db.ProfessionalProfiles.AsNoTracking()
+            var profiles=user is null?new Dictionary<string,ProfessionalProfile>():await db.ProfessionalProfiles.AsNoTracking()
                 .Where(p=>ids.Contains(p.ProfessionalId)).ToDictionaryAsync(p=>p.ProfessionalId,ct);
             return Results.Ok(new {
-            centros=await db.Centers.AsNoTracking().Where(x=>center==null||x.Id==center).OrderBy(x=>x.Id).Select(x=>new{id=x.Id,nombre=x.Name,codigoDeis=x.DeisCode,regionCodigo=x.RegionCode,comunaCodigo=x.CommuneCode}).ToListAsync(ct),
+            centros=await db.Centers.AsNoTracking().Where(x=>user==null||centers.Contains(x.Id)).OrderBy(x=>x.Id).Select(x=>new{id=x.Id,nombre=x.Name,codigoDeis=x.DeisCode,regionCodigo=x.RegionCode,comunaCodigo=x.CommuneCode}).ToListAsync(ct),
             profesionales=professionals.Select(x=>new ProfesionalCatalogoDto(x.Id,x.CenterId,x.SpecialtyCode,Views.ProfessionalIdentity(x.Id,profiles.GetValueOrDefault(x.Id)).NombreCompleto)),
-            boxes=await db.Boxes.AsNoTracking().Where(x=>center==null||x.CenterId==center).OrderBy(x=>x.Id).Select(x=>new{id=x.Id,centroId=x.CenterId}).ToListAsync(ct),
+            boxes=await db.Boxes.AsNoTracking().Where(x=>user==null||centers.Contains(x.CenterId)).OrderBy(x=>x.CenterId).ThenBy(x=>x.Id).Select(x=>new{id=x.Id,centroId=x.CenterId}).ToListAsync(ct),
             especialidades=(await db.Specialties.AsNoTracking().OrderBy(x=>x.Value).ToListAsync(ct)).Select(Views.Specialty),
             estados=Policies.States,
             tiposConsulta=await db.ConsultationTypes.AsNoTracking().Select(x=>new{codigo=x.Code,valor=x.Value}).ToListAsync(ct),
@@ -159,7 +166,13 @@ public static partial class Endpoints
     internal static async Task<DemoActor?> Actor(MediSlotDbContext db,HttpContext http,CancellationToken ct)
     {
         var id=DemoAuth.Current(http)?.Id??http.Request.Headers["X-Usuario-Id"].ToString();
-        return string.IsNullOrWhiteSpace(id)?null:await db.Actors.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
+        var actor=string.IsNullOrWhiteSpace(id)?null:await db.Actors.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
+        // AsNoTracking: change only this request's operational center. The stored
+        // actor and all audit references keep the same authenticated identity.
+        if(actor is not null&&DemoAuth.Current(http)?.Role=="secretaria"&&
+            DemoAuth.EffectiveCenter(http) is string center&&DemoAuth.AuthorizedCenters(http).Contains(center))
+            actor.CenterId=center;
+        return actor;
     }
     internal static Task Lock(MediSlotDbContext db,string key,CancellationToken ct)
         => db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key},0))",ct);

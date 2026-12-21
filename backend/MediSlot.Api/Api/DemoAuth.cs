@@ -12,11 +12,19 @@ public static class DemoAuth
 {
     private const string Cookie = "medislot_session";
     private const string UserKey = "medislot.auth.user";
+    private const string CentersKey = "medislot.auth.centers";
+    private const string CenterKey = "medislot.auth.center";
     private static string Digest(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     private static readonly PasswordHasher<DemoUser> Hasher = new();
     private static readonly DemoUser Dummy = new();
     private static readonly string DummyHash = Hasher.HashPassword(Dummy, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
     public static DemoUser? Current(HttpContext http) => http.Items[UserKey] as DemoUser;
+    internal static string[] AuthorizedCenters(HttpContext http) => http.Items[CentersKey] as string[] ?? [];
+    internal static string? EffectiveCenter(HttpContext http) => http.Items[CenterKey] as string;
+    private static Task<string[]> LoadCenters(DemoUser user,MediSlotDbContext db,CancellationToken ct)=>
+        db.Centers.AsNoTracking().Where(c=>c.Id==user.CenterId||
+            (user.Role=="secretaria"&&db.SecretaryCenterGrants.Any(g=>g.UserId==user.Id&&g.CenterId==c.Id)))
+            .OrderBy(c=>c.Id).Select(c=>c.Id).ToArrayAsync(ct);
     public static bool Clinical(IConfiguration config) => config["Auth:Mode"] != "legacy";
     public static bool Hosted(IConfiguration config) => config.GetValue<bool>("HostedDemo");
     public static void ValidateMode(IConfiguration config, IWebHostEnvironment env)
@@ -48,7 +56,8 @@ public static class DemoAuth
     private static bool HostedRequest(HttpContext http)=>Hosted(http.RequestServices.GetRequiredService<IConfiguration>());
     private static async Task<object> SessionDto(DemoUser user,MediSlotDbContext db,CancellationToken ct,HttpContext http)
     {
-        var centers=await db.Centers.AsNoTracking().Where(c=>c.Id==user.CenterId).Select(c=>new{id=c.Id,nombre=c.Name}).ToListAsync(ct);
+        var ids=await LoadCenters(user,db,ct);
+        var centers=await db.Centers.AsNoTracking().Where(c=>ids.Contains(c.Id)).OrderBy(c=>c.Id).Select(c=>new{id=c.Id,nombre=c.Name}).ToListAsync(ct);
         var permissions=user.Role switch {
             "secretaria" => new[]{"agenda:read","agenda:write","ofertas:write","recordatorios:write","paciente:read"},
             "medico" => new[]{"agenda:read","paciente:read","ficha:read"},
@@ -141,8 +150,15 @@ public static class DemoAuth
             _ => false
         };
         if(!allowed){await Denied(http);return;}
-        if(http.Request.Query.TryGetValue("centroId",out var center)&&(center.Count!=1||center[0]!=user.CenterId))
-        {await Denied(http);return;}
+        var centers=await LoadCenters(user,db,ct);
+        if(!centers.Contains(user.CenterId)){await Denied(http);return;}
+        http.Items[CentersKey]=centers;
+        string? requestedCenter=null;
+        if(http.Request.Query.TryGetValue("centroId",out var center))
+        {
+            if(center.Count!=1||!centers.Contains(center[0])){await Denied(http);return;}
+            requestedCenter=center[0];
+        }
         var id=http.Request.RouteValues.GetValueOrDefault("id")?.ToString();
         string? resourceCenter=null;
         if(route is "/api/cupos/{id}/candidatos" or "/api/cupos/{id}/ofertas")
@@ -154,7 +170,12 @@ public static class DemoAuth
             var citaId=id??http.Request.RouteValues.GetValueOrDefault("citaId")?.ToString();
             resourceCenter=await db.Appointments.Where(a=>a.Id==citaId).Select(a=>a.CenterId).SingleOrDefaultAsync(ct);
         }
-        if(resourceCenter is not null&&resourceCenter!=user.CenterId){await Denied(http);return;}
+        // Center inferred from the stored resource, not the client. Explicit
+        // query and resource must agree. Do not change the persisted session's
+        // primary center or share active selection across tabs.
+        if(resourceCenter is not null&&(!centers.Contains(resourceCenter)||
+            (requestedCenter is not null&&requestedCenter!=resourceCenter))){await Denied(http);return;}
+        http.Items[CenterKey]=resourceCenter??requestedCenter??user.CenterId;
         await next(http);
     }
     private static Task Denied(HttpContext http)=>Endpoints.Error(http,403,"ACCESO_DENEGADO","No tienes permiso para acceder a este recurso.").ExecuteAsync(http);

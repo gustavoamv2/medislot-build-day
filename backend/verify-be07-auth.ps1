@@ -67,7 +67,31 @@ try{
     Check ($s.status-eq 200 -and $s.body.rol-eq 'secretaria' -and $s.body.usuarioId-eq 'SEC-DEMO-01') 'Secretary authenticated'
     Check ((Request Get '/api/auth/me' $sec).body.usuarioId-eq 'SEC-DEMO-01') 'Session restored from cookie'
     Check ((Request Get $agenda $sec).status-eq 200) 'Secretary agenda accessible'
-    Check ((Request Get '/api/agenda?fecha=2026-12-16&centroId=CEN-02' $sec).status-eq 403) 'Other center denied'
+    $agenda2='/api/agenda?fecha=2026-12-16&centroId=CEN-02'
+    $secLimited=New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    $limitedLogin=Login 'secretaria2.demo' $secLimited
+    Check ($limitedLogin.status-eq 200 -and @($limitedLogin.body.centros.id).Count-eq 1 -and $limitedLogin.body.centros[0].id-eq 'CEN-01') 'Restricted secretary has one authorized center'
+    Check ((@($s.body.centros.id) -join ',') -eq 'CEN-01,CEN-02') 'Same secretary authorized for both centers'
+    $secondDay=(Request Get $agenda2 $sec).body
+    Check ($secondDay.citas.Count-eq 4 -and @($secondDay.citas|Where-Object centroId -ne 'CEN-02').Count-eq 0 -and
+        @($secondDay.citas|Where-Object {$_.origen.tipo-ne 'simulada' -or $_.origen.creadaPor -or -not $_.profesional.nombreCompleto}).Count-eq 0) 'Second center has its own simulated appointments and named professionals'
+    Check ((Request Get $agenda2 $secLimited).status-eq 403) 'Unauthorized center denied to restricted secretary'
+    Check ((Request Get '/api/agenda?fecha=2026-12-16&centroId=CEN-99' $sec).status-eq 403) 'Unknown center cannot be selected'
+    Check ((Request Get "$agenda2&centroId=CEN-01" $sec).status-eq 403) 'Ambiguous center selection denied'
+    $catalog2=(Request Get '/api/catalogos?centroId=CEN-02' $sec).body
+    $allCatalog=(Request Get '/api/catalogos' $sec).body
+    Check ($allCatalog.centros.Count-eq 2 -and $allCatalog.profesionales.Count-eq 10 -and
+        $catalog2.centros.Count-eq 1 -and $catalog2.profesionales.Count-eq 2 -and $catalog2.boxes.Count-eq 2 -and
+        @($catalog2.profesionales|Where-Object centroId -ne 'CEN-02').Count-eq 0) 'Catalog enables center switching and scopes professionals and boxes'
+    Check ((Request Get '/api/catalogos?centroId=CEN-02' $secLimited).status-eq 403) 'Catalog cannot cross unauthorized centers'
+    $waiting2=(Request Get '/api/lista-espera?centroId=CEN-02' $sec).body
+    Check ($waiting2.pacientes.Count-eq 4 -and @($waiting2.pacientes|Where-Object centroId -ne 'CEN-02').Count-eq 0) 'Second center has its own waiting list'
+    Check ((Request Get '/api/lista-espera?centroId=CEN-02' $secLimited).status-eq 403) 'Waiting list cannot cross unauthorized centers'
+    Check ((Request Get '/api/pacientes/PAC-901/resumen' $sec).status-eq 200 -and
+        (Request Get '/api/pacientes/PAC-901/resumen?centroId=CEN-01' $sec).status-eq 403 -and
+        (Request Get '/api/pacientes/PAC-901/resumen' $secLimited).status-eq 403) 'Administrative access uses authorized center or explicit selection'
+    Check ((Request Get '/api/citas/buscar?q=PAC-9&centroId=CEN-02&tamanoPagina=100' $sec).body.total-eq 12) 'Multicenter secretary can search second center across days'
+    Check ((Request Get '/api/citas/buscar?q=PAC-9&centroId=CEN-02' $secLimited).status-eq 403) 'Restricted secretary cannot search second center'
     $waiting=Request Get '/api/lista-espera?centroId=CEN-01' $sec
     Check ($waiting.status-eq 200 -and @($waiting.body.pacientes).Count-eq 38 -and @($waiting.body.pacientes|Where-Object centroId -ne 'CEN-01').Count-eq 0) 'Waiting list: 38 active entries scoped by center'
     $m=Login 'medico.demo' $med
@@ -83,8 +107,8 @@ try{
     # BE-17: individual demo accounts still intentionally use the same configured
     # demo-only password. Each session and professional binding is isolated.
     $namedDoctorLogins=@('medico.felipe.vidal','medico.tomas.araya','medico.javier.vega','medico.javier.vidal',
-        'medico.paula.fuentes','medico.fernanda.munoz','medico.diego.araya','medico.camila.vega')
-    foreach($number in 1..8){
+        'medico.paula.fuentes','medico.fernanda.munoz','medico.diego.araya','medico.camila.vega','medico.tomas.soto','medico.isabel.campos')
+    foreach($number in 1..10){
         $prof='PROF-{0:D2}' -f $number
         $login=$namedDoctorLogins[$number-1]
         $doctorSession=New-Object Microsoft.PowerShell.Commands.WebRequestSession
@@ -97,22 +121,49 @@ try{
         Check ($alias.status-eq 200 -and $alias.body.usuarioId-eq $doctor.body.usuarioId) "Legacy alias $prof resolves to the same account"
         $me=(Request Get '/api/auth/me' $doctorSession).body
         Check ($me.profesionalId-eq $prof -and $me.usuarioId-eq "MED-$prof") "Session $prof ignores forged actor header"
-        $mine=(Request Get '/api/medicos/me/agenda?fecha=2026-12-16&centroId=CEN-01' $doctorSession).body
+        $doctorCenter=if($number-le 8){'CEN-01'}else{'CEN-02'}
+        $foreignCenter=if($number-le 8){'CEN-02'}else{'CEN-01'}
+        $doctorAgenda="/api/medicos/me/agenda?fecha=2026-12-16&centroId=$doctorCenter"
+        $mine=(Request Get $doctorAgenda $doctorSession).body
         Check (@($mine.citas).Count-gt 0 -and @($mine.citas|Where-Object profesionalId -ne $prof).Count-eq 0) "Agenda isolated for $prof"
         $mineSearch=(Request Get '/api/citas/buscar?q=pac&tamanoPagina=100' $doctorSession).body
         Check ($mineSearch.total-gt 0 -and @($mineSearch.citas|Where-Object {$_.profesional.profesionalId-ne $prof}).Count-eq 0) "Search isolated for $prof"
-        $otherProf=if($number-eq 1){'PROF-02'}else{'PROF-01'}
-        Check ((Request Get "$agenda&profesionalId=$otherProf" $doctorSession).status-eq 403) "Cross-professional agenda denied for $prof"
+        $otherProf=if($number-eq 1){'PROF-02'}elseif($number-eq 9){'PROF-10'}elseif($number-eq 10){'PROF-09'}else{'PROF-01'}
+        Check ((Request Get "$doctorAgenda&profesionalId=$otherProf" $doctorSession).status-eq 403) "Cross-professional agenda denied for $prof"
+        Check ((Request Get "/api/agenda?fecha=2026-12-16&centroId=$foreignCenter" $doctorSession).status-eq 403) "Cross-center agenda denied for $prof"
+        if($number-eq 9){$med2=$doctorSession}
         if($number-ne 1){
             Check ((Request Get '/api/citas/CIT-0068/atencion' $doctorSession).status-eq 403) "Foreign visit denied for $prof"
         }
     }
     $doctorSql='SELECT count(*) || '','' || count(DISTINCT "ProfessionalId") || '','' || count(DISTINCT "Login") || '','' || count(DISTINCT "PasswordHash") FROM "DemoUsers" WHERE "Role"=''medico'';'
     $doctorBindings=$doctorSql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
-    Check ($LASTEXITCODE-eq 0 -and ($doctorBindings|Out-String).Trim()-eq '8,8,8,8') 'Eight unique named doctor identities, eight distinct salted password hashes'
+    Check ($LASTEXITCODE-eq 0 -and ($doctorBindings|Out-String).Trim()-eq '10,10,10,10') 'Ten unique named doctor identities, ten distinct salted password hashes'
     $indexSql='SELECT count(*) FROM pg_indexes WHERE indexname=''ux_demo_user_professional'' AND indexdef LIKE ''CREATE UNIQUE INDEX%'';'
     $uniqueIndex=$indexSql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
     Check ($LASTEXITCODE-eq 0 -and ($uniqueIndex|Out-String).Trim()-eq '1') 'Database enforces one account per professional'
+
+    # BE-19: mutations infer the center from the stored resource, never an actor
+    # header. Preserve the same session and identity across both centers.
+    $c02='/api/citas/CIT-DEMO-C02-001/transiciones'
+    Check ((Request Post $c02 $secLimited @{destino='cancelada';version=1} $true 'SEC-DEMO-01').status-eq 403) 'Forged multicenter actor cannot cancel second-center appointment'
+    Check ((Request Post "${c02}?centroId=CEN-01" $sec @{destino='cancelada';version=1}).status-eq 403) 'Conflicting resource center denied'
+    $cancel2=Request Post $c02 $sec @{destino='cancelada';version=1}
+    Check ($cancel2.status-eq 200 -and $cancel2.body.cupoLiberado.centroId-eq 'CEN-02') 'Same secretary cancels a second-center appointment'
+    $slot2=$cancel2.body.cupoLiberado.id
+    $rank2=(Request Get "/api/cupos/$slot2/candidatos" $sec).body
+    Check ($rank2.recomendado.pacienteId-eq 'PAC-070' -and $rank2.recomendado.centroId-eq 'CEN-02' -and
+        @($rank2.siguientes|Where-Object centroId -ne 'CEN-02').Count-eq 0) 'Second-center recovery only ranks same-center candidates'
+    Check ((Request Get "/api/cupos/$slot2/candidatos" $secLimited).status-eq 403) 'Restricted secretary cannot inspect second-center slot'
+    Check ((Request Post "/api/cupos/$slot2/ofertas" $sec @{pacienteId='PAC-022'}).status-eq 409) 'Even multicenter secretary cannot offer slot to other-center candidate'
+    $offer2=Request Post "/api/cupos/$slot2/ofertas" $sec @{pacienteId='PAC-070'}
+    Check ($offer2.status-eq 200 -and $offer2.body.actorId-eq 'SEC-DEMO-01') 'Second-center offer keeps authenticated secretary identity'
+    Check ((Request Post "/api/ofertas/$($offer2.body.id)/respuesta" $secLimited @{respuesta='acepto'}).status-eq 403) 'Restricted secretary cannot accept second-center offer'
+    $recover2=Request Post "/api/ofertas/$($offer2.body.id)/respuesta" $sec @{respuesta='acepto'}
+    Check ($recover2.status-eq 200 -and $recover2.body.citaCreada.centroId-eq 'CEN-02' -and
+        $recover2.body.citaCreada.origen.creadaPor.usuarioId-eq 'SEC-DEMO-01' -and $recover2.body.citaCreada.profesionalId-eq 'PROF-09') 'Second-center recovered appointment retains center, doctor and same secretary'
+    Check ((Request Get '/api/notificaciones/resumen' $med2).body.total-eq 2 -and (Request Get '/api/notificaciones/resumen' $med).body.total-eq 0) 'Second-center notifications isolated from first-center doctor'
+    Check ((Request Get $agenda $sec).status-eq 200) 'Same session can return to first center after second-center operations'
 
     # BE-16: the reference date is 16-Dec. Confirmation/cancellation are still allowed.
     $futureAgenda='/api/agenda?fecha=2026-12-17&centroId=CEN-01'
@@ -145,6 +196,9 @@ try{
     Wait-Api
     $reference=(Request Get '/api/sistema/reloj' $sec).body
     Check (([DateTimeOffset]$reference.ahora).ToString('yyyy-MM-dd')-eq '2026-12-16') 'Demo restart resets clock, not saved data'
+    $saved2=(Request Get $agenda2 $sec).body.citas|Where-Object id -eq $recover2.body.citaCreada.id
+    Check ($saved2.centroId-eq 'CEN-02' -and $saved2.estado-eq 'agendada' -and (Request Get '/api/auth/me' $sec).body.centros.Count-eq 2 -and
+        (Request Get '/api/notificaciones/resumen' $med2).body.total-eq 2) 'Second-center recovery, authorization and notices persist across restart'
     $nameSql='SELECT "Login" FROM "DemoUsers" WHERE "Role"=''medico'' ORDER BY "ProfessionalId";'
     $migratedLogins=@($nameSql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A)
     Check ($LASTEXITCODE-eq 0 -and ($migratedLogins -join ',')-eq ($namedDoctorLogins -join ',')) 'Existing technical login names upgraded in place after restart'
@@ -162,10 +216,13 @@ try{
     $logs=docker compose -p $project -f backend/compose.yml logs api
     Check ($LASTEXITCODE-eq 0 -and ($logs|Out-String)-match 'future appointments with attendance states') 'Startup detects future persisted attendance without rewriting history'
     Check ((Request Post '/api/demo/escenarios/CA1' $sec).status-eq 200) 'Authorized isolated reset preserves session'
+    Check ((Request Get $agenda2 $sec).body.citas.Count-eq 4 -and (Request Get '/api/auth/me' $sec).body.centros.Count-eq 2 -and
+        (Request Get '/api/lista-espera?centroId=CEN-02' $sec).body.pacientes.Count-eq 4) 'Reset restores second-center baseline and preserves multicenter grants'
+    Write-Host 'PASS: BE-19 same secretary, second center, recovery, persistence and isolation.' -ForegroundColor Green
     $search='/api/citas/buscar?q=pac'
     Check ((Request Get $search $anon).status-eq 401) 'Search requires session'
     Check ((Request Get $search $jef).status-eq 403) 'Manager cannot search patients'
-    Check ((Request Get "$search&centroId=CEN-02" $sec).status-eq 403) 'Search cannot cross centers'
+    Check ((Request Get "$search&centroId=CEN-02" $secLimited).status-eq 403) 'Search cannot cross unauthorized centers'
     Check ((Request Get "$search&profesionalId=PROF-02" $med).status-eq 403) 'Search cannot cross doctors'
     $own=(Request Get "$search&usuarioId=SEC-DEMO-01&tamanoPagina=100" $med).body
     Check ($own.total-gt 0 -and @($own.citas|Where-Object {$_.profesional.profesionalId-ne 'PROF-01'}).Count-eq 0) 'Search ignores forged actor'
@@ -198,7 +255,7 @@ try{
     # BE-18: an isolated reset must clear only this demo's notification history.
     $noticePath='/api/notificaciones'
     $noticeSummary='/api/notificaciones/resumen'
-    $noticeOther=$doctorSession # Last doctor tested is PROF-08.
+    $noticeOther=$doctorSession # Last doctor tested is PROF-10 in CEN-02.
     Check ((Request Get $noticePath $anon).status-eq 401) 'Notifications require authentication'
     Check ((Request Get $noticePath $sec).status-eq 403) 'Secretary cannot read doctor notifications'
     Check ((Request Get $noticeSummary $jef).status-eq 403) 'Manager cannot read doctor notifications'
@@ -223,7 +280,7 @@ try{
         Check ($p.status-eq 200 -and $p.body.nombreCompleto -and $p.body.datosFicticios -and $p.body.contacto.correo-like '*@example.invalid') 'Secretary administrative profile'
         $h=Request Get '/api/pacientes/PAC-014/asistencias' $sec
         Check ($h.status-eq 200 -and @($h.body.asistencias).Count-gt 0 -and @($h.body.asistencias|Where-Object fuente -ne 'original').Count-eq 0) 'Attendance source preserved'
-        Check ((Request Get '/api/pacientes/PAC-070/resumen' $sec).status-eq 403) 'Other center administrative profile denied'
+        Check ((Request Get '/api/pacientes/PAC-070/resumen' $secLimited).status-eq 403) 'Other center administrative profile denied to restricted secretary'
         Check ((Request Get '/api/pacientes/PAC-014/ficha' $sec).status-eq 403) 'Secretary denied clinical record'
         Check ((Request Get '/api/pacientes/PAC-014/ficha' $med).status-eq 403) 'Doctor denied before care relationship'
         Check ((Request Get '/api/pacientes/PAC-014/ficha' $jef).status-eq 403) 'Manager denied clinical record'

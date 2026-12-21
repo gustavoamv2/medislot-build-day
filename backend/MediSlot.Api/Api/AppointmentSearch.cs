@@ -11,7 +11,8 @@ public static partial class Endpoints
         MediSlotDbContext db,HttpContext http,CancellationToken ct)
     {
         var user=DemoAuth.Current(http)!;
-        if((centroId!=null && centroId!=user.CenterId) ||
+        var center=DemoAuth.EffectiveCenter(http)!;
+        if((centroId!=null && centroId!=center) ||
            (user.Role=="medico" && profesionalId!=null && profesionalId!=user.ProfessionalId))
             return Error(http,403,"ACCESO_DENEGADO","Agenda fuera de tu ámbito.");
         var page=pagina??1;
@@ -26,7 +27,7 @@ public static partial class Endpoints
             return Error(http,400,"BUSQUEDA_INVALIDA","Ingresa un nombre o código PAC de hasta 120 caracteres.");
         var term=string.Join(" ",q.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries)).Normalize();
 
-        var scope=db.Appointments.AsNoTracking().Where(a=>a.CenterId==user.CenterId);
+        var scope=db.Appointments.AsNoTracking().Where(a=>a.CenterId==center);
         if(user.Role=="medico") scope=scope.Where(a=>a.ProfessionalId==user.ProfessionalId);
         if(profesionalId!=null) scope=scope.Where(a=>a.ProfessionalId==profesionalId);
         if(estado!=null) scope=scope.Where(a=>a.State==estado);

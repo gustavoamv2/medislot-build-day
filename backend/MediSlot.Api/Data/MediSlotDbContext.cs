@@ -19,6 +19,7 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
     public DbSet<ProfessionalProfile> ProfessionalProfiles => Set<ProfessionalProfile>();
     public DbSet<DemoUser> DemoUsers => Set<DemoUser>();
     public DbSet<DemoSession> DemoSessions => Set<DemoSession>();
+    public DbSet<SecretaryCenterGrant> SecretaryCenterGrants => Set<SecretaryCenterGrant>();
     public DbSet<ClinicalEncounter> ClinicalEncounters => Set<ClinicalEncounter>();
     public DbSet<ClinicalObservation> ClinicalObservations => Set<ClinicalObservation>();
     public DbSet<ClinicalAccessEvent> ClinicalAccessEvents => Set<ClinicalAccessEvent>();
@@ -62,6 +63,8 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
             .HasFilter("\"ProfessionalId\" IS NOT NULL").HasDatabaseName("ux_demo_user_professional");
         b.Entity<DemoSession>().ToTable("DemoSessions").HasKey(x=>x.TokenHash);
         b.Entity<DemoSession>().HasOne<DemoUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<SecretaryCenterGrant>().ToTable("SecretaryCenterGrants").HasKey(x=>new{x.UserId,x.CenterId});
+        b.Entity<SecretaryCenterGrant>().HasOne<DemoUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<ClinicalEncounter>().ToTable("ClinicalEncounters").HasKey(x=>x.Id);
         b.Entity<ClinicalEncounter>().HasOne<Patient>().WithMany().HasForeignKey(x=>x.PatientId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<ClinicalEncounter>().HasOne<Professional>().WithMany().HasForeignKey(x=>x.ProfessionalId).OnDelete(DeleteBehavior.Restrict);
