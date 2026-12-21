@@ -102,3 +102,17 @@ test('FE-14 y FE-16: columnas con nombre del profesional; secretaría no finaliz
   await expect(panel.getByRole('button', { name: 'Marcar como atendida' })).toHaveCount(0);
   await expect(panel).toContainText('El médico registra y finaliza la atención desde su agenda.');
 });
+
+test('FE-12: el encabezado de la atención muestra la especialidad que entrega el servidor', async ({ page, api }) => {
+  expect((await api.mover('CIT-0050', '2026-12-16', 'llego')).ok()).toBe(true);
+  await api.cambiarA('medico.demo');
+  const estado = await (await api.http.get('/api/citas/CIT-0050/atencion')).json();
+  test.skip(!estado.especialidad, 'El API aún no entrega la especialidad en la atención (BE-13).');
+  await page.goto('/mi-agenda');
+  await page.locator('a[href^="/mi-agenda/citas/CIT-0050/atencion"]').click();
+  const fila = (rotulo: string) =>
+    page.getByTestId('identificacion').locator('dl > div').filter({ has: page.getByText(rotulo, { exact: true }) }).locator('dd');
+  await expect(fila('Especialidad')).toHaveText(estado.especialidad.valor);
+  await expect(fila('Centro médico')).not.toHaveText('No disponible');
+  await expect(fila('Fecha de atención')).toHaveText(/16-12-2026 \d\d:\d\d/);
+});
