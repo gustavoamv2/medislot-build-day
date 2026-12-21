@@ -106,7 +106,8 @@ public sealed class Views(MediSlotDbContext db,DemoClock clock,IHttpContextAcces
         }
         return app.Select(x=>new CitaDto(x.Id,DemoClock.Local(x.StartUtc),DemoClock.Local(x.EndUtc),x.PatientId,x.ProfessionalId,x.BoxId,x.CenterId,
             Specialty(specs[x.SpecialtyCode]),x.ConsultationTypeCode,x.IdentifierTypeCode,x.State,risks[x.PatientId],
-            User?.Role=="medico"?[]:User?.Role=="secretaria"?Policies.Actions(x.State).Where(a=>a!="atendida").ToArray():Policies.Actions(x.State),x.Version,slots.FirstOrDefault(s=>s.OriginAppointmentId==x.Id||s.RecoveredAppointmentId==x.Id)?.Id,
+            User?.Role=="medico"?[]:Policies.Actions(x.State).Where(a=>Policies.CanRecordStateOnDate(a,x.StartUtc,now)&&
+                (User?.Role!="secretaria"||a!="atendida")).ToArray(),x.Version,slots.FirstOrDefault(s=>s.OriginAppointmentId==x.Id||s.RecoveredAppointmentId==x.Id)?.Id,
             identities.GetValueOrDefault(x.PatientId),Enriched?ProfessionalIdentity(x.ProfessionalId,professionals.GetValueOrDefault(x.ProfessionalId)):null,origins.GetValueOrDefault(x.Id))).ToArray();
     }
     public async Task<CupoDto> Slot(Slot s,DateTime now,CancellationToken ct)

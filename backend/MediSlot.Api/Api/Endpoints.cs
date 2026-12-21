@@ -124,6 +124,8 @@ public static partial class Endpoints
         if(a.Version!=request.Version) return Error(http,409,"VERSION_CONFLICTO","La cita cambió. Actualiza la agenda.");
         if(!Policies.CanTransition(a.State,request.Destino)) return Error(http,409,"TRANSICION_INVALIDA",$"No se permite pasar de {a.State} a {request.Destino}.");
         var now=clock.UtcNow;
+        if(!Policies.CanRecordStateOnDate(request.Destino,a.StartUtc,now))
+            return Error(http,409,"CITA_FECHA_FUTURA","No se puede registrar asistencia o resultado antes de la fecha de la cita.");
         var previous=a.State; a.State=request.Destino; a.Version++;
         db.AppointmentEvents.Add(new(){Id=Guid.NewGuid().ToString("N"),AppointmentId=a.Id,ActorId=actor.Id,FromState=previous,ToState=a.State,OccurredAtUtc=now,CorrelationId=http.TraceIdentifier});
         Slot? slot=null;

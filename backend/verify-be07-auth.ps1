@@ -15,6 +15,35 @@ function Request([string]$method,[string]$path,$session,$body=$null,[bool]$csrf=
     try{$res=Invoke-WebRequest @params; $data=$null; if($res.Content){$data=$res.Content|ConvertFrom-Json}; return [pscustomobject]@{status=[int]$res.StatusCode;body=$data}}
     catch{if($_.Exception.Response){return [pscustomobject]@{status=[int]$_.Exception.Response.StatusCode;body=$null}};throw}
 }
+# Invoke-WebRequest on Windows PowerShell 5.1 can discard HTTP error bodies.
+# Use HttpClient for assertions that inspect the complete ProblemDetails response,
+# reusing exactly the existing authenticated WebRequestSession cookie container.
+Add-Type -AssemblyName System.Net.Http
+function RequestProblem([string]$path,$session,$body){
+    $handler=[System.Net.Http.HttpClientHandler]::new()
+    $handler.CookieContainer=$session.Cookies
+    $handler.UseCookies=$true
+    $client=[System.Net.Http.HttpClient]::new($handler)
+    $client.Timeout=[TimeSpan]::FromSeconds(30)
+    $req=[System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Post,"$base$path")
+    try{
+        $req.Headers.Add('Idempotency-Key',[guid]::NewGuid().ToString('N'))
+        $req.Headers.Add('X-Usuario-Id','SEC-DEMO-02')
+        $req.Headers.Add('X-MediSlot-CSRF','1')
+        $req.Content=[System.Net.Http.StringContent]::new(($body|ConvertTo-Json -Compress),[Text.Encoding]::UTF8,'application/json')
+        $res=$client.SendAsync($req).Result
+        try{
+            $raw=$res.Content.ReadAsStringAsync().Result
+            $data=$null
+            if($raw){try{$data=$raw|ConvertFrom-Json -ErrorAction Stop}catch{}}
+            [pscustomobject]@{status=[int]$res.StatusCode;type=$res.Content.Headers.ContentType.MediaType;body=$data}
+        }finally{$res.Dispose()}
+    }finally{$req.Dispose();$client.Dispose()}
+}
+function CheckFutureProblem($response,[string]$label){
+    Check ($response.status-eq 409 -and $response.type-eq 'application/problem+json' -and
+        $response.body.status-eq 409 -and $response.body.codigo-eq 'CITA_FECHA_FUTURA' -and $response.body.correlationId) "$label (HTTP $($response.status); code $($response.body.codigo); type $($response.type))"
+}
 function Login([string]$user,$session){Request 'Post' '/api/auth/login' $session @{usuario=$user;contrasena=$env:MEDISLOT_DEMO_PASSWORD}}
 function Wait-Api{for($i=0;$i-lt 60;$i++){try{if((Invoke-RestMethod -Uri "$base/health" -TimeoutSec 2).status-eq 'ok'){return}}catch{};Start-Sleep -Seconds 2};docker compose -p $project -f backend/compose.yml logs --tail 80 api;throw 'API unavailable.'}
 Push-Location $root
@@ -51,6 +80,40 @@ try{
     Check ($j.status-eq 200 -and $j.body.rol-eq 'jefatura') 'Manager authenticated'
     Check ((Request Get $agenda $jef).status-eq 403) 'Manager cannot read individual agenda'
     Check ((Request Get '/api/reportes/cupos?desde=2026-12-16&hasta=2026-12-18&centroId=CEN-01' $jef).status-eq 200) 'Manager aggregate report accessible'
+    # BE-16: the reference date is 16-Dec. Confirmation/cancellation are still allowed.
+    $futureAgenda='/api/agenda?fecha=2026-12-17&centroId=CEN-01'
+    $future=(Request Get $futureAgenda $sec).body.citas|Where-Object id -eq 'CIT-0068'
+    Check ($future.estado-eq 'confirmada' -and $future.accionesPermitidas -contains 'cancelada' -and
+        $future.accionesPermitidas -notcontains 'llego' -and $future.accionesPermitidas -notcontains 'no_asistio') 'Future date filters attendance actions, not cancellation'
+    foreach($dest in 'llego','no_asistio'){
+        $blocked=RequestProblem '/api/citas/CIT-0068/transiciones' $sec @{destino=$dest;version=$future.version}
+        CheckFutureProblem $blocked "Future date rejects $dest with ProblemDetails"
+    }
+    $unchanged=(Request Get $futureAgenda $sec).body.citas|Where-Object id -eq 'CIT-0068'
+    Check ($unchanged.estado-eq $future.estado -and $unchanged.version-eq $future.version) 'Rejected attendance does not change state or version'
+    $pending=(Request Get $futureAgenda $sec).body.citas|Where-Object id -eq 'CIT-0061'
+    $cf=Request Post '/api/citas/CIT-0061/transiciones' $sec @{destino='confirmada';version=$pending.version}
+    Check ($cf.status-eq 200 -and $cf.body.cita.estado-eq 'confirmada') 'Future confirmation allowed'
+    $cfCancel=Request Post '/api/citas/CIT-0061/transiciones' $sec @{destino='cancelada';version=$cf.body.cita.version}
+    Check ($cfCancel.status-eq 200 -and $cfCancel.body.cupoLiberado) 'Future cancellation still releases eligible slot'
+    # Simulate a persisted arrival from the next day and a demo restart returning to
+    # its reference date. No synthetic state is written directly to the database.
+    Check ((Request Post '/api/demo/reloj' $sec @{ahora='2026-12-17T09:00:00-03:00'}).status-eq 200) 'Advance isolated business clock'
+    $arrival=Request Post '/api/citas/CIT-0068/transiciones' $sec @{destino='llego';version=$future.version}
+    Check ($arrival.status-eq 200 -and $arrival.body.cita.estado-eq 'llego') 'Same calendar date arrival allowed'
+    docker compose -p $project -f backend/compose.yml restart api
+    if($LASTEXITCODE-ne 0){throw 'Demo API restart failed.'}
+    Wait-Api
+    $reference=(Request Get '/api/sistema/reloj' $sec).body
+    Check (([DateTimeOffset]$reference.ahora).ToString('yyyy-MM-dd')-eq '2026-12-16') 'Demo restart resets clock, not saved data'
+    $futureVisit=Request Get '/api/citas/CIT-0068/atencion' $med
+    Check ($futureVisit.status-eq 200 -and $futureVisit.body.estado-eq 'llego' -and -not $futureVisit.body.puedeRegistrar) 'Persisted future arrival is retained; closing action disabled'
+    $blockedVisit=RequestProblem '/api/citas/CIT-0068/atencion' $med @{version=$futureVisit.body.version;motivo='Simulated reason';hallazgos='Simulated findings';resultado='Simulated outcome'}
+    CheckFutureProblem $blockedVisit 'Future medical close rejected with ProblemDetails'
+    $preserved=(Request Get '/api/citas/CIT-0068/atencion' $med).body
+    Check ($preserved.estado-eq 'llego' -and $preserved.version-eq $futureVisit.body.version -and $null-eq $preserved.atencion) 'Blocked close preserves persisted state and leaves no clinical note'
+    $logs=docker compose -p $project -f backend/compose.yml logs api
+    Check ($LASTEXITCODE-eq 0 -and ($logs|Out-String)-match 'future appointments with attendance states') 'Startup detects future persisted attendance without rewriting history'
     Check ((Request Post '/api/demo/escenarios/CA1' $sec).status-eq 200) 'Authorized isolated reset preserves session'
     $search='/api/citas/buscar?q=pac'
     Check ((Request Get $search $anon).status-eq 401) 'Search requires session'

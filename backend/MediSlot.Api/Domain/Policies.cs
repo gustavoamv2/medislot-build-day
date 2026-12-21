@@ -12,6 +12,10 @@ public static class Policies
         _ => []
     };
     public static bool CanTransition(string from, string to) => Actions(from).Contains(to, StringComparer.Ordinal);
+    // Admission/outcome states cannot be recorded for a future local calendar day.
+    // Confirmation and cancellation remain valid before the appointment date.
+    public static bool CanRecordStateOnDate(string state,DateTime startUtc,DateTime nowUtc) =>
+        state is not ("llego" or "atendida" or "no_asistio") || DemoClock.LocalDate(startUtc)<=DemoClock.LocalDate(nowUtc);
     public static bool ReleasesSlot(string state, DateTime startUtc, DateTime nowUtc)
         => state == "cancelada" && startUtc - nowUtc >= TimeSpan.FromMinutes(60);
     public static int PriorityRank(string priority) => priority switch

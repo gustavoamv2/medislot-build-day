@@ -66,6 +66,13 @@ await using (var scope = app.Services.CreateAsyncScope())
     var dataPath = builder.Configuration["DataPath"] ?? Path.Combine(app.Environment.ContentRootPath, "../../data");
     await scope.ServiceProvider.GetRequiredService<SeedImporter>().ImportAsync(Path.GetFullPath(dataPath));
     if(DemoAuth.Clinical(builder.Configuration)) await DemoIdentitySeed.EnsureAsync(db,builder.Configuration);
+    // A saved demo can outlive the simulated clock. Detect inconsistent future states,
+    // but never rewrite imported or previously audited clinical history on startup.
+    var clock=scope.ServiceProvider.GetRequiredService<DemoClock>();
+    var nextDay=DemoClock.StartOfDayUtc(DemoClock.LocalDate(clock.UtcNow).AddDays(1));
+    var futureAttendance=await db.Appointments.AsNoTracking().CountAsync(a=>a.StartUtc>=nextDay&&
+        (a.State=="llego"||a.State=="atendida"||a.State=="no_asistio"));
+    if(futureAttendance>0) app.Logger.LogWarning("Found {Count} future appointments with attendance states relative to the business clock; preserved unchanged.",futureAttendance);
 }
 app.UseRouting();
 app.UseRateLimiter();
