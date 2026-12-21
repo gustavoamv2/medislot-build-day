@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $compose=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'compose.yml')).Path
 # Never look at or stop the integration project, default demo, or third parties.
 # Only generated isolated verification project names and Compose default networks.
-$pattern='^medislot-be(?:02-(?:ranking|late)|03|04|05|06|07)-[0-9a-f]{8}$'
+$pattern='^medislot-be(?:02-(?:ranking|late)|03|04|05|06|07|21-(?:upgrade|hosted))-[0-9a-f]{8}$'
 function Test-StoppedVerificationProject([string]$project){
     if($project -cnotmatch $pattern){return $false}
     $containerIds=@(docker ps -aq --filter "label=com.docker.compose.project=$project")

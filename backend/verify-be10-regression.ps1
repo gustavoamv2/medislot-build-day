@@ -1,3 +1,4 @@
+param([switch]$IncludeVisit,[switch]$IncludeRateLimit)
 $ErrorActionPreference='Stop'
 $oldMode=$env:MEDISLOT_AUTH_MODE;$oldPassword=$env:MEDISLOT_DEMO_PASSWORD;$oldDb=$env:MEDISLOT_DB_NAME;$oldReset=$env:MEDISLOT_ALLOW_DEMO_RESET
 # The original challenge verification deliberately exercises the legacy local-only API.
@@ -17,7 +18,7 @@ try {
     Write-Host '=== BE-06: baseline counts and deterministic administrative profiles ===' -ForegroundColor Cyan
     & (Join-Path $PSScriptRoot 'verify-be06-profiles.ps1')
     Write-Host '=== BE-07/08/09: authenticated clinical workflows and privacy ===' -ForegroundColor Cyan
-    & (Join-Path $PSScriptRoot 'verify-be07-auth.ps1') -IncludeClinical
+    & (Join-Path $PSScriptRoot 'verify-be07-auth.ps1') -IncludeClinical -IncludeVisit:$IncludeVisit -IncludeRateLimit:$IncludeRateLimit
     Write-Host 'PASS: BE-10 complete backend regression; CA1-CA5, concurrency, accounting and authenticated clinical workflow.' -ForegroundColor Green
 }finally{
     $env:MEDISLOT_AUTH_MODE=$oldMode;$env:MEDISLOT_DEMO_PASSWORD=$oldPassword;$env:MEDISLOT_DB_NAME=$oldDb;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset

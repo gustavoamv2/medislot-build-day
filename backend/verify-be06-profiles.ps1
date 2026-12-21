@@ -39,6 +39,12 @@ SELECT (SELECT count(*) FROM "Appointments") || ',' ||
        (SELECT count(*) FROM "ProfessionalProfiles");
 '@
     Check ($counts-eq '153,40,396,132,132,8,8') 'Original counts and one profile per patient/professional'
+    $catalogCounts=Query @'
+SELECT (SELECT count(*) FROM "Slots") || ',' || (SELECT count(*) FROM "Specialties") || ',' ||
+       (SELECT count(*) FROM "ConsultationTypes") || ',' || (SELECT count(*) FROM "IdentifierTypes") || ',' ||
+       (SELECT count(*) FROM "Regions") || ',' || (SELECT count(*) FROM "Communes");
+'@
+    Check ($catalogCounts-eq '0,76,2,7,16,346') 'BE-01 baseline slots and official catalog counts'
     $bad=Query @'
 SELECT count(*) FROM "PatientProfiles" WHERE NOT "IsSynthetic" OR "Email" NOT LIKE '%@example.invalid'
   OR "Phone" IS NOT NULL OR "GivenNames" = '' OR "FamilyName" = '' OR "SecondFamilyName" = '';

@@ -1,0 +1,45 @@
+# Isolated hosted-mode API smoke ONLY. No Render, no live DB, no frontend bundle.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: medislot_hosted_smoke
+      POSTGRES_USER: medislot
+      POSTGRES_PASSWORD: ${MEDISLOT_BE21_DB_PASSWORD:?Generated smoke password required}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      PGSSLMODE: require
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        command -v openssl >/dev/null || { echo 'openssl is required in the local postgres:16 image'; exit 69; }
+        mkdir -p /tmp/medislot-tls
+        openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj /CN=medislot-test-db -keyout /tmp/medislot-tls/server.key -out /tmp/medislot-tls/server.crt >/dev/null 2>&1
+        chown -R postgres:postgres /tmp/medislot-tls
+        chmod 600 /tmp/medislot-tls/server.key
+        printf '%s\n' 'local all all trust' 'hostssl all all all scram-sha-256' 'hostnossl all all all reject' > /tmp/medislot-tls/pg_hba.conf
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/medislot-tls/server.crt -c ssl_key_file=/tmp/medislot-tls/server.key -c hba_file=/tmp/medislot-tls/pg_hba.conf
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U medislot -d medislot_hosted_smoke"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - medislot-data:/var/lib/postgresql/data
+  api:
+    image: ${MEDISLOT_BE21_IMAGE:?Validated local API image required}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      HostedDemo: 'true'
+      DemoMode: 'true'
+      Auth__Mode: clinical
+      AllowDemoReset: 'false'
+      Auth__DemoPassword: ${MEDISLOT_BE21_AUTH_PASSWORD:?Generated smoke password required}
+      DATABASE_URL: postgresql://medislot:${MEDISLOT_BE21_DB_PASSWORD:?Generated smoke password required}@db:5432/medislot_hosted_smoke
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:5092:8080'
+volumes:
+  medislot-data:

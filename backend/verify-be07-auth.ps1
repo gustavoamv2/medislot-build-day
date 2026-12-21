@@ -1,4 +1,4 @@
-param([switch]$IncludeClinical,[switch]$IncludeVisit)
+param([switch]$IncludeClinical,[switch]$IncludeVisit,[switch]$IncludeRateLimit)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $oldPort=$env:MEDISLOT_API_PORT;$oldReset=$env:MEDISLOT_ALLOW_DEMO_RESET;$oldDb=$env:MEDISLOT_DB_NAME;$oldMode=$env:MEDISLOT_AUTH_MODE;$oldPassword=$env:MEDISLOT_DEMO_PASSWORD
@@ -421,6 +421,30 @@ WHERE e."PatientId"='PAC-014' AND u."Name"<>'' AND u."Role" IN ('secretaria','me
     }
     Check ((Request Post '/api/auth/logout' $sec).status-eq 204) 'Logout succeeded'
     Check ((Request Get $agenda $sec).status-eq 401) 'Logged-out session denied'
+    if($IncludeRateLimit){
+        # Fresh isolated process, actual configured limiter. A real incorrect
+        # password first, then fast invalid credential requests in the same window.
+        docker compose -p $project -f backend/compose.yml restart api
+        if($LASTEXITCODE-ne 0){throw 'Rate-limit test restart failed.'}
+        Wait-Api
+        $rateSession=New-Object Microsoft.PowerShell.Commands.WebRequestSession
+        $timer=[Diagnostics.Stopwatch]::StartNew()
+        $wrong=RequestProblem '/api/auth/login' $rateSession @{usuario='secretaria.demo';contrasena='incorrecta'}
+        Check ($wrong.status-eq 401 -and $wrong.body.codigo-eq 'CREDENCIALES_INVALIDAS') 'Actual wrong password rejected in rate-limit window'
+        $limited=0;$invalid=1
+        foreach($attempt in 1..34){
+            $result=RequestProblem '/api/auth/login' $rateSession @{usuario='secretaria.demo';contrasena=''}
+            if($result.status-eq 401 -and $result.body.codigo-eq 'CREDENCIALES_INVALIDAS'){$invalid++}
+            elseif($result.status-eq 429 -and $result.type-eq 'application/problem+json' -and $result.body.codigo-eq 'DEMASIADOS_INTENTOS'){$limited++}
+            else{throw "Unexpected login attempt result: $($result.status)"}
+        }
+        Check ($timer.Elapsed.TotalSeconds-lt 60 -and $invalid-eq 30 -and $limited-eq 5) "Fixed window blocks attempts over 30 without changing security controls ($invalid rejected credentials, $limited throttled)"
+        $correct=RequestProblem '/api/auth/login' $rateSession @{usuario='secretaria.demo';contrasena=$env:MEDISLOT_DEMO_PASSWORD}
+        Check ($correct.status-eq 429 -and $correct.body.codigo-eq 'DEMASIADOS_INTENTOS') 'Valid credentials cannot bypass exhausted login window'
+        Check ((Request Get '/api/auth/me' $rateSession).status-eq 401) 'Rate-limited attempts never create sessions'
+        $timer.Stop()
+        Write-Host 'PASS: BE-21 login rate-limit enforcement.' -ForegroundColor Green
+    }
     Write-Host 'PASS: BE-07 authenticated operations, role/center scopes and waiting list.' -ForegroundColor Green
 }finally{
     # Unique project; release subnet and containers, but retain its named DB
