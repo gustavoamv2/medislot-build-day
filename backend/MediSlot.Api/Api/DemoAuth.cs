@@ -64,6 +64,8 @@ public static class DemoAuth
             return Endpoints.Error(http,401,"CREDENCIALES_INVALIDAS","Usuario o contraseña incorrectos.");
         var login=request.Usuario.Trim().ToLowerInvariant();
         var user=await db.DemoUsers.AsNoTracking().SingleOrDefaultAsync(u=>u.Login==login,ct);
+        if(user is null&&DemoIdentitySeed.LegacyProfessionalId(login) is string legacyProf)
+            user=await db.DemoUsers.AsNoTracking().SingleOrDefaultAsync(u=>u.Role=="medico"&&u.ProfessionalId==legacyProf,ct);
         var valid=Hasher.VerifyHashedPassword(user??Dummy,user?.PasswordHash??DummyHash,request.Contrasena)!=PasswordVerificationResult.Failed;
         if(user is null||!valid) return Endpoints.Error(http,401,"CREDENCIALES_INVALIDAS","Usuario o contraseña incorrectos.");
         if(http.Request.Cookies.TryGetValue(Cookie,out var previous)&&previous.Length<=256)

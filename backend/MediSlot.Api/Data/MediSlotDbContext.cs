@@ -57,6 +57,8 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
         b.Entity<ProfessionalProfile>().HasOne<Professional>().WithOne().HasForeignKey<ProfessionalProfile>(x => x.ProfessionalId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<DemoUser>().ToTable("DemoUsers").HasKey(x=>x.Id);
         b.Entity<DemoUser>().HasIndex(x=>x.Login).IsUnique();
+        b.Entity<DemoUser>().HasIndex(x=>x.ProfessionalId).IsUnique()
+            .HasFilter("\"ProfessionalId\" IS NOT NULL").HasDatabaseName("ux_demo_user_professional");
         b.Entity<DemoSession>().ToTable("DemoSessions").HasKey(x=>x.TokenHash);
         b.Entity<DemoSession>().HasOne<DemoUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<ClinicalEncounter>().ToTable("ClinicalEncounters").HasKey(x=>x.Id);

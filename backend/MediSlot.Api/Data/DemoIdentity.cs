@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +28,36 @@ public sealed class DemoSession
 
 public static class DemoIdentitySeed
 {
+    private static string Slug(string value)
+    {
+        var folded=Regex.Replace(value.Normalize(NormalizationForm.FormD),@"\p{M}+","").ToLowerInvariant();
+        return Regex.Replace(folded,@"[^a-z0-9]+",".").Trim('.');
+    }
+
+    private static string DoctorLogin(ProfessionalProfile profile)
+    {
+        var first=Slug(profile.GivenNames.Split(' ',StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()??"");
+        var last=Slug(profile.FamilyName);
+        if(first.Length==0||last.Length==0)
+            throw new InvalidOperationException("Missing demo doctor name for "+profile.ProfessionalId);
+        return $"medico.{first}.{last}";
+    }
+
+    private static string LegacyDoctorLogin(string professionalId)=>
+        professionalId=="PROF-01"?"medico.demo":"medico."+professionalId.ToLowerInvariant()+".demo";
+
+    // Old demo/E2E aliases resolve to the same identity, never another account.
+    internal static string? LegacyProfessionalId(string login)
+    {
+        if(login=="medico.demo") return "PROF-01";
+        const string prefix="medico.";
+        const string suffix=".demo";
+        if(!login.StartsWith(prefix,StringComparison.Ordinal)||!login.EndsWith(suffix,StringComparison.Ordinal)||
+           login.Length<=prefix.Length+suffix.Length) return null;
+        var prof=login.Substring(prefix.Length,login.Length-prefix.Length-suffix.Length).ToUpperInvariant();
+        return Regex.IsMatch(prof,@"^PROF-[0-9]+$")&&LegacyDoctorLogin(prof)==login?prof:null;
+    }
+
     public static async Task EnsureAsync(MediSlotDbContext db, IConfiguration config, CancellationToken ct = default)
     {
         var password = config["Auth:DemoPassword"];
@@ -41,10 +73,35 @@ public static class DemoIdentitySeed
         };
         var profs = await db.Professionals.AsNoTracking().OrderBy(p=>p.Id).ToListAsync(ct);
         var names = await db.ProfessionalProfiles.AsNoTracking().ToDictionaryAsync(p=>p.ProfessionalId, ct);
+        var existingUsers=await db.DemoUsers.ToDictionaryAsync(u=>u.Id,ct);
+        var reserved=new HashSet<string>(users.Select(u=>u.Login),StringComparer.Ordinal);
+        var doctorLogins=new Dictionary<string,string>(StringComparer.Ordinal);
+        // Reserve already migrated named logins before allocating new names, so a
+        // future namesake cannot rename an existing doctor. Resolve collisions by PROF.
+        foreach(var p in profs)
+        {
+            var basis=DoctorLogin(names[p.Id]);
+            var disambiguated=basis+"."+p.Id.ToLowerInvariant();
+            if(existingUsers.TryGetValue("MED-"+p.Id,out var current)&&
+                (current.Login==basis||current.Login==disambiguated))
+            {
+                if(!reserved.Add(current.Login)) throw new InvalidOperationException("Duplicate doctor login.");
+                doctorLogins[p.Id]=current.Login;
+            }
+        }
         foreach (var p in profs)
         {
             var n=names[p.Id];
-            users.Add(new() { Id="MED-"+p.Id, Login=p.Id=="PROF-01"?"medico.demo":"medico."+p.Id.ToLowerInvariant()+".demo",
+            if(!doctorLogins.TryGetValue(p.Id,out var login))
+            {
+                login=DoctorLogin(n);
+                if(!reserved.Add(login))
+                {
+                    login+="."+p.Id.ToLowerInvariant();
+                    if(!reserved.Add(login)) throw new InvalidOperationException("Duplicate doctor login.");
+                }
+            }
+            users.Add(new() { Id="MED-"+p.Id, Login=login,
                 Name=$"{n.GivenNames} {n.FamilyName} {n.SecondFamilyName}", Role="medico", CenterId=p.CenterId, ProfessionalId=p.Id });
         }
         var hasher = new PasswordHasher<DemoUser>();
@@ -56,10 +113,24 @@ public static class DemoIdentitySeed
                 u.PasswordHash=hasher.HashPassword(u,password);
                 db.DemoUsers.Add(u);
             }
-            else if(hasher.VerifyHashedPassword(existing,existing.PasswordHash,password)==PasswordVerificationResult.Failed)
+            else
             {
-                existing.PasswordHash=hasher.HashPassword(existing,password);
-                await db.DemoSessions.Where(s=>s.UserId==u.Id).ExecuteDeleteAsync(ct);
+                if(existing.Role!=u.Role || existing.CenterId!=u.CenterId ||
+                    existing.ProfessionalId!=u.ProfessionalId || existing.CanResetDemo!=u.CanResetDemo)
+                    throw new InvalidOperationException("Demo identity does not match its authorised role, professional or center: "+u.Id);
+                if(existing.Login!=u.Login)
+                {
+                    // Upgrade only the known technical names on the same MED-PROF
+                    // identity; preserve its password hash, sessions and audit references.
+                    if(u.ProfessionalId is null||existing.Login!=LegacyDoctorLogin(u.ProfessionalId))
+                        throw new InvalidOperationException("Unexpected existing login for "+u.Id);
+                    existing.Login=u.Login;
+                }
+                if(hasher.VerifyHashedPassword(existing,existing.PasswordHash,password)==PasswordVerificationResult.Failed)
+                {
+                    existing.PasswordHash=hasher.HashPassword(existing,password);
+                    await db.DemoSessions.Where(s=>s.UserId==u.Id).ExecuteDeleteAsync(ct);
+                }
             }
         }
         await db.DemoSessions.Where(s=>s.ExpiresAtUtc<=DateTime.UtcNow).ExecuteDeleteAsync(ct);

@@ -80,6 +80,40 @@ try{
     Check ($j.status-eq 200 -and $j.body.rol-eq 'jefatura') 'Manager authenticated'
     Check ((Request Get $agenda $jef).status-eq 403) 'Manager cannot read individual agenda'
     Check ((Request Get '/api/reportes/cupos?desde=2026-12-16&hasta=2026-12-18&centroId=CEN-01' $jef).status-eq 200) 'Manager aggregate report accessible'
+    # BE-17: individual demo accounts still intentionally use the same configured
+    # demo-only password. Each session and professional binding is isolated.
+    $namedDoctorLogins=@('medico.felipe.vidal','medico.tomas.araya','medico.javier.vega','medico.javier.vidal',
+        'medico.paula.fuentes','medico.fernanda.munoz','medico.diego.araya','medico.camila.vega')
+    foreach($number in 1..8){
+        $prof='PROF-{0:D2}' -f $number
+        $login=$namedDoctorLogins[$number-1]
+        $doctorSession=New-Object Microsoft.PowerShell.Commands.WebRequestSession
+        $doctor=Login $login $doctorSession
+        Check ($doctor.status-eq 200 -and $doctor.body.rol-eq 'medico' -and
+            $doctor.body.profesionalId-eq $prof -and $doctor.body.usuarioId-eq "MED-$prof") "Named account $login ($prof) authenticates with demo password"
+        $oldLogin=if($number-eq 1){'medico.demo'}else{"medico.$($prof.ToLowerInvariant()).demo"}
+        $aliasSession=New-Object Microsoft.PowerShell.Commands.WebRequestSession
+        $alias=Login $oldLogin $aliasSession
+        Check ($alias.status-eq 200 -and $alias.body.usuarioId-eq $doctor.body.usuarioId) "Legacy alias $prof resolves to the same account"
+        $me=(Request Get '/api/auth/me' $doctorSession).body
+        Check ($me.profesionalId-eq $prof -and $me.usuarioId-eq "MED-$prof") "Session $prof ignores forged actor header"
+        $mine=(Request Get '/api/medicos/me/agenda?fecha=2026-12-16&centroId=CEN-01' $doctorSession).body
+        Check (@($mine.citas).Count-gt 0 -and @($mine.citas|Where-Object profesionalId -ne $prof).Count-eq 0) "Agenda isolated for $prof"
+        $mineSearch=(Request Get '/api/citas/buscar?q=pac&tamanoPagina=100' $doctorSession).body
+        Check ($mineSearch.total-gt 0 -and @($mineSearch.citas|Where-Object {$_.profesional.profesionalId-ne $prof}).Count-eq 0) "Search isolated for $prof"
+        $otherProf=if($number-eq 1){'PROF-02'}else{'PROF-01'}
+        Check ((Request Get "$agenda&profesionalId=$otherProf" $doctorSession).status-eq 403) "Cross-professional agenda denied for $prof"
+        if($number-ne 1){
+            Check ((Request Get '/api/citas/CIT-0068/atencion' $doctorSession).status-eq 403) "Foreign visit denied for $prof"
+        }
+    }
+    $doctorSql='SELECT count(*) || '','' || count(DISTINCT "ProfessionalId") || '','' || count(DISTINCT "Login") || '','' || count(DISTINCT "PasswordHash") FROM "DemoUsers" WHERE "Role"=''medico'';'
+    $doctorBindings=$doctorSql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
+    Check ($LASTEXITCODE-eq 0 -and ($doctorBindings|Out-String).Trim()-eq '8,8,8,8') 'Eight unique named doctor identities, eight distinct salted password hashes'
+    $indexSql='SELECT count(*) FROM pg_indexes WHERE indexname=''ux_demo_user_professional'' AND indexdef LIKE ''CREATE UNIQUE INDEX%'';'
+    $uniqueIndex=$indexSql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
+    Check ($LASTEXITCODE-eq 0 -and ($uniqueIndex|Out-String).Trim()-eq '1') 'Database enforces one account per professional'
+
     # BE-16: the reference date is 16-Dec. Confirmation/cancellation are still allowed.
     $futureAgenda='/api/agenda?fecha=2026-12-17&centroId=CEN-01'
     $future=(Request Get $futureAgenda $sec).body.citas|Where-Object id -eq 'CIT-0068'
@@ -101,11 +135,24 @@ try{
     Check ((Request Post '/api/demo/reloj' $sec @{ahora='2026-12-17T09:00:00-03:00'}).status-eq 200) 'Advance isolated business clock'
     $arrival=Request Post '/api/citas/CIT-0068/transiciones' $sec @{destino='llego';version=$future.version}
     Check ($arrival.status-eq 200 -and $arrival.body.cita.estado-eq 'llego') 'Same calendar date arrival allowed'
+    # Reproduce the previous database login format only inside this isolated test DB.
+    # Restart must upgrade names without changing IDs, stored sessions or credentials.
+    $legacySql='UPDATE "DemoUsers" SET "Login"=CASE WHEN "ProfessionalId"=''PROF-01'' THEN ''medico.demo'' ELSE ''medico.'' || lower("ProfessionalId") || ''.demo'' END WHERE "Role"=''medico'';'
+    $legacySql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -q
+    if($LASTEXITCODE-ne 0){throw 'Failed to stage old demo login fixtures'}
     docker compose -p $project -f backend/compose.yml restart api
     if($LASTEXITCODE-ne 0){throw 'Demo API restart failed.'}
     Wait-Api
     $reference=(Request Get '/api/sistema/reloj' $sec).body
     Check (([DateTimeOffset]$reference.ahora).ToString('yyyy-MM-dd')-eq '2026-12-16') 'Demo restart resets clock, not saved data'
+    $nameSql='SELECT "Login" FROM "DemoUsers" WHERE "Role"=''medico'' ORDER BY "ProfessionalId";'
+    $migratedLogins=@($nameSql|docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A)
+    Check ($LASTEXITCODE-eq 0 -and ($migratedLogins -join ',')-eq ($namedDoctorLogins -join ',')) 'Existing technical login names upgraded in place after restart'
+    $afterUpgrade=(Request Get '/api/auth/me' $med).body
+    Check ($afterUpgrade.usuarioId-eq 'MED-PROF-01' -and $afterUpgrade.profesionalId-eq 'PROF-01') 'Doctor session remains valid after login upgrade'
+    $newNameSession=New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    $newNameLogin=Login $namedDoctorLogins[0] $newNameSession
+    Check ($newNameLogin.status-eq 200 -and $newNameLogin.body.usuarioId-eq 'MED-PROF-01') 'Named login works after upgrade with same demo password'
     $futureVisit=Request Get '/api/citas/CIT-0068/atencion' $med
     Check ($futureVisit.status-eq 200 -and $futureVisit.body.estado-eq 'llego' -and -not $futureVisit.body.puedeRegistrar) 'Persisted future arrival is retained; closing action disabled'
     $blockedVisit=RequestProblem '/api/citas/CIT-0068/atencion' $med @{version=$futureVisit.body.version;motivo='Simulated reason';hallazgos='Simulated findings';resultado='Simulated outcome'}
