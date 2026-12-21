@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Incluye secretaria y jefa ficticias. */
+        /** @description In clinical mode, one row per authorized center for the same authenticated secretary (same id). Optional centroId narrows the rows. Legacy behavior unchanged. */
         get: operations["listarUsuariosDemo"];
         put?: never;
         post?: never;
@@ -28,6 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description In clinical mode, catalog of authorized centers and their professionals/boxes. Optional centroId narrows the catalog; unauthorized center returns 403. Physicians see only their own professional; management sees no individual professionals. */
         get: operations["listarCatalogos"];
         put?: never;
         post?: never;
@@ -78,7 +79,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales. */
+        /** @description Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["transicionarCita"];
         delete?: never;
         options?: never;
@@ -128,7 +129,7 @@ export interface paths {
         };
         get: operations["historialCupo"];
         put?: never;
-        /** @description Servidor valida que paciente sea el primero elegible y no haya pendiente. */
+        /** @description Servidor valida que paciente sea el primero elegible y no haya pendiente. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["iniciarOferta"];
         delete?: never;
         options?: never;
@@ -145,7 +146,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Aceptación atómica: cita nueva agendada, mismo intervalo, profesional, box y centro; original cancelada intacta; cerrar oferta/cupo y entrada de espera. Rechazo/no_contesto crea automáticamente siguiente pendiente si existe. */
+        /** @description Aceptación atómica: cita nueva agendada, mismo intervalo, profesional, box y centro; original cancelada intacta; cerrar oferta/cupo y entrada de espera. Rechazo/no_contesto crea automáticamente siguiente pendiente si existe. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["responderOferta"];
         delete?: never;
         options?: never;
@@ -211,6 +212,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session. */
         post: operations["registrarRecordatorio"];
         delete?: never;
         options?: never;
@@ -394,7 +396,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Perfil administrativo; secretaría en su centro o médico con relación asistencial. */
+        /** @description Administrative access requires a patient relationship within an authorized center. Without centroId, secretaries may access relationships in any authorized center; with centroId, only the selected center. Physicians retain their own care relationship restrictions. */
         get: operations["obtenerPacienteResumen"];
         put?: never;
         post?: never;
@@ -411,7 +413,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Historial original de asistencia separado de datos clínicos simulados. */
+        /** @description Administrative access requires a patient relationship within an authorized center. Without centroId, secretaries may access relationships in any authorized center; with centroId, only the selected center. Physicians retain their own care relationship restrictions. */
         get: operations["obtenerPacienteAsistencias"];
         put?: never;
         post?: never;
@@ -454,6 +456,83 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/citas/buscar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar por PAC parcial o nombre sin distinguir mayúsculas ni tildes
+         * @description Clinical mode: explicit centroId selects one authorized center, otherwise the primary center. Physicians only their own appointments. Date bounds are inclusive in America/Santiago; no date bounds searches every day of the selected center.
+         */
+        get: operations["buscarCitas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notificaciones persistentes del medico de la sesion
+         * @description Orden descendente por fecha de creacion, luego id. No expone contactos ni ficha clinica. soloNoLeidas filtra lista y total; el resumen conserva todos los estados de lectura.
+         */
+        get: operations["listarNotificacionesMedicas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contador de avisos totales y sin leer */
+        get: operations["resumenNotificacionesMedicas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones/{id}/leer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Marcar aviso como leido de forma idempotente
+         * @description Solo propietario de la notificacion. 404 tanto para aviso inexistente como ajeno. No requiere body ni idempotency key.
+         */
+        patch: operations["marcarNotificacionLeida"];
         trace?: never;
     };
 }
@@ -521,6 +600,8 @@ export interface components {
             paciente?: components["schemas"]["PacienteIdentidad"];
             profesional?: components["schemas"]["ProfesionalIdentidad"];
             origen?: components["schemas"]["OrigenCita"];
+            /** @description Persisted appointment events only, in state-transition sequence. Empty for an imported or simulated appointment without recorded operations; absent in legacy or pre-BE-20 replay. */
+            historialEstados?: components["schemas"]["EventoEstadoCita"][];
         };
         Oferta: {
             id: string;
@@ -533,6 +614,8 @@ export interface components {
             respondidaEn: string | null;
             actorRespuestaId: string | null;
             paciente?: components["schemas"]["PacienteIdentidad"];
+            actor?: components["schemas"]["ActorIdentidad"];
+            actorRespuesta?: components["schemas"]["ActorIdentidad"];
         };
         Cupo: {
             id: string;
@@ -550,6 +633,7 @@ export interface components {
             liberadoEn: string;
             ofertaPendiente: components["schemas"]["Oferta"] | null;
             citaRecuperadaId: string | null;
+            liberadoPor?: components["schemas"]["ActorIdentidad"];
         };
         Candidato: {
             pacienteId: string;
@@ -582,6 +666,7 @@ export interface components {
             /** Format: date-time */
             ahora: string;
             citas: components["schemas"]["Cita"][];
+            /** @description Totales del día con todos los filtros salvo estado. */
             totales: {
                 agendada: number;
                 confirmada: number;
@@ -593,6 +678,7 @@ export interface components {
         };
         Catalogos: {
             centros: components["schemas"]["Centro"][];
+            /** @description En modo clínico, secretaria ve su centro, médico solo su PROF y jefatura recibe una lista vacía. */
             profesionales: components["schemas"]["Profesional"][];
             boxes: components["schemas"]["Box"][];
             especialidades: components["schemas"]["Especialidad"][];
@@ -664,6 +750,7 @@ export interface components {
             estado: "pendiente" | "realizado";
             resultado: ("contesto" | "no_contesto") | null;
             registradoEn: string | null;
+            actor?: components["schemas"]["ActorIdentidad"];
         };
         RecordatorioRequest: {
             /** @enum {string} */
@@ -705,13 +792,18 @@ export interface components {
             profesionalId: string;
             nombreCompleto: string | null;
         };
+        /** @description Technical ID persisted in the operational event, with current display name and role resolved from the identity catalog. Null when unavailable. rol is additive for compatibility with pre-BE-20 idempotency receipts. */
         ActorIdentidad: {
             usuarioId: string;
-            nombreCompleto: string;
+            nombreCompleto: string | null;
+            rol?: components["schemas"]["RolClinico"] | null;
         };
         OrigenCita: {
-            /** @enum {string} */
-            tipo: "importada" | "recuperada";
+            /**
+             * @description simulada: additional demonstration fixture, not imported from source CSV and no fabricated creator/date.
+             * @enum {string}
+             */
+            tipo: "importada" | "recuperada" | "simulada";
             creadaEn: string | null;
             creadaPor: components["schemas"]["ActorIdentidad"] | null;
         };
@@ -725,6 +817,7 @@ export interface components {
             usuarioId: string;
             nombreCompleto: string;
             rol: components["schemas"]["RolClinico"];
+            /** @description All centers authorized by the server for this user. The primary demo center is the first item. A secretary may have several; a physician has exactly one. */
             centros: components["schemas"]["CentroSesion"][];
             profesionalId: string | null;
             permisos: string[];
@@ -834,6 +927,8 @@ export interface components {
             datosFicticios: true;
             /** @constant */
             fuente: "simulada";
+            especialidad: components["schemas"]["Especialidad"];
+            actor?: components["schemas"]["ActorIdentidad"];
         };
         EstadoAtencion: {
             citaId: string;
@@ -842,6 +937,7 @@ export interface components {
             version: number;
             puedeRegistrar: boolean;
             atencion: components["schemas"]["AtencionRegistrada"] | null;
+            especialidad: components["schemas"]["Especialidad"];
         };
         RegistroAtencion: {
             version: number;
@@ -849,6 +945,84 @@ export interface components {
             hallazgos: string;
             resultado: string;
             observaciones?: string | null;
+        };
+        CitaBusqueda: {
+            id: string;
+            pacienteId: string;
+            pacienteNombreCompleto: string | null;
+            /** Format: date-time */
+            inicio: string;
+            /** Format: date-time */
+            fin: string;
+            estado: components["schemas"]["EstadoCita"];
+            profesional: components["schemas"]["ProfesionalIdentidad"];
+            especialidad: components["schemas"]["Especialidad"];
+            centro: {
+                id: string;
+                nombre: string;
+            };
+        };
+        PaginaCitas: {
+            pagina: number;
+            tamanoPagina: number;
+            total: number;
+            citas: components["schemas"]["CitaBusqueda"][];
+        };
+        CitaNotificacion: {
+            pacienteId: string;
+            pacienteNombreCompleto: string | null;
+            /** Format: date-time */
+            inicio: string;
+            /** Format: date-time */
+            fin: string;
+            estado: components["schemas"]["EstadoCita"];
+            boxId: string;
+            centro: {
+                id: string;
+                nombre: string;
+            };
+            especialidad: components["schemas"]["Especialidad"];
+        };
+        NotificacionMedica: {
+            id: string;
+            /** @enum {string} */
+            tipo: "cita_creada" | "cita_recuperada" | "cita_reasignada" | "cita_actualizada" | "cita_cancelada";
+            profesionalId: string;
+            citaId: string;
+            /** Format: date-time */
+            creadaEn: string;
+            leida: boolean;
+            /** Format: date-time */
+            leidaEn: string | null;
+            estadoEvento: components["schemas"]["EstadoCita"];
+            cita: components["schemas"]["CitaNotificacion"];
+        };
+        PaginaNotificaciones: {
+            pagina: number;
+            tamanoPagina: number;
+            total: number;
+            notificaciones: components["schemas"]["NotificacionMedica"][];
+        };
+        ResumenNotificaciones: {
+            total: number;
+            noLeidas: number;
+        };
+        LecturaNotificacion: {
+            id: string;
+            /** @constant */
+            leida: true;
+            /** Format: date-time */
+            leidaEn: string;
+        };
+        EventoEstadoCita: {
+            id: string;
+            /** @enum {string} */
+            desde: "creada" | "agendada" | "confirmada" | "llego" | "atendida" | "cancelada" | "no_asistio";
+            hacia: components["schemas"]["EstadoCita"];
+            /** Format: date-time */
+            ocurridaEn: string;
+            actor: components["schemas"]["ActorIdentidad"];
+            correlationId: string;
         };
     };
     responses: never;
@@ -861,7 +1035,10 @@ export type $defs = Record<string, never>;
 export interface operations {
     listarUsuariosDemo: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -926,7 +1103,10 @@ export interface operations {
     };
     listarCatalogos: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1128,7 +1308,10 @@ export interface operations {
     };
     transicionarCita: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -1408,7 +1591,10 @@ export interface operations {
     };
     iniciarOferta: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -1486,7 +1672,10 @@ export interface operations {
     };
     responderOferta: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -1771,7 +1960,10 @@ export interface operations {
     };
     registrarRecordatorio: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header: {
                 /** @description Requerido únicamente en modo legacy; ignorado como autoridad de identidad en modo clínico. */
                 "X-Usuario-Id"?: string;
@@ -2492,7 +2684,10 @@ export interface operations {
     };
     obtenerPacienteResumen: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2550,7 +2745,10 @@ export interface operations {
     };
     obtenerPacienteAsistencias: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Authorized center; 403 if unauthorized. */
+                centroId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2796,6 +2994,247 @@ export interface operations {
             };
             /** @description Conflicto de versión, estado o atención finalizada */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    buscarCitas: {
+        parameters: {
+            query: {
+                q: string;
+                centroId?: string;
+                profesionalId?: string;
+                estado?: components["schemas"]["EstadoCita"];
+                fechaDesde?: string;
+                fechaHasta?: string;
+                pagina?: number;
+                tamanoPagina?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultados en orden de inicio e identificador */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaCitas"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listarNotificacionesMedicas: {
+        parameters: {
+            query?: {
+                soloNoLeidas?: boolean;
+                pagina?: number;
+                tamanoPagina?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pagina de notificaciones del profesional */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaNotificaciones"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    resumenNotificacionesMedicas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conteos del profesional autenticado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenNotificaciones"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    marcarNotificacionLeida: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-MediSlot-CSRF": "1";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado de lectura persistido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LecturaNotificacion"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Sesión requerida en modo clínico */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rol o centro no autorizado; protección CSRF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Recurso no encontrado */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

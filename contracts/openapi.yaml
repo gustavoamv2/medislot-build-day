@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MediSlot API",
-    "version": "1.2.0",
+    "version": "1.6.0",
     "description": "MediSlot Clinical Demo: datos 100 % ficticios. Modo clínico local (5088): cookie HTTP-only, sesión obligatoria salvo login/health, X-MediSlot-CSRF: 1 en mutaciones, permisos por rol y centro. Modo legacy local (5083) solo para regresión del desafío: actor X-Usuario-Id en mutaciones, sin acceso a perfiles ni ficha. Los campos nuevos son opcionales cuando se conservan respuestas legacy. R1–R7 y CA1–CA5 siguen siendo autoridad del backend. Instantes ISO 8601 con offset; zona America/Santiago. BE-11 agrega registro de atención médica de demostración, idempotente y auditado; no es ficha clínica productiva ni prescripción."
   },
   "servers": [
@@ -14,8 +14,18 @@
     "/api/secretarias": {
       "get": {
         "operationId": "listarUsuariosDemo",
-        "description": "Incluye secretaria y jefa ficticias.",
-        "parameters": [],
+        "description": "In clinical mode, one row per authorized center for the same authenticated secretary (same id). Optional centroId narrows the rows. Legacy behavior unchanged.",
+        "parameters": [
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Operación exitosa",
@@ -96,8 +106,18 @@
     "/api/catalogos": {
       "get": {
         "operationId": "listarCatalogos",
-        "description": "",
-        "parameters": [],
+        "description": "In clinical mode, catalog of authorized centers and their professionals/boxes. Optional centroId narrows the catalog; unauthorized center returns 403. Physicians see only their own professional; management sees no individual professionals.",
+        "parameters": [
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Operación exitosa",
@@ -388,7 +408,7 @@
     "/api/citas/{id}/transiciones": {
       "post": {
         "operationId": "transicionarCita",
-        "description": "Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales.",
+        "description": "Valida R1 y versión; la cancelación tardía es válida: HTTP 200, cupoLiberado null y motivoNoLiberacion. No asistencia nunca libera. En modo clínico, secretaría no puede cerrar atendida: el médico debe usar POST /api/citas/{id}/atencion. En legacy se conservan las reglas originales. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session.",
         "parameters": [
           {
             "name": "id",
@@ -427,6 +447,15 @@
               ]
             },
             "description": "Obligatorio en modo clínico; no requerido en modo legacy."
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
           }
         ],
         "responses": {
@@ -704,7 +733,7 @@
     "/api/cupos/{id}/ofertas": {
       "post": {
         "operationId": "iniciarOferta",
-        "description": "Servidor valida que paciente sea el primero elegible y no haya pendiente.",
+        "description": "Servidor valida que paciente sea el primero elegible y no haya pendiente. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session.",
         "parameters": [
           {
             "name": "id",
@@ -743,6 +772,15 @@
               ]
             },
             "description": "Obligatorio en modo clínico; no requerido en modo legacy."
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
           }
         ],
         "responses": {
@@ -922,7 +960,7 @@
     "/api/ofertas/{id}/respuesta": {
       "post": {
         "operationId": "responderOferta",
-        "description": "Aceptación atómica: cita nueva agendada, mismo intervalo, profesional, box y centro; original cancelada intacta; cerrar oferta/cupo y entrada de espera. Rechazo/no_contesto crea automáticamente siguiente pendiente si existe.",
+        "description": "Aceptación atómica: cita nueva agendada, mismo intervalo, profesional, box y centro; original cancelada intacta; cerrar oferta/cupo y entrada de espera. Rechazo/no_contesto crea automáticamente siguiente pendiente si existe. In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session.",
         "parameters": [
           {
             "name": "id",
@@ -961,6 +999,15 @@
               ]
             },
             "description": "Obligatorio en modo clínico; no requerido en modo legacy."
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
           }
         ],
         "responses": {
@@ -1374,7 +1421,7 @@
     "/api/recordatorios/{citaId}": {
       "post": {
         "operationId": "registrarRecordatorio",
-        "description": "",
+        "description": "In clinical mode the server derives the operational center from the stored resource and checks authorization; an explicit centroId must match. Actor identity always comes from the session.",
         "parameters": [
           {
             "name": "citaId",
@@ -1413,6 +1460,15 @@
               ]
             },
             "description": "Obligatorio en modo clínico; no requerido en modo legacy."
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
           }
         ],
         "responses": {
@@ -2441,7 +2497,7 @@
     "/api/pacientes/{id}/resumen": {
       "get": {
         "operationId": "obtenerPacienteResumen",
-        "description": "Perfil administrativo; secretaría en su centro o médico con relación asistencial.",
+        "description": "Administrative access requires a patient relationship within an authorized center. Without centroId, secretaries may access relationships in any authorized center; with centroId, only the selected center. Physicians retain their own care relationship restrictions.",
         "parameters": [
           {
             "name": "id",
@@ -2450,6 +2506,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
           }
         ],
         "security": [
@@ -2518,7 +2583,7 @@
     "/api/pacientes/{id}/asistencias": {
       "get": {
         "operationId": "obtenerPacienteAsistencias",
-        "description": "Historial original de asistencia separado de datos clínicos simulados.",
+        "description": "Administrative access requires a patient relationship within an authorized center. Without centroId, secretaries may access relationships in any authorized center; with centroId, only the selected center. Physicians retain their own care relationship restrictions.",
         "parameters": [
           {
             "name": "id",
@@ -2527,6 +2592,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Authorized center; 403 if unauthorized.",
+            "name": "centroId"
           }
         ],
         "security": [
@@ -2868,6 +2942,399 @@
           }
         }
       }
+    },
+    "/api/citas/buscar": {
+      "get": {
+        "description": "Clinical mode: explicit centroId selects one authorized center, otherwise the primary center. Physicians only their own appointments. Date bounds are inclusive in America/Santiago; no date bounds searches every day of the selected center.",
+        "operationId": "buscarCitas",
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "summary": "Buscar por PAC parcial o nombre sin distinguir mayúsculas ni tildes",
+        "responses": {
+          "200": {
+            "description": "Resultados en orden de inicio e identificador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaCitas"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "description": "Debe contener una letra o dígito",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "required": true,
+            "name": "q"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "centroId"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "profesionalId"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EstadoCita"
+            },
+            "required": false,
+            "name": "estado"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "fechaDesde"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "fechaHasta"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "integer"
+            },
+            "required": false,
+            "name": "pagina"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            },
+            "required": false,
+            "name": "tamanoPagina"
+          }
+        ]
+      }
+    },
+    "/api/notificaciones": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Pagina de notificaciones del profesional",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaNotificaciones"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "description": "Orden descendente por fecha de creacion, luego id. No expone contactos ni ficha clinica. soloNoLeidas filtra lista y total; el resumen conserva todos los estados de lectura.",
+        "operationId": "listarNotificacionesMedicas",
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "summary": "Notificaciones persistentes del medico de la sesion",
+        "x-clinical-roles": [
+          "medico"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false,
+            "name": "soloNoLeidas"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "integer"
+            },
+            "required": false,
+            "name": "pagina"
+          },
+          {
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            },
+            "required": false,
+            "name": "tamanoPagina"
+          }
+        ]
+      }
+    },
+    "/api/notificaciones/resumen": {
+      "get": {
+        "x-clinical-roles": [
+          "medico"
+        ],
+        "responses": {
+          "200": {
+            "description": "Conteos del profesional autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumenNotificaciones"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "operationId": "resumenNotificacionesMedicas",
+        "summary": "Contador de avisos totales y sin leer"
+      }
+    },
+    "/api/notificaciones/{id}/leer": {
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Estado de lectura persistido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LecturaNotificacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida en modo clínico",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol o centro no autorizado; protección CSRF",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "description": "Solo propietario de la notificacion. 404 tanto para aviso inexistente como ajeno. No requiere body ni idempotency key.",
+        "operationId": "marcarNotificacionLeida",
+        "security": [
+          {
+            "DemoSession": []
+          }
+        ],
+        "summary": "Marcar aviso como leido de forma idempotente",
+        "x-clinical-roles": [
+          "medico"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id"
+          },
+          {
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true,
+            "name": "X-MediSlot-CSRF"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -3107,6 +3574,13 @@
           },
           "origen": {
             "$ref": "#/components/schemas/OrigenCita"
+          },
+          "historialEstados": {
+            "description": "Persisted appointment events only, in state-transition sequence. Empty for an imported or simulated appointment without recorded operations; absent in legacy or pre-BE-20 replay.",
+            "items": {
+              "$ref": "#/components/schemas/EventoEstadoCita"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -3180,6 +3654,12 @@
           },
           "paciente": {
             "$ref": "#/components/schemas/PacienteIdentidad"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/ActorIdentidad"
+          },
+          "actorRespuesta": {
+            "$ref": "#/components/schemas/ActorIdentidad"
           }
         },
         "required": [
@@ -3249,6 +3729,9 @@
                 "type": "null"
               }
             ]
+          },
+          "liberadoPor": {
+            "$ref": "#/components/schemas/ActorIdentidad"
           }
         },
         "required": [
@@ -3428,7 +3911,8 @@
               "cancelada",
               "no_asistio"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Totales del día con todos los filtros salvo estado."
           }
         },
         "required": [
@@ -3451,7 +3935,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Profesional"
-            }
+            },
+            "description": "En modo clínico, secretaria ve su centro, médico solo su PROF y jefatura recibe una lista vacía."
           },
           "boxes": {
             "type": "array",
@@ -3823,6 +4308,9 @@
                 "type": "null"
               }
             ]
+          },
+          "actor": {
+            "$ref": "#/components/schemas/ActorIdentidad"
           }
         },
         "required": [
@@ -4045,14 +4533,28 @@
             "type": "string"
           },
           "nombreCompleto": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rol": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RolClinico"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "usuarioId",
           "nombreCompleto"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Technical ID persisted in the operational event, with current display name and role resolved from the identity catalog. Null when unavailable. rol is additive for compatibility with pre-BE-20 idempotency receipts."
       },
       "OrigenCita": {
         "type": "object",
@@ -4061,8 +4563,10 @@
             "type": "string",
             "enum": [
               "importada",
-              "recuperada"
-            ]
+              "recuperada",
+              "simulada"
+            ],
+            "description": "simulada: additional demonstration fixture, not imported from source CSV and no fabricated creator/date."
           },
           "creadaEn": {
             "oneOf": [
@@ -4133,7 +4637,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CentroSesion"
-            }
+            },
+            "description": "All centers authorized by the server for this user. The primary demo center is the first item. A secretary may have several; a physician has exactly one."
           },
           "profesionalId": {
             "oneOf": [
@@ -4707,6 +5212,12 @@
           "fuente": {
             "type": "string",
             "const": "simulada"
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/ActorIdentidad"
           }
         },
         "required": [
@@ -4720,7 +5231,8 @@
           "resultado",
           "observaciones",
           "datosFicticios",
-          "fuente"
+          "fuente",
+          "especialidad"
         ],
         "additionalProperties": false
       },
@@ -4752,6 +5264,9 @@
                 "type": "null"
               }
             ]
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
           }
         },
         "required": [
@@ -4760,7 +5275,8 @@
           "estado",
           "version",
           "puedeRegistrar",
-          "atencion"
+          "atencion",
+          "especialidad"
         ],
         "additionalProperties": false
       },
@@ -4805,6 +5321,326 @@
           "resultado"
         ],
         "additionalProperties": false
+      },
+      "CitaBusqueda": {
+        "required": [
+          "id",
+          "pacienteId",
+          "pacienteNombreCompleto",
+          "inicio",
+          "fin",
+          "estado",
+          "profesional",
+          "especialidad",
+          "centro"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pacienteId": {
+            "type": "string"
+          },
+          "pacienteNombreCompleto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoCita"
+          },
+          "profesional": {
+            "$ref": "#/components/schemas/ProfesionalIdentidad"
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
+          },
+          "centro": {
+            "required": [
+              "id",
+              "nombre"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "PaginaCitas": {
+        "required": [
+          "pagina",
+          "tamanoPagina",
+          "total",
+          "citas"
+        ],
+        "properties": {
+          "pagina": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tamanoPagina": {
+            "minimum": 1,
+            "maximum": 100,
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "citas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitaBusqueda"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "CitaNotificacion": {
+        "required": [
+          "pacienteId",
+          "pacienteNombreCompleto",
+          "inicio",
+          "fin",
+          "estado",
+          "boxId",
+          "centro",
+          "especialidad"
+        ],
+        "properties": {
+          "pacienteId": {
+            "type": "string"
+          },
+          "pacienteNombreCompleto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoCita"
+          },
+          "boxId": {
+            "type": "string"
+          },
+          "centro": {
+            "required": [
+              "id",
+              "nombre"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object"
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/Especialidad"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "NotificacionMedica": {
+        "required": [
+          "id",
+          "tipo",
+          "profesionalId",
+          "citaId",
+          "creadaEn",
+          "leida",
+          "leidaEn",
+          "estadoEvento",
+          "cita"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "cita_creada",
+              "cita_recuperada",
+              "cita_reasignada",
+              "cita_actualizada",
+              "cita_cancelada"
+            ]
+          },
+          "profesionalId": {
+            "type": "string"
+          },
+          "citaId": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "leida": {
+            "type": "boolean"
+          },
+          "leidaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "estadoEvento": {
+            "$ref": "#/components/schemas/EstadoCita"
+          },
+          "cita": {
+            "$ref": "#/components/schemas/CitaNotificacion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "PaginaNotificaciones": {
+        "required": [
+          "pagina",
+          "tamanoPagina",
+          "total",
+          "notificaciones"
+        ],
+        "properties": {
+          "pagina": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tamanoPagina": {
+            "minimum": 1,
+            "maximum": 100,
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notificaciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificacionMedica"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "ResumenNotificaciones": {
+        "required": [
+          "total",
+          "noLeidas"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "noLeidas": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "LecturaNotificacion": {
+        "required": [
+          "id",
+          "leida",
+          "leidaEn"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "leida": {
+            "const": true,
+            "type": "boolean"
+          },
+          "leidaEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "EventoEstadoCita": {
+        "required": [
+          "id",
+          "desde",
+          "hacia",
+          "ocurridaEn",
+          "actor",
+          "correlationId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "desde": {
+            "type": "string",
+            "enum": [
+              "creada",
+              "agendada",
+              "confirmada",
+              "llego",
+              "atendida",
+              "cancelada",
+              "no_asistio"
+            ]
+          },
+          "hacia": {
+            "$ref": "#/components/schemas/EstadoCita"
+          },
+          "ocurridaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/ActorIdentidad"
+          },
+          "correlationId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object"
       }
     },
     "securitySchemes": {

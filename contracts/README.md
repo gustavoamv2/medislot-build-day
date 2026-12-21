@@ -1,4 +1,18 @@
-# Contrato v1.2 - MediSlot Clinical Demo
+# Contrato v1.6 - MediSlot Clinical Demo
+
+## Revisión 1.6.0 (BE-12 a BE-20 / FE-10 a FE-16)
+
+Promoción aprobada por Gustavo para la rama candidata local, después de confirmar el frontend 94721b9 y la regresión BE-21. La fuente canónica `openapi.yaml` (JSON válido como YAML, OpenAPI 3.1.0) es una copia exacta de `backend/openapi-v1.6.proposed.json` del commit backend c83e5df. No implica autorización de publicación.
+
+- SHA-256 de la propuesta validada en el worktree backend original (CRLF): AA9606582BD44FB38145DF2CE01A2E9389EB5FF1F359D9AA125DB7D86819B2E0.
+- SHA-256 de la propuesta y contrato canónico en el nuevo worktree (LF, normalización por .gitattributes): 44DCA1E72652168F24098A069383F8C58A853DFE79B4B6A2C45FB679E899FCB4. Comparación de texto completa, idéntica al normalizar solo CRLF a LF.
+- v1.3: búsqueda paginada de citas por PAC y nombre, nombres y especialidad de profesionales, especialidad de la atención y filtros de estados.
+- v1.4: validación temporal de acciones, médicos individuales y avisos persistentes del médico.
+- v1.5: secretaria multicentro con sesión única, candidatos aislados por centro y procedencia explícita de citas adicionales simuladas.
+- v1.6: actor técnico y nombre/rol resolubles de autoría, historial de transiciones y procedencia; desconocidos permanecen null. No se exponen datos de contacto en la búsqueda.
+- Las restricciones de acceso, CSRF, cookies, idempotencia y modo legacy local se conservan. Consultar los handoffs BE-12 a BE-21 en backend/.
+- El tipo canónico se regenera en `frontend/src/app/api/esquema.ts` con `npm run gen:api`; se conserva la copia v1.6 ya validada de Claude sin modificar componentes ni lógica Angular. Ambas deben coincidir.
+
 
 ## Revisión 1.2.0 (FE-09 / BE-11)
 
