@@ -33,6 +33,7 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
     public DbSet<Offer> Offers => Set<Offer>();
     public DbSet<OfferEvent> OfferEvents => Set<OfferEvent>();
     public DbSet<AppointmentEvent> AppointmentEvents => Set<AppointmentEvent>();
+    public DbSet<DoctorNotification> DoctorNotifications => Set<DoctorNotification>();
     public DbSet<OperationReceipt> OperationReceipts => Set<OperationReceipt>();
     public DbSet<Reminder> Reminders => Set<Reminder>();
 
@@ -110,6 +111,13 @@ public sealed class MediSlotDbContext(DbContextOptions<MediSlotDbContext> option
         b.Entity<AppointmentEvent>().ToTable("AppointmentEvents").HasKey(x => x.Id);
         b.Entity<AppointmentEvent>().HasOne<Appointment>().WithMany().HasForeignKey(x => x.AppointmentId);
         b.Entity<AppointmentEvent>().HasOne<DemoActor>().WithMany().HasForeignKey(x => x.ActorId);
+        b.Entity<DoctorNotification>().ToTable("DoctorNotifications").HasKey(x=>x.Id);
+        b.Entity<DoctorNotification>().HasIndex(x=>new{x.AppointmentEventId,x.ProfessionalId}).IsUnique();
+        b.Entity<DoctorNotification>().HasIndex(x=>new{x.ProfessionalId,x.CenterId,x.CreatedAtUtc,x.Id}).HasDatabaseName("ix_doctor_notifications_recipient");
+        b.Entity<DoctorNotification>().HasOne<AppointmentEvent>().WithMany().HasForeignKey(x=>x.AppointmentEventId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<DoctorNotification>().HasOne<Appointment>().WithMany().HasForeignKey(x=>x.AppointmentId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<DoctorNotification>().HasOne<Professional>().WithMany().HasForeignKey(x=>x.ProfessionalId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<DoctorNotification>().HasOne<Center>().WithMany().HasForeignKey(x=>x.CenterId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<OperationReceipt>().ToTable("OperationReceipts").HasKey(x => new { x.Scope, x.Key });
         b.Entity<Reminder>().ToTable("Reminders").HasKey(x => x.AppointmentId);
         b.Entity<Reminder>().HasOne<Appointment>().WithMany().HasForeignKey(x => x.AppointmentId);

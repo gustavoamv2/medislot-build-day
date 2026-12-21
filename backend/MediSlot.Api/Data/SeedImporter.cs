@@ -47,7 +47,7 @@ public sealed class SeedImporter(MediSlotDbContext db, ILogger<SeedImporter> log
             }
             // Reset is callable only from an explicitly enabled isolated demo. No CASCADE or wildcard.
             await db.Database.ExecuteSqlRawAsync("""
-                TRUNCATE TABLE "ClinicalVisits", "ClinicalEncounters", "ClinicalObservations", "PatientProfiles", "ProfessionalProfiles", "Reminders", "OperationReceipts", "AppointmentEvents", "OfferEvents", "Offers", "Slots",
+                TRUNCATE TABLE "DoctorNotifications", "ClinicalVisits", "ClinicalEncounters", "ClinicalObservations", "PatientProfiles", "ProfessionalProfiles", "Reminders", "OperationReceipts", "AppointmentEvents", "OfferEvents", "Offers", "Slots",
                   "SeedReceipts", "Actors", "AttendanceHistory", "WaitEntries", "Appointments", "Boxes", "Professionals",
                   "Patients", "Centers", "Communes", "Regions", "IdentifierTypes", "ConsultationTypes", "Specialties";
                 """,ct);

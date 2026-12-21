@@ -84,6 +84,7 @@ app.MapAgenda();
 app.MapPatientProfiles();
 app.MapClinicalVisits();
 app.MapOffers();
+app.MapDoctorNotifications();
 app.MapDashboard();
 app.MapDemo();
 if(hosted) app.MapFallbackToFile("index.html");

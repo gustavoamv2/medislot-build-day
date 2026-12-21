@@ -195,8 +195,22 @@ try{
         Check ($hits.total-eq $day.totales.$state -and $filtered.citas.Count-eq $hits.total -and
             ($filtered.totales|ConvertTo-Json) -eq ($day.totales|ConvertTo-Json)) "Global counts and combined filters $state"
     }
+    # BE-18: an isolated reset must clear only this demo's notification history.
+    $noticePath='/api/notificaciones'
+    $noticeSummary='/api/notificaciones/resumen'
+    $noticeOther=$doctorSession # Last doctor tested is PROF-08.
+    Check ((Request Get $noticePath $anon).status-eq 401) 'Notifications require authentication'
+    Check ((Request Get $noticePath $sec).status-eq 403) 'Secretary cannot read doctor notifications'
+    Check ((Request Get $noticeSummary $jef).status-eq 403) 'Manager cannot read doctor notifications'
+    $emptyNotices=(Request Get $noticeSummary $med).body
+    Check ($emptyNotices.total-eq 0 -and $emptyNotices.noLeidas-eq 0) 'Isolated reset clears notifications; no fabricated imported notices'
+    Check ((Request Get "${noticePath}?pagina=0" $med).status-eq 400) 'Notifications reject invalid page'
     $t=Request Post '/api/citas/CIT-0068/transiciones' $sec @{destino='cancelada';version=1}
     Check ($t.status-eq 200 -and $null-ne $t.body.cupoLiberado) 'Real cancellation after authentication'
+    $cancelNotices=(Request Get $noticePath $med).body
+    Check ($cancelNotices.total-eq 1 -and $cancelNotices.notificaciones[0].tipo-eq 'cita_cancelada' -and
+        $cancelNotices.notificaciones[0].citaId-eq 'CIT-0068' -and -not $cancelNotices.notificaciones[0].leida) 'Cancellation creates one unread notice for treating doctor'
+    Check ((Request Get $noticeSummary $noticeOther).body.total-eq 0) 'Other doctor has no cancellation notice'
     $o=Request Post "/api/cupos/$($t.body.cupoLiberado.id)/ofertas" $sec @{pacienteId='PAC-022'}
     Check ($o.status-eq 200 -and $o.body.actorId-eq 'SEC-DEMO-01') 'Offer actor comes from session, forged header ignored'
     if($IncludeClinical -or $IncludeVisit){
@@ -216,8 +230,35 @@ try{
         Check ($o.body.paciente.nombreCompleto -and $o.body.paciente.pacienteId-eq 'PAC-022') 'Offer includes minimum identity'
         $reject=Request Post "/api/ofertas/$($o.body.id)/respuesta" $sec @{respuesta='rechazo'}
         Check ($reject.status-eq 200 -and $reject.body.siguienteOferta.pacienteId-eq 'PAC-014') 'CA2 ranking remains intact'
-        $accept=Request Post "/api/ofertas/$($reject.body.siguienteOferta.id)/respuesta" $sec @{respuesta='acepto'}
+        Check ((Request Get $noticeSummary $med).body.total-eq 1) 'Rejected offer does not generate a doctor notice'
+        $acceptKey=[guid]::NewGuid().ToString('N')
+        $acceptPath="/api/ofertas/$($reject.body.siguienteOferta.id)/respuesta"
+        $accept=Request Post $acceptPath $sec @{respuesta='acepto'} $true 'SEC-DEMO-02' $acceptKey
         Check ($accept.status-eq 200 -and $accept.body.citaCreada.origen.tipo-eq 'recuperada' -and $accept.body.citaCreada.origen.creadaPor.usuarioId-eq 'SEC-DEMO-01' -and $accept.body.citaCreada.origen.creadaEn) 'Recovered appointment provenance from real event'
+        $acceptedAgain=Request Post $acceptPath $sec @{respuesta='acepto'} $true 'SEC-DEMO-02' $acceptKey
+        Check ($acceptedAgain.status-eq 200 -and $acceptedAgain.body.citaCreada.id-eq $accept.body.citaCreada.id) 'Recovery replay returns same appointment'
+        $notices=(Request Get $noticePath $med).body
+        $recNotice=$notices.notificaciones|Where-Object tipo -eq 'cita_recuperada'|Select-Object -First 1
+        Check ($notices.total-eq 2 -and @($notices.notificaciones|Where-Object tipo -eq 'cita_recuperada').Count-eq 1 -and
+            $recNotice.citaId-eq $accept.body.citaCreada.id -and $recNotice.profesionalId-eq 'PROF-01' -and
+            $recNotice.cita.pacienteId-eq 'PAC-014' -and $recNotice.cita.especialidad.codigo -and -not $recNotice.leida) 'Recovery generates one persisted notice with minimal appointment data'
+        Check (($notices|ConvertTo-Json -Depth 8)-notmatch 'telefono|email|correo|hallazgos|observaciones|medicamentos') 'Notification projection excludes clinical and contact data'
+        $unread=(Request Get "${noticePath}?soloNoLeidas=true&tamanoPagina=1" $med).body
+        Check ($unread.total-eq 2 -and $unread.notificaciones.Count-eq 1) 'Unread notification pagination'
+        $readPath="$noticePath/$($recNotice.id)/leer"
+        Check ((Request Patch $readPath $noticeOther).status-eq 404) 'Other doctor cannot mark foreign notification read'
+        Check ((Request Patch $readPath $sec).status-eq 403) 'Secretary cannot mark a doctor notification'
+        $noReadCsrf=New-Object Microsoft.PowerShell.Commands.WebRequestSession
+        $noReadCsrf.Cookies=$med.Cookies
+        Check ((Request Patch $readPath $noReadCsrf $null $false).status-eq 403) 'Mark read requires CSRF'
+        $marked=Request Patch $readPath $med
+        $repeatRead=Request Patch $readPath $med
+        Check ($marked.status-eq 200 -and $marked.body.leida -and $marked.body.leidaEn -and
+            $repeatRead.status-eq 200 -and $repeatRead.body.leidaEn-eq $marked.body.leidaEn) 'Mark read is persistent and idempotent'
+        $afterMark=(Request Get $noticeSummary $med).body
+        Check ($afterMark.total-eq 2 -and $afterMark.noLeidas-eq 1) 'Read notification updates unread badge'
+        $stillUnread=(Request Get "${noticePath}?soloNoLeidas=true" $med).body
+        Check ($stillUnread.total-eq 1 -and $stillUnread.notificaciones[0].tipo-eq 'cita_cancelada') 'Unread filter excludes marked notice'
         $f=Request Get '/api/pacientes/PAC-014/ficha' $med
         Check ($f.status-eq 200 -and $f.body.datosFicticios -and $f.body.paciente.pacienteId-eq 'PAC-014' -and @($f.body.atenciones).Count-gt 0) 'Authorized doctor reads synthetic clinical record'
         Check (@($f.body.atenciones|Where-Object fuente -ne 'simulada').Count-eq 0 -and @($f.body.resultados|Where-Object fuente -ne 'simulada').Count-eq 0) 'Every clinical record/result marked simulated'
@@ -263,8 +304,20 @@ FROM "ClinicalAccessEvents" WHERE "PatientId"='PAC-014' AND "Resource"='ficha';
             $visitSql="SELECT (SELECT count(*) FROM `"ClinicalVisits`") || ',' || (SELECT count(*) FROM `"AppointmentEvents`" WHERE `"ActorId`"='MED-PROF-01' AND `"FromState`"='llego' AND `"ToState`"='atendida');"
             $auditVisit=$visitSql | docker compose -p $project -f backend/compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_demo -t -A
             Check ($LASTEXITCODE-eq 0 -and ($auditVisit|Out-String).Trim()-eq '1,1') 'Exactly one clinical note and one state transition audit event'
+            $updatedNotices=(Request Get $noticePath $med).body
+            Check ($updatedNotices.total-eq 4 -and @($updatedNotices.notificaciones|Where-Object tipo -eq 'cita_actualizada').Count-eq 2) 'Relevant confirmation and arrival generate notices; doctor own close does not duplicate'
             Write-Host 'PASS: BE-11 authenticated doctor visit, findings, finalization and audit.' -ForegroundColor Green
         }
+        $beforeNoticeRestart=(Request Get $noticeSummary $med).body
+        docker compose -p $project -f backend/compose.yml restart api
+        if($LASTEXITCODE-ne 0){throw 'Notification persistence API restart failed.'}
+        Wait-Api
+        $afterNoticeRestart=(Request Get $noticeSummary $med).body
+        $savedNotice=(Request Get $noticePath $med).body.notificaciones|Where-Object id -eq $recNotice.id
+        Check ($beforeNoticeRestart.total-eq $afterNoticeRestart.total -and $beforeNoticeRestart.noLeidas-eq $afterNoticeRestart.noLeidas -and
+            $savedNotice.leida -and $savedNotice.leidaEn-eq $marked.body.leidaEn) 'Notifications and read timestamps survive API restart'
+        Check ((Request Get $noticeSummary $noticeOther).body.total-eq 0) 'Notification isolation survives API restart'
+        Write-Host 'PASS: BE-18 persistent doctor notifications and isolation.' -ForegroundColor Green
     }
     Check ((Request Post '/api/auth/logout' $sec).status-eq 204) 'Logout succeeded'
     Check ((Request Get $agenda $sec).status-eq 401) 'Logged-out session denied'

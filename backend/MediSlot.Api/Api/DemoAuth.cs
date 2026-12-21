@@ -99,7 +99,7 @@ public static class DemoAuth
         var route=(http.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText?.ToLowerInvariant();
         if(!Clinical(config))
         {
-            if(http.Request.Path.StartsWithSegments("/api/auth")||http.Request.Path.StartsWithSegments("/api/pacientes")||http.Request.Path.StartsWithSegments("/api/medicos")||route is "/api/citas/{id}/atencion" or "/api/citas/buscar")
+            if(http.Request.Path.StartsWithSegments("/api/auth")||http.Request.Path.StartsWithSegments("/api/pacientes")||http.Request.Path.StartsWithSegments("/api/medicos")||http.Request.Path.StartsWithSegments("/api/notificaciones")||route is "/api/citas/{id}/atencion" or "/api/citas/buscar")
             {await Endpoints.Error(http,404,"MODO_CLINICO_DESHABILITADO","Modo clínico no habilitado.").ExecuteAsync(http);return;}
             await next(http);return;
         }
@@ -128,7 +128,7 @@ public static class DemoAuth
         var allowed=route switch {
             "/api/auth/me" or "/api/auth/logout" or "/api/sistema/reloj" or "/api/catalogos" => true,
             "/api/agenda" or "/api/citas/buscar" => user.Role is "secretaria" or "medico",
-            "/api/medicos/me/agenda" => user.Role=="medico",
+            "/api/medicos/me/agenda" or "/api/notificaciones" or "/api/notificaciones/resumen" or "/api/notificaciones/{id}/leer" => user.Role=="medico",
             "/api/citas/{id}/atencion" => user.Role=="medico",
             "/api/pacientes/{id}/resumen" or "/api/pacientes/{id}/asistencias" => user.Role is "secretaria" or "medico",
             // The handler audits access decisions for every authenticated role, and permits physicians only.
