@@ -1,4 +1,4 @@
-param([string]$ValidatedImage='medislot-be07-63e32db4-api:latest')
+param([string]$ValidatedImage='medislot-be07-63e32db4-api:latest',[switch]$IncludeFrontend)
 $ErrorActionPreference='Stop'
 $compose=(Resolve-Path (Join-Path $PSScriptRoot 'compose.be21-hosted.yml')).Path
 $project="medislot-be21-hosted-$([guid]::NewGuid().ToString('N').Substring(0,8))"
@@ -38,6 +38,22 @@ try{
     $client=[System.Net.Http.HttpClient]::new($handler);$client.Timeout=[TimeSpan]::FromSeconds(30)
     $health=RequestHosted GET '/health'
     Check ($health.status-eq 200 -and $health.robots-match 'noindex') 'Hosted-mode startup, migrations, health and anti-index header'
+    if($IncludeFrontend){
+        # The full hosted image serves Angular and API from the same origin.
+        # Only use the fixed loopback base; do not follow a remote script URL.
+        $loginPage=Invoke-WebRequest -Uri "$base/login" -UseBasicParsing -TimeoutSec 10
+        $deepPage=Invoke-WebRequest -Uri "$base/mi-agenda" -UseBasicParsing -TimeoutSec 10
+        Check ($loginPage.StatusCode-eq 200 -and $deepPage.StatusCode-eq 200 -and
+            $loginPage.Content-match '<app-root[\s>]' -and $deepPage.Content-match '<app-root[\s>]' -and
+            $loginPage.Content-match '<title>MediSlot</title>' -and
+            $loginPage.Content-eq $deepPage.Content) 'Hosted Angular SPA and deep link'
+        $main=[regex]::Match($loginPage.Content,'<script\b[^>]*\bsrc="(main-[A-Za-z0-9]+\.js)"')
+        Check ($main.Success) 'Hosted index references hashed production entry point'
+        $asset=Invoke-WebRequest -Uri "$base/$($main.Groups[1].Value)" -UseBasicParsing -TimeoutSec 10
+        $assetText=if($asset.Content -is [byte[]]){[Text.Encoding]::UTF8.GetString($asset.Content)}else{[string]$asset.Content}
+        Check ($asset.StatusCode-eq 200 -and ($asset.Headers['Content-Type'] -join ';')-match 'javascript' -and
+            $assetText.Length-gt 0 -and $assetText-notmatch 'MOCK_NO_IMPLEMENTADO') 'Hosted production JavaScript asset on same origin'
+    }
     Check ((RequestHosted GET '/api/agenda?fecha=2026-12-16&centroId=CEN-01').status-eq 401) 'Hosted protected agenda rejects anonymous requests'
     $credentials=@{usuario='secretaria.demo';contrasena=$env:MEDISLOT_BE21_AUTH_PASSWORD}
     Check ((RequestHosted POST '/api/auth/login' $credentials '' $false).status-eq 403) 'Hosted login requires CSRF'
@@ -56,7 +72,11 @@ WHERE a.datname='medislot_hosted_smoke' AND a.client_addr IS NOT NULL AND a.back
     $ssl=$query|docker compose -p $project -f $compose exec -T db psql -v ON_ERROR_STOP=1 -U medislot -d medislot_hosted_smoke -t -A
     Check ($LASTEXITCODE-eq 0 -and ($ssl|Out-String).Trim()-match '^[1-9][0-9]*,0$') 'PostgreSQL confirms active encrypted client connections and zero unencrypted'
     Check ((RequestHosted POST '/api/auth/logout' $null $cookie).status-eq 204 -and (RequestHosted GET '/api/auth/me' $null $cookie).status-eq 401) 'Hosted logout revokes session'
-    Write-Host 'PASS: BE-21 local hosted-mode API and PostgreSQL TLS smoke (not a Render deployment or frontend build).' -ForegroundColor Green
+    if($IncludeFrontend){
+        Write-Host 'PASS: Candidate hosted image serves production Angular and clinical API with PostgreSQL TLS (local HTTP; not a Render deployment or browser E2E).' -ForegroundColor Green
+    }else{
+        Write-Host 'PASS: BE-21 local hosted-mode API and PostgreSQL TLS smoke (not a Render deployment or frontend build).' -ForegroundColor Green
+    }
 }finally{
     if($client){$client.Dispose()}
     if($started){docker compose -p $project -f $compose down}
