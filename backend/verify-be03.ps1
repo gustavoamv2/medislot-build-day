@@ -86,7 +86,7 @@ SELECT (SELECT count(*) FROM "Appointments" WHERE "Id"='CIT-R-CIT-0068') || ',' 
     Check ($counts-eq '1,1,1') 'Persistencia: exactamente una cita, un evento y una espera cerrada'
     Write-Host 'PASS: BE-03, CA2, concurrencia, auditoría e idempotencia.' -ForegroundColor Green
 } finally {
-    docker compose -p $project -f backend/compose.yml stop
+    docker compose -p $project -f backend/compose.yml down
     $env:MEDISLOT_API_PORT=$oldPort
     Pop-Location
 }

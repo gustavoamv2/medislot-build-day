@@ -51,7 +51,7 @@ try{
     Check ($r.liberados-eq 0 -and $r.recuperados-eq 0 -and $null-eq $r.tasaRecuperacion -and (Cita 'CIT-0068' '2026-12-17').estado-eq 'confirmada') 'Reinicio restaura conjunto de demo'
     Write-Host 'PASS: BE-04, KPI, recordatorios y escenarios aislados.' -ForegroundColor Green
 }finally{
-    docker compose -p $project -f backend/compose.yml stop
+    docker compose -p $project -f backend/compose.yml down
     $env:MEDISLOT_API_PORT=$oldPort;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset;$env:MEDISLOT_DB_NAME=$oldDb
     Pop-Location
 }

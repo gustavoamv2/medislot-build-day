@@ -54,7 +54,7 @@ SELECT count(*) FROM "PatientProfiles" WHERE NOT "IsSynthetic" OR "Email" NOT LI
     Check ((Snapshot)-eq $first) 'Demo reset regenerates the same profiles'
     Write-Host 'PASS: BE-06 administrative profile migration and seed.' -ForegroundColor Green
 } finally {
-    docker compose -p $project -f backend/compose.yml stop
+    docker compose -p $project -f backend/compose.yml down
     $env:MEDISLOT_API_PORT=$oldPort;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset;$env:MEDISLOT_DB_NAME=$oldDb
     Pop-Location
 }

@@ -423,7 +423,9 @@ WHERE e."PatientId"='PAC-014' AND u."Name"<>'' AND u."Role" IN ('secretaria','me
     Check ((Request Get $agenda $sec).status-eq 401) 'Logged-out session denied'
     Write-Host 'PASS: BE-07 authenticated operations, role/center scopes and waiting list.' -ForegroundColor Green
 }finally{
-    docker compose -p $project -f backend/compose.yml stop
+    # Unique project; release subnet and containers, but retain its named DB
+    # volume and built API image (used by the validated integration restart).
+    docker compose -p $project -f backend/compose.yml down
     $env:MEDISLOT_API_PORT=$oldPort;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset;$env:MEDISLOT_DB_NAME=$oldDb;$env:MEDISLOT_AUTH_MODE=$oldMode;$env:MEDISLOT_DEMO_PASSWORD=$oldPassword
     Pop-Location
 }

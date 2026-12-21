@@ -60,7 +60,7 @@ try{
     Write-Host 'PASS: BE-05 integration regression (4 findings).' -ForegroundColor Green
 }finally{
     $client.Dispose()
-    docker compose -p $project -f backend/compose.yml stop
+    docker compose -p $project -f backend/compose.yml down
     $env:MEDISLOT_API_PORT=$oldPort;$env:MEDISLOT_ALLOW_DEMO_RESET=$oldReset;$env:MEDISLOT_DB_NAME=$oldDb
     Pop-Location
 }
